@@ -6,51 +6,58 @@ const LOGIN_SCENE := preload("res://Scenes/ui/LoginScreen.tscn")
 const WORLD_SCENE := "res://Scenes/WorldScene.tscn"
 const WORLD_SCENE_3D := "res://Scenes/maps/world3d/World3D_Main.tscn"
 
-@onready var player_name_label: Label = $MainContainer/PlayerInfoBar/PlayerInfoContent/PlayerDetails/PlayerName
-@onready var online_time_label: Label = $MainContainer/PlayerInfoBar/PlayerInfoContent/PlayerDetails/OnlineTime
-@onready var avatar_initial: Label = $MainContainer/PlayerInfoBar/PlayerInfoContent/AvatarBtn/AvatarCircle/AvatarInitial
-@onready var vip_badge: Label = $MainContainer/PlayerInfoBar/PlayerInfoContent/AvatarBtn/VIPBadge
-@onready var recent_btn: Button = $MainContainer/PlayerInfoBar/PlayerInfoContent/QuickAccess/RecentBtn
-@onready var friends_btn: Button = $MainContainer/PlayerInfoBar/PlayerInfoContent/QuickAccess/FriendsBtn
-@onready var notice_btn: Button = $MainContainer/PlayerInfoBar/PlayerInfoContent/QuickAccess/NoticeBtn
-@onready var brand_title: Label = $MainContainer/HeroStrip/BrandBlock/BrandTitle
-@onready var brand_subtitle: Label = $MainContainer/HeroStrip/BrandBlock/BrandSubtitle
-@onready var hero_badge: PanelContainer = $MainContainer/HeroStrip/HeroBadge
-@onready var hero_badge_label: Label = $MainContainer/HeroStrip/HeroBadge/HeroBadgeLabel
-@onready var section_title: Label = $MainContainer/GameModesSection/SectionHeader/SectionTitle
-@onready var section_hint: Label = $MainContainer/GameModesSection/SectionHeader/SectionHint
-@onready var game_modes_grid: GridContainer = $MainContainer/GameModesSection/GameModesGrid
-@onready var offline_icon: TextureRect = $MainContainer/GameModesSection/GameModesGrid/OfflineModeCard/InnerVBox/OfflineCardContent/ModeIcon
-@onready var cloud_icon: TextureRect = $MainContainer/GameModesSection/GameModesGrid/CloudModeCard/InnerVBox/CloudCardContent/ModeIcon
-@onready var offline_title: Label = $MainContainer/GameModesSection/GameModesGrid/OfflineModeCard/InnerVBox/OfflineCardContent/ModeTitle
-@onready var offline_desc: Label = $MainContainer/GameModesSection/GameModesGrid/OfflineModeCard/InnerVBox/OfflineCardContent/ModeDesc
-@onready var cloud_title: Label = $MainContainer/GameModesSection/GameModesGrid/CloudModeCard/InnerVBox/CloudCardContent/ModeTitle
-@onready var cloud_desc: Label = $MainContainer/GameModesSection/GameModesGrid/CloudModeCard/InnerVBox/CloudCardContent/ModeDesc
-@onready var enter_world_btn: Button = $MainContainer/GameModesSection/GameModesGrid/OfflineModeCard/InnerVBox/OfflineCardContent/EnterBtn
-@onready var enter_world_3d_btn: Button = $MainContainer/GameModesSection/GameModesGrid/OfflineModeCard/InnerVBox/OfflineCardContent/Enter3DBtn
-@onready var cloud_world_btn: Button = $MainContainer/GameModesSection/GameModesGrid/CloudModeCard/InnerVBox/CloudCardContent/CloudBtn
-@onready var cloud_room_edit: LineEdit = $MainContainer/GameModesSection/GameModesGrid/CloudModeCard/InnerVBox/CloudCardContent/RoomEdit
-@onready var cloud_card_content: VBoxContainer = $MainContainer/GameModesSection/GameModesGrid/CloudModeCard/InnerVBox/CloudCardContent
-@onready var profile_btn: Button = $MainContainer/FeaturesSection/ProfileBtn
-@onready var growth_btn: Button = $MainContainer/FeaturesSection/GrowthBtn
-@onready var login_btn: Button = $MainContainer/FeaturesSection/LoginBtn
-@onready var logout_btn: Button = $MainContainer/FeaturesSection/LogoutBtn
-@onready var copyright_label: Label = $MainContainer/FooterSection/CopyrightLabel
+@onready var player_name_label: Label = $MainContainer/MainShell/Sidebar/PlayerInfoBar/PlayerInfoContent/PlayerDetails/PlayerName
+@onready var online_time_label: Label = $MainContainer/MainShell/Sidebar/PlayerInfoBar/PlayerInfoContent/PlayerDetails/OnlineTime
+@onready var avatar_initial: Label = $MainContainer/MainShell/Sidebar/PlayerInfoBar/PlayerInfoContent/AvatarBtn/AvatarCircle/AvatarInitial
+@onready var vip_badge: Label = $MainContainer/MainShell/Sidebar/PlayerInfoBar/PlayerInfoContent/AvatarBtn/VIPBadge
+@onready var recent_btn: Button = $MainContainer/MainShell/Sidebar/PlayerInfoBar/PlayerInfoContent/QuickAccess/RecentBtn
+@onready var friends_btn: Button = $MainContainer/MainShell/Sidebar/PlayerInfoBar/PlayerInfoContent/QuickAccess/FriendsBtn
+@onready var notice_btn: Button = $MainContainer/MainShell/Sidebar/PlayerInfoBar/PlayerInfoContent/QuickAccess/NoticeBtn
+@onready var brand_title: Label = $MainContainer/MainShell/Sidebar/HeroStrip/BrandBlock/BrandTitle
+@onready var brand_subtitle: Label = $MainContainer/MainShell/Sidebar/HeroStrip/BrandBlock/BrandSubtitle
+@onready var hero_badge: PanelContainer = $MainContainer/MainShell/Sidebar/HeroStrip/HeroBadge
+@onready var hero_badge_label: Label = $MainContainer/MainShell/Sidebar/HeroStrip/HeroBadge/HeroBadgeLabel
+@onready var section_title: Label = $MainContainer/MainShell/ContentStage/GameModesSection/SectionHeader/SectionTitle
+@onready var section_hint: Label = $MainContainer/MainShell/ContentStage/GameModesSection/SectionHeader/SectionHint
+@onready var game_modes_grid: GridContainer = $MainContainer/MainShell/ContentStage/GameModesSection/GameModesGrid
+@onready var offline_icon: TextureRect = $MainContainer/MainShell/ContentStage/GameModesSection/GameModesGrid/OfflineModeCard/InnerVBox/OfflineCardContent/ModeIcon
+@onready var cloud_icon: TextureRect = $MainContainer/MainShell/ContentStage/GameModesSection/GameModesGrid/CloudModeCard/InnerVBox/CloudCardContent/ModeIcon
+@onready var offline_title: Label = $MainContainer/MainShell/ContentStage/GameModesSection/GameModesGrid/OfflineModeCard/InnerVBox/OfflineCardContent/ModeTitle
+@onready var offline_desc: Label = $MainContainer/MainShell/ContentStage/GameModesSection/GameModesGrid/OfflineModeCard/InnerVBox/OfflineCardContent/ModeDesc
+@onready var cloud_title: Label = $MainContainer/MainShell/ContentStage/GameModesSection/GameModesGrid/CloudModeCard/InnerVBox/CloudCardContent/ModeTitle
+@onready var cloud_desc: Label = $MainContainer/MainShell/ContentStage/GameModesSection/GameModesGrid/CloudModeCard/InnerVBox/CloudCardContent/ModeDesc
+@onready var enter_world_btn: Button = $MainContainer/MainShell/ContentStage/GameModesSection/GameModesGrid/OfflineModeCard/InnerVBox/OfflineCardContent/EnterBtn
+@onready var enter_world_3d_btn: Button = $MainContainer/MainShell/ContentStage/GameModesSection/GameModesGrid/OfflineModeCard/InnerVBox/OfflineCardContent/Enter3DBtn
+@onready var cloud_world_btn: Button = $MainContainer/MainShell/ContentStage/GameModesSection/GameModesGrid/CloudModeCard/InnerVBox/CloudCardContent/CloudBtn
+@onready var cloud_room_edit: LineEdit = $MainContainer/MainShell/ContentStage/GameModesSection/GameModesGrid/CloudModeCard/InnerVBox/CloudCardContent/RoomEdit
+@onready var cloud_card_content: VBoxContainer = $MainContainer/MainShell/ContentStage/GameModesSection/GameModesGrid/CloudModeCard/InnerVBox/CloudCardContent
+@onready var profile_btn: Button = $MainContainer/MainShell/Sidebar/FeaturesSection/ProfileBtn
+@onready var growth_btn: Button = $MainContainer/MainShell/Sidebar/FeaturesSection/GrowthBtn
+@onready var login_btn: Button = $MainContainer/MainShell/Sidebar/FeaturesSection/LoginBtn
+@onready var logout_btn: Button = $MainContainer/MainShell/Sidebar/FeaturesSection/LogoutBtn
+@onready var copyright_label: Label = $MainContainer/MainShell/ContentStage/FooterSection/CopyrightLabel
 @onready var main_container: VBoxContainer = $MainContainer
-@onready var hero_strip: HBoxContainer = $MainContainer/HeroStrip
-@onready var player_info_bar: PanelContainer = $MainContainer/PlayerInfoBar
-@onready var game_modes_section: VBoxContainer = $MainContainer/GameModesSection
-@onready var features_section: HBoxContainer = $MainContainer/FeaturesSection
-@onready var offline_mode_card: PanelContainer = $MainContainer/GameModesSection/GameModesGrid/OfflineModeCard
-@onready var cloud_mode_card: PanelContainer = $MainContainer/GameModesSection/GameModesGrid/CloudModeCard
-@onready var avatar_btn: Button = $MainContainer/PlayerInfoBar/PlayerInfoContent/AvatarBtn
-@onready var avatar_circle: Panel = $MainContainer/PlayerInfoBar/PlayerInfoContent/AvatarBtn/AvatarCircle
-@onready var footer_section: HBoxContainer = $MainContainer/FooterSection
+@onready var main_shell: HBoxContainer = $MainContainer/MainShell
+@onready var sidebar: VBoxContainer = $MainContainer/MainShell/Sidebar
+@onready var content_stage: VBoxContainer = $MainContainer/MainShell/ContentStage
+@onready var hero_strip: HBoxContainer = $MainContainer/MainShell/Sidebar/HeroStrip
+@onready var player_info_bar: PanelContainer = $MainContainer/MainShell/Sidebar/PlayerInfoBar
+@onready var game_modes_section: VBoxContainer = $MainContainer/MainShell/ContentStage/GameModesSection
+@onready var features_section: HBoxContainer = $MainContainer/MainShell/Sidebar/FeaturesSection
+@onready var offline_mode_card: PanelContainer = $MainContainer/MainShell/ContentStage/GameModesSection/GameModesGrid/OfflineModeCard
+@onready var cloud_mode_card: PanelContainer = $MainContainer/MainShell/ContentStage/GameModesSection/GameModesGrid/CloudModeCard
+@onready var avatar_btn: Button = $MainContainer/MainShell/Sidebar/PlayerInfoBar/PlayerInfoContent/AvatarBtn
+@onready var avatar_circle: Panel = $MainContainer/MainShell/Sidebar/PlayerInfoBar/PlayerInfoContent/AvatarBtn/AvatarCircle
+@onready var footer_section: HBoxContainer = $MainContainer/MainShell/ContentStage/FooterSection
+@onready var lobby_note: PanelContainer = $MainContainer/MainShell/Sidebar/LobbyNote
+@onready var lobby_note_eyebrow: Label = $MainContainer/MainShell/Sidebar/LobbyNote/NoteMargin/NoteVBox/NoteEyebrow
+@onready var lobby_note_title: Label = $MainContainer/MainShell/Sidebar/LobbyNote/NoteMargin/NoteVBox/NoteTitle
+@onready var lobby_note_body: Label = $MainContainer/MainShell/Sidebar/LobbyNote/NoteMargin/NoteVBox/NoteBody
 @onready var character_build_overlay: Control = $CharacterBuildOverlay
 @onready var bg_gradient: ColorRect = $BgGradient
 
 const HALL_BUBBLE_QUEUE_LIMIT := 4
-const STORY_BRIEF := "雾潮纪元后，世界被裂隙污染。你作为「萌境巡游者」进入各地回收失控晶核，\n在大世界搜集素材、于试炼中压制怪潮，逐步修复四座失衡生态区。"
+const STORY_BRIEF := "你将作为新晋旅者进入「萌域」，在大厅、试炼与大世界之间推进主线，并逐步解锁联机内容与成长系统。"
 var _cloud_wait_timer: SceneTreeTimer
 var _cloud_pending: bool = false
 var _online_time_seconds: int = 0
@@ -66,12 +73,6 @@ var _cloud_status_icon: Label
 var _cloud_status_label: Label
 var _cloud_status_bar: ProgressBar
 var _cloud_status_loop: Tween
-var _main_shell: HBoxContainer
-var _left_sidebar: VBoxContainer
-var _right_stage: VBoxContainer
-var _left_top_group: VBoxContainer
-var _left_bottom_group: VBoxContainer
-var _stage_layout_ready: bool = false
 var _info_layer: CanvasLayer
 var _info_dim: ColorRect
 var _info_panel: PanelContainer
@@ -86,7 +87,6 @@ func _ready() -> void:
 	GameAudio.play_bgm_hall()
 	_setup_bubble_layer()
 	_setup_info_panel_layer()
-	_setup_stage_layout()
 	_setup_cloud_status_panel()
 	_apply_theme()
 	_setup_avatar_texture_node()
@@ -108,11 +108,10 @@ func _process(delta: float) -> void:
 	if gradient_offset > 1.0:
 		gradient_offset = 0.0
 	var t := gradient_offset
-	## 深紫 (#0F0A1E) ↔ 深蓝 (#0D1F3D) 慢速循环 —— 暗色游戏风
+	# 深紫到深蓝的缓动渐变，维持大厅的沉浸氛围。
 	var col1 := _lerp_color(Color(0.059, 0.039, 0.118), Color(0.051, 0.122, 0.239), t)
 	var col2 := _lerp_color(Color(0.051, 0.122, 0.239), Color(0.059, 0.039, 0.118), t)
 	_set_gradient(col1, col2)
-
 
 func _lerp_color(col1: Color, col2: Color, t: float) -> Color:
 	return Color(
@@ -129,60 +128,8 @@ func _set_gradient(col_top: Color, col_bottom: Color) -> void:
 		shader_material.set_shader_parameter("color_bottom", col_bottom)
 
 
-func _setup_stage_layout() -> void:
-	if _stage_layout_ready:
-		return
-	_stage_layout_ready = true
-	_main_shell = HBoxContainer.new()
-	_main_shell.name = "MainShell"
-	_main_shell.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	_main_shell.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	_main_shell.add_theme_constant_override("separation", 24)
-	main_container.add_child(_main_shell)
-	_left_sidebar = VBoxContainer.new()
-	_left_sidebar.name = "LeftSidebar"
-	_left_sidebar.size_flags_horizontal = 0
-	_left_sidebar.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	_left_sidebar.add_theme_constant_override("separation", 0)
-	_main_shell.add_child(_left_sidebar)
-	_left_top_group = VBoxContainer.new()
-	_left_top_group.name = "LeftTopGroup"
-	_left_top_group.add_theme_constant_override("separation", 12)
-	_left_sidebar.add_child(_left_top_group)
-	var sidebar_spacer := Control.new()
-	sidebar_spacer.name = "SidebarSpacer"
-	sidebar_spacer.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	_left_sidebar.add_child(sidebar_spacer)
-	_left_bottom_group = VBoxContainer.new()
-	_left_bottom_group.name = "LeftBottomGroup"
-	_left_bottom_group.add_theme_constant_override("separation", 10)
-	_left_sidebar.add_child(_left_bottom_group)
-	_right_stage = VBoxContainer.new()
-	_right_stage.name = "RightStage"
-	_right_stage.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	_right_stage.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	_right_stage.add_theme_constant_override("separation", 18)
-	_main_shell.add_child(_right_stage)
-	_reparent_to(hero_strip, _left_top_group)
-	_reparent_to(player_info_bar, _left_top_group)
-	_reparent_to(features_section, _left_bottom_group)
-	_reparent_to(game_modes_section, _right_stage)
-	_reparent_to(footer_section, _right_stage)
-
-
-func _reparent_to(node: Node, dst: Node) -> void:
-	if not is_instance_valid(node) or not is_instance_valid(dst):
-		return
-	var src := node.get_parent()
-	if src == dst:
-		return
-	if is_instance_valid(src):
-		src.remove_child(node)
-	dst.add_child(node)
-
-
 func _apply_touch_friendly_buttons() -> void:
-	# 触摸：避免焦点抢走首帧；按下即触发（与移动端虚拟键一致）
+	# 触屏模式下避免焦点抢占，并在按下时立即触发。
 	for b: BaseButton in [
 		enter_world_btn,
 		enter_world_3d_btn,
@@ -237,7 +184,7 @@ func _on_button_hover_enter(btn: Button) -> void:
 	if btn == enter_world_btn or btn == cloud_world_btn:
 		s = 1.01
 	elif btn == recent_btn or btn == friends_btn or btn == notice_btn:
-		# 快捷按钮尺寸小，放大会让文案可视区域不足。
+		# 快捷按钮面积较小，悬停时不再额外放大。
 		s = 1.0
 	var tween := create_tween().set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_QUAD)
 	tween.tween_property(btn, "scale", Vector2(s, s), 0.16)
@@ -249,33 +196,35 @@ func _on_button_hover_exit(btn: Button) -> void:
 
 
 func _refresh_player_info() -> void:
-	var name_str := "萌酱"
+	var name_str := "萌新旅者"
 	var vip_level := 0
 	var avatar_url := ""
 	var user_dict := UserStorage.get_current_user()
 	if not user_dict.is_empty():
-		name_str = str(user_dict.get("username", "萌酱"))
+		name_str = str(user_dict.get("username", name_str)).strip_edges()
+		if name_str.is_empty():
+			name_str = "萌新旅者"
 		vip_level = int(user_dict.get("vip_level", 0))
 		avatar_url = _extract_avatar_url_from_user(user_dict)
-	
+
 	player_name_label.text = name_str
 	avatar_initial.text = name_str.substr(0, 1) if name_str.length() > 0 else "萌"
 	_refresh_hall_avatar(avatar_url)
-	if is_instance_valid(brand_subtitle):
-		brand_subtitle.text = "探索 · 组队 · 试炼"
+	brand_title.text = "Moe World"
+	brand_subtitle.text = "轻社交 · 轻冒险 · 轻养成"
 	recent_btn.text = "最近"
-	recent_btn.tooltip_text = "查看最近访问与推荐房间"
+	recent_btn.tooltip_text = "查看最近的游玩记录"
 	friends_btn.text = "好友"
-	friends_btn.tooltip_text = "查看邀请码与联机组队说明"
+	friends_btn.tooltip_text = "查看邀请与组队提示"
 	notice_btn.text = "公告"
-	notice_btn.tooltip_text = "查看世界背景与版本更新"
-	
+	notice_btn.tooltip_text = "查看世界背景与版本说明"
+
 	if vip_level > 0:
 		vip_badge.visible = true
 		vip_badge.text = "VIP %d" % vip_level
 	else:
 		vip_badge.visible = false
-	
+
 	_refresh_story_progress_ui()
 	_update_auth_buttons()
 
@@ -285,11 +234,11 @@ func _quest_manager() -> Node:
 
 
 func _refresh_story_progress_ui() -> void:
-	var badge_text: String = "账号已就绪" if _is_logged_in() else "游客模式"
-	var progress_text := "推荐先单机熟悉手感，再进入联机房间"
-	var world_title := "单机闭环"
-	var world_desc := "先进入大世界接向导主线，再完成一轮固定波次试炼，形成当前版本最小玩法闭环。"
-	var enter_label := "开始单机主线"
+	var badge_text: String = "已登录" if _is_logged_in() else "游客模式"
+	var progress_text := "从大厅出发，先完成试炼与新手主线。"
+	var world_title := "进入大世界"
+	var world_desc := "适合单人推进剧情、熟悉战斗与采集循环。"
+	var enter_label := "开始主线"
 	var qm: Node = _quest_manager()
 	if qm != null and qm.has_method("get_hall_progress_text"):
 		var hall_progress: String = str(qm.call("get_hall_progress_text")).strip_edges()
@@ -300,22 +249,25 @@ func _refresh_story_progress_ui() -> void:
 		match state:
 			1:
 				badge_text = "主线进行中"
-				world_desc = "当前进度停在大世界阶段：回去继续击败怪物并收集 3 份史莱姆凝胶。"
-				enter_label = "继续单机进度"
+				world_desc = "继续当前单机主线，优先推进教学与探索任务。"
+				enter_label = "继续主线"
 			2:
-				badge_text = "待领取奖励"
-				world_desc = "当前主线已完成击杀和收集，下一步是回到向导露露处领奖并解锁试炼。"
-				enter_label = "回世界交任务"
+				badge_text = "任务回收中"
+				world_desc = "当前可回到世界提交任务，并领取阶段性奖励。"
+				enter_label = "提交任务"
 			3:
 				badge_text = "试炼已解锁"
-				world_desc = "向导奖励已领取，下一步是前往试炼传送门并完成固定波次。"
-				enter_label = "进入试炼前世界"
+				world_desc = "可进入试炼前置区域，准备挑战更高难度内容。"
+				enter_label = "进入试炼"
 			4:
-				badge_text = "本轮已完成"
-				world_desc = "首轮主线与试炼已经跑通。现在可以再次进入世界继续探索，或继续做结构收口。"
-				enter_label = "再次进入大世界"
+				badge_text = "自由探索"
+				world_desc = "主线首轮已完成，现在可以自由回到世界继续收集与养成。"
+				enter_label = "继续探索"
+
 	if is_instance_valid(hero_badge_label):
 		hero_badge_label.text = badge_text
+	if is_instance_valid(section_title):
+		section_title.text = "大厅入口"
 	if is_instance_valid(section_hint):
 		section_hint.text = progress_text
 	if is_instance_valid(offline_title):
@@ -324,6 +276,12 @@ func _refresh_story_progress_ui() -> void:
 		offline_desc.text = world_desc
 	if is_instance_valid(enter_world_btn):
 		enter_world_btn.text = enter_label
+	if is_instance_valid(lobby_note_eyebrow):
+		lobby_note_eyebrow.text = "当前进度"
+	if is_instance_valid(lobby_note_title):
+		lobby_note_title.text = badge_text
+	if is_instance_valid(lobby_note_body):
+		lobby_note_body.text = world_desc
 
 
 func _consume_loop_completion_notice() -> void:
@@ -333,8 +291,8 @@ func _consume_loop_completion_notice() -> void:
 	if not bool(qm.call("consume_hall_completion_notice")):
 		return
 	_show_hall_bubble(
-		"本轮完成",
-		"首轮主线与试炼已完整跑通。现在可以再次进入世界继续探索，或停在大厅收尾查看状态。",
+		"阶段完成",
+		"首轮主线与试炼已经完整跑通，现在可以继续返回大世界探索，或者留在大厅整理状态。",
 		false,
 		3.2,
 		"success"
@@ -357,15 +315,17 @@ func _start_online_timer() -> void:
 		login_unix = int(Time.get_unix_time_from_system())
 		UserStorage.set_session_login_unix(login_unix)
 	_online_time_seconds = maxi(0, int(Time.get_unix_time_from_system()) - login_unix)
-	var init_minutes: int = int(floor(float(_online_time_seconds) / 60.0))
-	online_time_label.text = "在线: %d分钟" % init_minutes
+	var init_minutes := int(floor(float(_online_time_seconds) / 60.0))
+	online_time_label.text = "在线: %d 分钟" % init_minutes
 	var timer := Timer.new()
 	timer.wait_time = 1.0
+	timer.autostart = false
+	timer.one_shot = false
 	timer.timeout.connect(func():
 		var current_unix := int(Time.get_unix_time_from_system())
 		_online_time_seconds = maxi(0, current_unix - login_unix)
-		var minutes: int = int(floor(float(_online_time_seconds) / 60.0))
-		online_time_label.text = "在线: %d分钟" % minutes
+		var minutes := int(floor(float(_online_time_seconds) / 60.0))
+		online_time_label.text = "在线: %d 分钟" % minutes
 	)
 	add_child(timer)
 	timer.start()
@@ -374,7 +334,7 @@ func _start_online_timer() -> void:
 func _apply_theme() -> void:
 	var theme_obj := Theme.new()
 
-	## 全局 Button / LineEdit / Label 颜色
+	## 鍏ㄥ眬 Button / LineEdit / Label 棰滆壊
 	theme_obj.set_stylebox("normal",  "Button", UiTheme.modern_primary_button_normal(18))
 	theme_obj.set_stylebox("hover",   "Button", UiTheme.modern_primary_button_hover(18))
 	theme_obj.set_stylebox("pressed", "Button", UiTheme.modern_primary_button_pressed(18))
@@ -386,11 +346,10 @@ func _apply_theme() -> void:
 	theme_obj.set_color("placeholder_font_color", "LineEdit", UiTheme.Colors.TEXT_MUTED)
 	self.theme = theme_obj
 
-	## 玩家信息栏
-	var player_bar: PanelContainer = player_info_bar
-	player_bar.add_theme_stylebox_override("panel", UiTheme.modern_glass_card(22, 0.90))
+	# 玩家信息卡
+	var _player_bar: PanelContainer = player_info_bar
 
-	## 游戏模式卡片 — 单机（紫色系）
+	# 游戏模式卡片：单机
 	var offline_card: PanelContainer = offline_mode_card
 	var off_style := UiTheme.modern_glass_card(24, 0.88)
 	off_style.border_color = Color(0.616, 0.306, 0.867, 0.8)
@@ -401,7 +360,7 @@ func _apply_theme() -> void:
 	offline_card.add_theme_stylebox_override("panel", off_style)
 	offline_card.clip_contents = true
 
-	## 游戏模式卡片 — 联机（青色系）
+	# 游戏模式卡片：联机
 	var cloud_card: PanelContainer = cloud_mode_card
 	var cloud_style := UiTheme.modern_glass_card(24, 0.88)
 	cloud_style.border_color = Color(0.0, 0.831, 1.0, 0.8)
@@ -412,9 +371,8 @@ func _apply_theme() -> void:
 	cloud_card.add_theme_stylebox_override("panel", cloud_style)
 	cloud_card.clip_contents = true
 
-	## 状态徽章
+	# 状态徽章
 	var badge_style := StyleBoxFlat.new()
-	badge_style.bg_color = Color(0.616, 0.306, 0.867, 0.3)
 	badge_style.border_color = Color(0.616, 0.306, 0.867, 0.7)
 	badge_style.set_border_width_all(1)
 	badge_style.corner_radius_top_left = 14
@@ -425,10 +383,24 @@ func _apply_theme() -> void:
 	badge_style.content_margin_top = 8
 	badge_style.content_margin_right = 14
 	badge_style.content_margin_bottom = 8
-	if is_instance_valid(hero_badge):
-		hero_badge.add_theme_stylebox_override("panel", badge_style)
 
-	## 进入世界 CTA 按钮 — 紫色渐变
+	if is_instance_valid(lobby_note):
+		var note_style := UiTheme.modern_glass_card(24, 0.92)
+		note_style.border_color = Color(0.96, 0.55, 0.71, 0.45)
+		note_style.set_border_width_all(1)
+		lobby_note.add_theme_stylebox_override("panel", note_style)
+
+	if is_instance_valid(lobby_note_eyebrow):
+		lobby_note_eyebrow.add_theme_color_override("font_color", Color(0.86, 0.46, 0.63, 0.95))
+		lobby_note_eyebrow.add_theme_font_size_override("font_size", 12)
+	if is_instance_valid(lobby_note_title):
+		lobby_note_title.add_theme_color_override("font_color", UiTheme.Colors.TEXT_MAIN)
+		lobby_note_title.add_theme_font_size_override("font_size", 24)
+	if is_instance_valid(lobby_note_body):
+		lobby_note_body.add_theme_color_override("font_color", UiTheme.Colors.TEXT_MUTED)
+		lobby_note_body.add_theme_font_size_override("font_size", 15)
+
+	## 杩涘叆涓栫晫 CTA 鎸夐挳 鈥?绱壊娓愬彉
 	var cta_primary := UiTheme.modern_primary_button_normal(16)
 	cta_primary.content_margin_left = 18
 	cta_primary.content_margin_right = 18
@@ -447,7 +419,7 @@ func _apply_theme() -> void:
 	enter_world_3d_btn.add_theme_stylebox_override("pressed", cta_p.duplicate())
 	enter_world_3d_btn.add_theme_color_override("font_color", Color.WHITE)
 
-	## 联机按钮 — 青色
+	## 鑱旀満鎸夐挳 鈥?闈掕壊
 	var cta_cloud := StyleBoxFlat.new()
 	cta_cloud.bg_color = Color(0.0, 0.510, 0.780, 1.0)
 	cta_cloud.corner_radius_top_left = 16
@@ -469,8 +441,7 @@ func _apply_theme() -> void:
 	cloud_world_btn.add_theme_stylebox_override("hover", cta_cloud_h)
 	cloud_world_btn.add_theme_stylebox_override("pressed", cta_cloud_p)
 	cloud_world_btn.add_theme_color_override("font_color", Color.WHITE)
-
-	## 头像圈 — 紫色
+	# 大厅头像圆框沿用紫色调，并与个人中心保持一致的展示逻辑。
 	if is_instance_valid(avatar_circle):
 		var avatar_style := StyleBoxFlat.new()
 		avatar_style.bg_color = Color(0.616, 0.306, 0.867, 1.0)
@@ -483,7 +454,7 @@ func _apply_theme() -> void:
 		avatar_style.shadow_offset = Vector2(0, 3)
 		avatar_circle.add_theme_stylebox_override("panel", avatar_style)
 
-	## 快捷键按钮（动态、好友、消息）
+	## 蹇嵎閿寜閽紙鍔ㄦ€併€佸ソ鍙嬨€佹秷鎭級
 	var quick_btn_style := StyleBoxFlat.new()
 	quick_btn_style.bg_color = Color(0.25, 0.18, 0.40, 0.85)
 	quick_btn_style.border_color = Color(0.616, 0.306, 0.867, 0.5)
@@ -525,7 +496,7 @@ func _apply_theme() -> void:
 		notice_btn.add_theme_color_override("font_hover_color", UiTheme.Colors.TEXT_MAIN)
 		notice_btn.add_theme_color_override("font_pressed_color", UiTheme.Colors.TEXT_MAIN)
 
-	## 品牌标题 / 徽章 Label 颜色
+	## 鍝佺墝鏍囬 / 寰界珷 Label 棰滆壊
 	if is_instance_valid(brand_title):
 		brand_title.add_theme_color_override("font_color", UiTheme.Colors.TEXT_MAIN)
 	if is_instance_valid(brand_subtitle):
@@ -541,10 +512,10 @@ func _on_window_resized() -> void:
 	var sidebar_w: float = clampf(screen_size.x * 0.26, 250.0, 360.0)
 	if _is_mobile:
 		sidebar_w = 240.0
-	if is_instance_valid(_left_sidebar):
-		_left_sidebar.custom_minimum_size = Vector2(sidebar_w, 0.0)
-	if is_instance_valid(_main_shell):
-		_main_shell.add_theme_constant_override("separation", 14 if _is_mobile else 24)
+	if is_instance_valid(sidebar):
+		sidebar.custom_minimum_size = Vector2(sidebar_w, 0.0)
+	if is_instance_valid(main_shell):
+		main_shell.add_theme_constant_override("separation", 14 if _is_mobile else 24)
 	var stage_w: float = screen_size.x - sidebar_w - 120.0
 	game_modes_grid.columns = 1 if stage_w < 760.0 else 2
 	
@@ -682,7 +653,6 @@ func _on_cloud_world_clicked() -> void:
 	var room := cloud_room_edit.text.strip_edges()
 	_begin_cloud_connection(room)
 
-
 func _begin_cloud_connection(room: String) -> void:
 	var rid := room.strip_edges()
 	if rid.is_empty():
@@ -700,10 +670,13 @@ func _begin_cloud_connection(room: String) -> void:
 			WorldNetwork.cloud_ready.disconnect(_on_cloud_ready)
 		if WorldNetwork.cloud_connection_failed.is_connected(_on_cloud_failed):
 			WorldNetwork.cloud_connection_failed.disconnect(_on_cloud_failed)
+		_cloud_pending = false
+		WorldNetwork.leave_session()
 		if err == ERR_UNAUTHORIZED:
+			_set_cloud_status("登录已失效，请重新登录。", "warn", false)
 			_open_login_overlay(rid)
 		else:
-			MoeDialogBus.show_dialog("无法连接", "请确认已登录且保存了 API 地址；房间名仅允许字母、数字、下划线与短横线。错误码 %d。" % err)
+			MoeDialogBus.show_dialog("无法连接", "请确认已登录、后端服务可用，并检查房间名是否合法。错误码 %d。" % err)
 			_set_cloud_status("连接参数无效", "error", false)
 		return
 	_cloud_pending = true
@@ -756,55 +729,54 @@ func _on_overlay_login_success() -> void:
 	if not retry_room.is_empty():
 		_begin_cloud_connection(retry_room)
 
-
 func _on_cloud_ready() -> void:
 	if not _cloud_pending:
 		return
 	_cloud_pending = false
-	_set_cloud_status("连接成功，准备进入世界", "success", false)
+	_set_cloud_status("连接成功，准备进入世界。", "success", false)
 	if WorldNetwork.cloud_connection_failed.is_connected(_on_cloud_failed):
 		WorldNetwork.cloud_connection_failed.disconnect(_on_cloud_failed)
 	SceneTransition.transition_to(WORLD_SCENE)
 
 
-func _on_cloud_failed(_reason: String) -> void:
+func _on_cloud_failed() -> void:
 	if not _cloud_pending:
 		return
 	_cloud_pending = false
-	_set_cloud_status("连接失败，请检查网络", "error", false)
-	_show_hall_bubble("连接失败", "云端连接失败，请检查网络或稍后重试。", false, 2.0, "error")
+	_set_cloud_status("云端连接失败", "error", false)
+	_show_hall_bubble("连接失败", "云端连接失败，请检查网络与后端服务后重试。", false, 2.0, "error")
 	if WorldNetwork.cloud_ready.is_connected(_on_cloud_ready):
 		WorldNetwork.cloud_ready.disconnect(_on_cloud_ready)
+	if WorldNetwork.cloud_connection_failed.is_connected(_on_cloud_failed):
+		WorldNetwork.cloud_connection_failed.disconnect(_on_cloud_failed)
 	WorldNetwork.leave_session()
-	MoeDialogBus.show_dialog("云端连接失败", "无法连上服务器 WebSocket。请确认后端已部署 /ws/world，公网需放行该端口且反向代理支持 WebSocket 升级。")
+	MoeDialogBus.show_dialog("云端连接失败", "无法建立 WebSocket 连接。请确认后端已正确开放 /ws/world，并且反向代理支持 WebSocket 升级。")
 
 
 func _on_cloud_timeout() -> void:
 	if not _cloud_pending:
 		return
 	_cloud_pending = false
-	_set_cloud_status("连接超时，请稍后重试", "warn", false)
-	_show_hall_bubble("连接超时", "未收到服务器响应，请检查后重试。", false, 2.0, "warn")
+	_set_cloud_status("连接超时，请稍后重试。", "warn", false)
+	_show_hall_bubble("连接超时", "长时间未收到服务端欢迎包，请检查网络、Token 与后端状态。", false, 2.0, "warn")
 	if WorldNetwork.cloud_ready.is_connected(_on_cloud_ready):
 		WorldNetwork.cloud_ready.disconnect(_on_cloud_ready)
 	if WorldNetwork.cloud_connection_failed.is_connected(_on_cloud_failed):
 		WorldNetwork.cloud_connection_failed.disconnect(_on_cloud_failed)
 	WorldNetwork.leave_session()
-	MoeDialogBus.show_dialog("云端超时", "长时间未收到服务器欢迎包，请检查网络与 token。")
-
-
+	MoeDialogBus.show_dialog("云端超时", "长时间未收到服务端欢迎包，请检查网络、Token 与后端服务。")
 func _on_recent_clicked() -> void:
 	UiTheme.pulse(recent_btn)
 	var uname := _saved_username()
 	if uname.is_empty():
-		uname = "萌酱"
+		uname = "萌新旅者"
 	var room := cloud_room_edit.text.strip_edges()
 	if room.is_empty():
 		room = "default"
 	var mins: int = int(floor(float(_online_time_seconds) / 60.0))
 	_open_info_panel(
 		"最近访问",
-		"玩家：%s\n本次在线：%d 分钟\n推荐联机房间：%s\n上次玩法：大世界探索 / 试炼挑战" % [uname, mins, room],
+		"玩家：%s\n本次在线：%d 分钟\n推荐联机房间：%s\n最近路线：大厅 / 大世界 / 试炼" % [uname, mins, room],
 	)
 
 
@@ -813,7 +785,7 @@ func _on_friends_clicked() -> void:
 	var invite := _build_invite_code()
 	_open_info_panel(
 		"好友与组队",
-		"邀请码：%s\n与好友输入同一联机房间名即可同屏。\n示例：在房间名输入「party_%s」后一起进入云端世界。" % [invite, invite],
+		"邀请码：%s\n和好友输入同一个联机房间名即可会合。\n示例：输入 party_%s 后一起进入云端世界。" % [invite, invite],
 	)
 
 
@@ -821,7 +793,7 @@ func _on_notice_clicked() -> void:
 	UiTheme.pulse(notice_btn)
 	_open_info_panel(
 		"世界观与版本公告",
-		"【世界背景】\n%s\n\n【当前版本重点】\n- 试炼评级影响材料收益\n- 世界怪物新增多样化掉落\n- 成长面板加入材料强化入口" % STORY_BRIEF,
+		"【世界背景】\n%s\n\n【当前版本重点】\n- 优先完成大厅、个人中心与主线入口的首轮优化\n- 云端联机入口保留调试状态，便于联调后端数据\n- 成长面板继续作为后续迭代重点" % STORY_BRIEF,
 	)
 
 
@@ -839,12 +811,11 @@ func _on_growth_clicked() -> void:
 
 
 func _on_logout_clicked() -> void:
-	UiTheme.pulse(logout_btn)
+	online_time_label.text = "在线: 0 分钟"
 	WorldNetwork.leave_session()
 	UserStorage.clear_runtime_session()
 	UserStorage.clear_session_file()
 	_online_time_seconds = 0
-	online_time_label.text = "在线: 0分钟"
 	_refresh_player_info()
 
 
@@ -942,7 +913,7 @@ func _request_hall_avatar(url: String) -> void:
 			_show_hall_default_avatar()
 			return
 		var image := Image.new()
-		# 先尝试常见 JPEG，避免 PNG 解码失败日志噪音；再回退其他格式。
+		# 先尝试 JPG，再回退到 PNG 和 WEBP，避免头像格式不一致导致失败。
 		var err := image.load_jpg_from_buffer(body)
 		if err != OK:
 			err = image.load_png_from_buffer(body)
@@ -1003,13 +974,13 @@ func _setup_info_panel_layer() -> void:
 	header.add_theme_constant_override("separation", 12)
 	vb.add_child(header)
 	_info_title_label = Label.new()
-	_info_title_label.text = "信息"
+	_info_title_label.text = "淇℃伅"
 	_info_title_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_info_title_label.add_theme_font_size_override("font_size", 24)
 	_info_title_label.add_theme_color_override("font_color", Color(0.98, 0.94, 1.0, 1.0))
 	header.add_child(_info_title_label)
 	var close_btn := Button.new()
-	close_btn.text = "关闭"
+	close_btn.text = "鍏抽棴"
 	close_btn.custom_minimum_size = Vector2(92, 38)
 	close_btn.focus_mode = Control.FOCUS_NONE
 	close_btn.pressed.connect(_hide_info_panel)
@@ -1113,7 +1084,7 @@ func _try_show_next_bubble() -> void:
 	icon.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	header.add_child(icon)
 	var t := Label.new()
-	t.text = str(item.get("title", "通知"))
+	t.text = str(item.get("title", "閫氱煡"))
 	t.add_theme_font_size_override("font_size", 20)
 	t.add_theme_color_override("font_color", Color(0.98, 0.95, 1.0, 1.0))
 	t.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -1161,19 +1132,19 @@ func _try_show_next_bubble() -> void:
 func _bubble_type_icon(t: String) -> String:
 	match t:
 		"success":
-			return "✓"
+			return "+"
 		"warn":
 			return "!"
 		"error":
-			return "×"
+			return "x"
 		"social":
-			return "👥"
+			return "@"
 		"notice":
-			return "📣"
+			return "*"
 		"progress":
-			return "↻"
+			return ">"
 		_:
-			return "•"
+			return "i"
 
 
 func _bubble_accent_color(t: String) -> Color:
@@ -1223,19 +1194,18 @@ func _setup_cloud_status_panel() -> void:
 	var box := VBoxContainer.new()
 	box.add_theme_constant_override("separation", 6)
 	box.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_cloud_status_panel.add_child(box)
 	var header := HBoxContainer.new()
 	header.add_theme_constant_override("separation", 6)
 	header.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	box.add_child(header)
 	_cloud_status_icon = Label.new()
-	_cloud_status_icon.text = "○"
+	_cloud_status_icon.text = _cloud_status_icon_text("idle")
 	_cloud_status_icon.add_theme_font_size_override("font_size", 15)
 	_cloud_status_icon.add_theme_color_override("font_color", Color(0.75, 0.84, 0.98, 0.94))
 	_cloud_status_icon.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	header.add_child(_cloud_status_icon)
 	_cloud_status_label = Label.new()
-	_cloud_status_label.text = "待连接：输入房间后可开始联机"
+	_cloud_status_label.text = "待连接：输入房间后即可开始联机。"
 	_cloud_status_label.add_theme_font_size_override("font_size", 13)
 	_cloud_status_label.add_theme_color_override("font_color", Color(0.88, 0.93, 1.0, 0.94))
 	_cloud_status_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -1249,7 +1219,8 @@ func _setup_cloud_status_panel() -> void:
 	_cloud_status_bar.custom_minimum_size = Vector2(0.0, 8.0)
 	_cloud_status_bar.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	box.add_child(_cloud_status_bar)
-	_set_cloud_status("待连接：输入房间后可开始联机", "idle", false)
+	_cloud_status_panel.add_child(box)
+	_set_cloud_status("待连接：输入房间后即可开始联机。", "idle", false)
 
 
 func _set_cloud_status(status: String, state: String, show_progress: bool) -> void:
@@ -1261,7 +1232,7 @@ func _set_cloud_status(status: String, state: String, show_progress: bool) -> vo
 		_cloud_status_icon.text = _cloud_status_icon_text(state)
 		_cloud_status_icon.add_theme_color_override("font_color", _bubble_accent_color(state))
 	var sb := _cloud_status_panel.get_theme_stylebox("panel") as StyleBoxFlat
-	if is_instance_valid(sb):
+	if sb != null:
 		sb.border_color = _bubble_accent_color(state).lerp(Color(1, 1, 1, 0.2), 0.28)
 	if is_instance_valid(_cloud_status_bar):
 		_cloud_status_bar.visible = show_progress
@@ -1282,14 +1253,14 @@ func _set_cloud_status(status: String, state: String, show_progress: bool) -> vo
 func _cloud_status_icon_text(state: String) -> String:
 	match state:
 		"success":
-			return "✓"
+			return "+"
 		"warn":
 			return "!"
 		"error":
-			return "×"
+			return "x"
 		"progress":
-			return "↻"
+			return ">"
 		"idle":
-			return "○"
+			return "."
 		_:
-			return "•"
+			return "-"

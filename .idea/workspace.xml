@@ -5,91 +5,8 @@
   </component>
   <component name="ChangeListManager">
     <list default="true" id="0069e7f0-db7e-4591-8ba8-0c467e220362" name="更改" comment="">
-      <change afterPath="$PROJECT_DIR$/Assets/characters/floor_decorations/地皮.png" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/Assets/characters/floor_decorations/地皮.png.import" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/Assets/characters/floor_decorations/大石头.png" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/Assets/characters/floor_decorations/大石头.png.import" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/Assets/characters/floor_decorations/小石头.png" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/Assets/characters/floor_decorations/小石头.png.import" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/Scenes/actors/monsters3d/Slime3D.tscn" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/Scenes/actors/player/Player3D.tscn" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/Scenes/decor/environment/ground/GrassPit.tscn" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/Scenes/decor/environment/ground/Rock.tscn" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/Scenes/decor/environment/structures/House.tscn" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/Scenes/decor/environment/vegetation/Tree.tscn" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/Scenes/decor/environment/water/Pond.tscn" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/Scenes/maps/trial/SurvivorArena.tscn" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/Scenes/maps/world2d/WorldScene.tscn" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/Scenes/maps/world3d/World3D_Main.tscn" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/Scripts/maps/world_3d_main.gd.uid" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/Scripts/player/player_3d.gd" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/Scripts/player/player_3d.gd.uid" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/Scripts/world/world_3d_main.gd" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/Scripts/world/world_3d_main.gd.uid" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/Scripts/world/world_monster_3d.gd" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/Scripts/world/world_monster_3d.gd.uid" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/Assets/characters/树木.png" beforeDir="false" afterPath="$PROJECT_DIR$/Assets/characters/floor_decorations/树木.png" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/Assets/characters/树木.png.import" beforeDir="false" afterPath="$PROJECT_DIR$/Assets/characters/floor_decorations/树木.png.import" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/Assets/characters/水塘.png" beforeDir="false" afterPath="$PROJECT_DIR$/Assets/characters/floor_decorations/水塘.png" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/Assets/characters/水塘.png.import" beforeDir="false" afterPath="$PROJECT_DIR$/Assets/characters/floor_decorations/水塘.png.import" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/Assets/characters/泥土地面.png" beforeDir="false" afterPath="$PROJECT_DIR$/Assets/characters/floor_decorations/泥土地面.png" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/Assets/characters/泥土地面.png.import" beforeDir="false" afterPath="$PROJECT_DIR$/Assets/characters/floor_decorations/泥土地面.png.import" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/Assets/characters/石头.png" beforeDir="false" afterPath="$PROJECT_DIR$/Assets/characters/floor_decorations/石头.png" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/Assets/characters/石头.png.import" beforeDir="false" afterPath="$PROJECT_DIR$/Assets/characters/floor_decorations/石头.png.import" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/Assets/characters/花从.png" beforeDir="false" afterPath="$PROJECT_DIR$/Assets/characters/floor_decorations/花从.png" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/Assets/characters/花从.png.import" beforeDir="false" afterPath="$PROJECT_DIR$/Assets/characters/floor_decorations/花从.png.import" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/Assets/characters/草从.png" beforeDir="false" afterPath="$PROJECT_DIR$/Assets/characters/floor_decorations/草从.png" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/Assets/characters/草从.png.import" beforeDir="false" afterPath="$PROJECT_DIR$/Assets/characters/floor_decorations/草从.png.import" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/Assets/characters/草地.png" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/Assets/characters/草地.png.import" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/Assets/characters/草坑.png" beforeDir="false" afterPath="$PROJECT_DIR$/Assets/characters/floor_decorations/草坑.png" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/Assets/characters/草坑.png.import" beforeDir="false" afterPath="$PROJECT_DIR$/Assets/characters/floor_decorations/草坑.png.import" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/Scenes/ArcherArrowProjectile.tscn" beforeDir="false" afterPath="$PROJECT_DIR$/Scenes/ArcherArrowProjectile.tscn" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/Scenes/BruteMonster.tscn" beforeDir="false" afterPath="$PROJECT_DIR$/Scenes/BruteMonster.tscn" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/Scenes/DemonMonster.tscn" beforeDir="false" afterPath="$PROJECT_DIR$/Scenes/DemonMonster.tscn" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/Scenes/FloatingWorldText.tscn" beforeDir="false" afterPath="$PROJECT_DIR$/Scenes/FloatingWorldText.tscn" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/Scenes/LootPickup.tscn" beforeDir="false" afterPath="$PROJECT_DIR$/Scenes/LootPickup.tscn" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/Scenes/MageManaBlastFX.tscn" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/Scenes/MageSpellFX.tscn" beforeDir="false" afterPath="$PROJECT_DIR$/Scenes/MageSpellFX.tscn" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/Scenes/MeleeAttackFX.tscn" beforeDir="false" afterPath="$PROJECT_DIR$/Scenes/MeleeAttackFX.tscn" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/Scenes/Monster.tscn" beforeDir="false" afterPath="$PROJECT_DIR$/Scenes/Monster.tscn" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/Scenes/NPC.tscn" beforeDir="false" afterPath="$PROJECT_DIR$/Scenes/NPC.tscn" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/Scenes/NeutralCreature.tscn" beforeDir="false" afterPath="$PROJECT_DIR$/Scenes/NeutralCreature.tscn" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/Scenes/Player.tscn" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/Scenes/PriestDivinePrayerFX.tscn" beforeDir="false" afterPath="$PROJECT_DIR$/Scenes/PriestDivinePrayerFX.tscn" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/Scenes/PriestHealFX.tscn" beforeDir="false" afterPath="$PROJECT_DIR$/Scenes/PriestHealFX.tscn" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/Scenes/PriestHolyRayFX.tscn" beforeDir="false" afterPath="$PROJECT_DIR$/Scenes/PriestHolyRayFX.tscn" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/Scenes/SpitterMonster.tscn" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/Scenes/SurvivorArena.tscn" beforeDir="false" afterPath="$PROJECT_DIR$/Scenes/SurvivorArena.tscn" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/Scenes/WarriorPowerStrikeFX.tscn" beforeDir="false" afterPath="$PROJECT_DIR$/Scenes/WarriorPowerStrikeFX.tscn" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/Scenes/WorldScene.tscn" beforeDir="false" afterPath="$PROJECT_DIR$/Scenes/WorldScene.tscn" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/Scenes/decor/LootPickup.tscn" beforeDir="false" afterPath="$PROJECT_DIR$/Scenes/decor/LootPickup.tscn" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/Scenes/decor/drops/LootPickupTrial.tscn" beforeDir="false" afterPath="$PROJECT_DIR$/Scenes/decor/drops/LootPickupTrial.tscn" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/Scenes/fx/FloatingWorldText.tscn" beforeDir="false" afterPath="$PROJECT_DIR$/Scenes/fx/FloatingWorldText.tscn" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/Scenes/fx/MageManaBlastFX.tscn" beforeDir="false" afterPath="$PROJECT_DIR$/Scenes/fx/MageManaBlastFX.tscn" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/Scenes/fx/MageSpellFX.tscn" beforeDir="false" afterPath="$PROJECT_DIR$/Scenes/fx/MageSpellFX.tscn" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/Scenes/fx/MeleeAttackFX.tscn" beforeDir="false" afterPath="$PROJECT_DIR$/Scenes/fx/MeleeAttackFX.tscn" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/Scenes/fx/PriestDivinePrayerFX.tscn" beforeDir="false" afterPath="$PROJECT_DIR$/Scenes/fx/PriestDivinePrayerFX.tscn" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/Scenes/fx/PriestHealFX.tscn" beforeDir="false" afterPath="$PROJECT_DIR$/Scenes/fx/PriestHealFX.tscn" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/Scenes/fx/PriestHolyRayFX.tscn" beforeDir="false" afterPath="$PROJECT_DIR$/Scenes/fx/PriestHolyRayFX.tscn" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/Scenes/fx/WarriorPowerStrikeFX.tscn" beforeDir="false" afterPath="$PROJECT_DIR$/Scenes/fx/WarriorPowerStrikeFX.tscn" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/Scenes/maps/Trial_Survivor_Main.tscn" beforeDir="false" afterPath="$PROJECT_DIR$/Scenes/maps/Trial_Survivor_Main.tscn" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/Scenes/maps/World_Main.tscn" beforeDir="false" afterPath="$PROJECT_DIR$/Scenes/maps/World_Main.tscn" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/Scenes/maps/zones/ZoneEastMarket.tscn" beforeDir="false" afterPath="$PROJECT_DIR$/Scenes/maps/zones/ZoneEastMarket.tscn" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/Scenes/maps/zones/ZonePlaza.tscn" beforeDir="false" afterPath="$PROJECT_DIR$/Scenes/maps/zones/ZonePlaza.tscn" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/Scenes/maps/zones/ZoneSouthTrail.tscn" beforeDir="false" afterPath="$PROJECT_DIR$/Scenes/maps/zones/ZoneSouthTrail.tscn" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/Scenes/projectiles/ArcherArrowProjectile.tscn" beforeDir="false" afterPath="$PROJECT_DIR$/Scenes/projectiles/ArcherArrowProjectile.tscn" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/Scenes/ui/HallScene.tscn" beforeDir="false" afterPath="$PROJECT_DIR$/Scenes/ui/HallScene.tscn" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/Scenes/ui/WorldMapOverlay.tscn" beforeDir="false" afterPath="$PROJECT_DIR$/Scenes/ui/WorldMapOverlay.tscn" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/Scripts/autoload/player_inventory.gd" beforeDir="false" afterPath="$PROJECT_DIR$/Scripts/autoload/player_inventory.gd" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/Scripts/meta/hall_scene.gd" beforeDir="false" afterPath="$PROJECT_DIR$/Scripts/meta/hall_scene.gd" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/Scripts/meta/ui_theme.gd" beforeDir="false" afterPath="$PROJECT_DIR$/Scripts/meta/ui_theme.gd" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/Scripts/player/player.gd" beforeDir="false" afterPath="$PROJECT_DIR$/Scripts/player/player.gd" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/Scripts/survivor/survivor_arena.gd" beforeDir="false" afterPath="$PROJECT_DIR$/Scripts/survivor/survivor_arena.gd" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/Scripts/ui/mobile_controls.gd" beforeDir="false" afterPath="$PROJECT_DIR$/Scripts/ui/mobile_controls.gd" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/Scripts/world/world_map_overlay.gd" beforeDir="false" afterPath="$PROJECT_DIR$/Scripts/world/world_map_overlay.gd" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/Scripts/world/world_scene.gd" beforeDir="false" afterPath="$PROJECT_DIR$/Scripts/world/world_scene.gd" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/Scenes/actors/Player.tscn" beforeDir="false" afterPath="$PROJECT_DIR$/Scenes/actors/Player.tscn" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/project.godot" beforeDir="false" afterPath="$PROJECT_DIR$/project.godot" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
@@ -130,7 +47,7 @@
     &quot;go.import.settings.migrated&quot;: &quot;true&quot;,
     &quot;go.sdk.automatically.set&quot;: &quot;true&quot;,
     &quot;ignore.virus.scanning.warn.message&quot;: &quot;true&quot;,
-    &quot;last_opened_file_path&quot;: &quot;/Users/xuxinzhi/Documents/gowork/moe_world&quot;,
+    &quot;last_opened_file_path&quot;: &quot;C:/Users/ZhuanZ1&quot;,
     &quot;node.js.detected.package.eslint&quot;: &quot;true&quot;,
     &quot;node.js.selected.package.eslint&quot;: &quot;(autodetect)&quot;,
     &quot;nodejs_package_manager_path&quot;: &quot;npm&quot;
@@ -139,8 +56,8 @@
   <component name="SharedIndexes">
     <attachedChunks>
       <set>
-        <option value="bundled-gosdk-f466f9b0953e-61a6b8fd16fd-org.jetbrains.plugins.go.sharedIndexes.bundled-GO-252.28539.22" />
-        <option value="bundled-js-predefined-d6986cc7102b-a71380e98a7c-JavaScript-GO-252.28539.22" />
+        <option value="bundled-gosdk-f466f9b0953e-3d2cccfc42a2-org.jetbrains.plugins.go.sharedIndexes.bundled-GO-252.23892.449" />
+        <option value="bundled-js-predefined-d6986cc7102b-e03c56caf84a-JavaScript-GO-252.23892.449" />
       </set>
     </attachedChunks>
   </component>

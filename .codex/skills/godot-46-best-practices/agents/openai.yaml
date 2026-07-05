@@ -1,0 +1,7 @@
+interface:
+  display_name: "Godot 4.6 Best Practices"
+  short_description: "Godot 4.6 的 GDScript、场景、信号与资源写法规范。"
+  default_prompt: "Use $godot-46-best-practices to write, review, or fix Godot 4.6 code with safer syntax and architecture."
+
+policy:
+  allow_implicit_invocation: true

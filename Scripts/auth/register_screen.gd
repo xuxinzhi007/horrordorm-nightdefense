@@ -20,6 +20,13 @@ const UiTheme := preload("res://Scripts/meta/ui_theme.gd")
 @onready var email_wrapper: PanelContainer = $MainCard/CardContent/InputArea/EmailWrapper
 @onready var password_wrapper: PanelContainer = $MainCard/CardContent/InputArea/PasswordWrapper
 @onready var confirm_wrapper: PanelContainer = $MainCard/CardContent/InputArea/ConfirmWrapper
+@onready var card_content: VBoxContainer = $MainCard/CardContent
+@onready var title_area: VBoxContainer = $MainCard/CardContent/TitleArea
+@onready var input_area: VBoxContainer = $MainCard/CardContent/InputArea
+
+var safe_area: MarginContainer
+var main_scroller: ScrollContainer
+var main_center: CenterContainer
 
 var api_ready: bool = false
 var is_processing_request: bool = false
@@ -32,6 +39,8 @@ var register_btn_hovered: bool = false
 
 
 func _ready() -> void:
+	_ensure_scroll_layout()
+	_compact_static_spacers()
 	_apply_theme()
 
 	auth_service.register_success.connect(_on_register_success)
@@ -73,30 +82,74 @@ func _ready() -> void:
 	_play_intro_animation()
 	SceneTransition.fade_in()
 
+func _compact_static_spacers() -> void:
+	for spacer_name in ["SpacerTitle", "Spacer4", "Spacer5"]:
+		var spacer := card_content.get_node_or_null(spacer_name) as Control
+		if spacer:
+			spacer.custom_minimum_size = Vector2.ZERO
+	for spacer_name in ["Spacer1", "Spacer2", "Spacer3"]:
+		var spacer := input_area.get_node_or_null(spacer_name) as Control
+		if spacer:
+			spacer.custom_minimum_size = Vector2.ZERO
+
+func _ensure_scroll_layout() -> void:
+	if main_card.get_parent() is CenterContainer:
+		main_center = main_card.get_parent() as CenterContainer
+		main_scroller = main_center.get_parent() as ScrollContainer
+		safe_area = main_scroller.get_parent() as MarginContainer
+		return
+
+	var original_index := main_card.get_index()
+	remove_child(main_card)
+
+	safe_area = MarginContainer.new()
+	safe_area.name = "SafeArea"
+	safe_area.set_anchors_preset(Control.PRESET_FULL_RECT)
+	safe_area.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	safe_area.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	add_child(safe_area)
+	move_child(safe_area, original_index)
+
+	main_scroller = ScrollContainer.new()
+	main_scroller.name = "MainScroller"
+	main_scroller.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	main_scroller.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	main_scroller.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	main_scroller.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	safe_area.add_child(main_scroller)
+
+	main_center = CenterContainer.new()
+	main_center.name = "MainCenter"
+	main_center.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	main_center.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	main_scroller.add_child(main_center)
+
+	main_center.add_child(main_card)
+	main_card.set_anchors_preset(Control.PRESET_TOP_LEFT)
+	main_card.position = Vector2.ZERO
+	main_card.scale = Vector2.ONE
+	main_card.clip_contents = false
+
 
 func _on_input_focus_enter(wrapper: PanelContainer) -> void:
-	var tween = create_tween().set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_QUAD)
-	tween.tween_property(wrapper, "scale", Vector2(1.02, 1.02), 0.2)
+	wrapper.scale = Vector2.ONE
 
 
 func _on_input_focus_exit(wrapper: PanelContainer) -> void:
-	var tween = create_tween().set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_QUAD)
-	tween.tween_property(wrapper, "scale", Vector2(1.0, 1.0), 0.2)
+	wrapper.scale = Vector2.ONE
 
 
 func _on_register_btn_hover_enter() -> void:
-	var tween = create_tween().set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_QUAD)
-	tween.tween_property(register_btn, "scale", Vector2(1.05, 1.05), 0.2)
+	register_btn.scale = Vector2.ONE
 
 
 func _on_register_btn_hover_exit() -> void:
-	var tween = create_tween().set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_QUAD)
-	tween.tween_property(register_btn, "scale", Vector2(1.0, 1.0), 0.2)
+	register_btn.scale = Vector2.ONE
 
 
 func _play_intro_animation() -> void:
 	main_card.modulate.a = 0.0
-	main_card.position.y += 50
+	main_card.position = Vector2.ZERO
 	title_main.modulate.a = 0.0
 	title_sub.modulate.a = 0.0
 	username_wrapper.modulate.a = 0.0
@@ -109,7 +162,6 @@ func _play_intro_animation() -> void:
 	
 	var tween = create_tween().set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_CUBIC)
 	tween.tween_property(main_card, "modulate:a", 1.0, 0.5)
-	tween.tween_property(main_card, "position:y", main_card.position.y - 50, 0.5)
 	
 	await get_tree().create_timer(0.3).timeout
 	
@@ -148,17 +200,46 @@ func _play_intro_animation() -> void:
 
 func _on_window_resized() -> void:
 	var screen_size: Vector2 = get_viewport().get_visible_rect().size
-	var he: Vector2 = UiTheme.responsive_auth_card_half_extents(screen_size, true)
-	main_card.offset_left = -he.x
-	main_card.offset_right = he.x
-	main_card.offset_top = -he.y
-	main_card.offset_bottom = he.y
+	var pad_x: float = clampf(screen_size.x * 0.03, 14.0, 64.0)
+	var pad_y: float = clampf(screen_size.y * 0.035, 24.0, 56.0)
+	safe_area.offset_left = pad_x
+	safe_area.offset_right = -pad_x
+	safe_area.offset_top = pad_y
+	safe_area.offset_bottom = -pad_y
+
+	var available_height: float = maxf(360.0, screen_size.y - pad_y * 2.0)
+	var card_width: float = clampf(screen_size.x * 0.62, 340.0, 840.0)
+	if screen_size.x < 760.0:
+		card_width = maxf(320.0, screen_size.x - pad_x * 2.0 - 8.0)
+	var min_card_height: float = 500.0 if screen_size.y < 760.0 else 540.0
+	var card_height: float = clampf(available_height * 0.64, min_card_height, 580.0)
+	main_card.custom_minimum_size = Vector2(card_width, card_height)
+	main_card.offset_left = 0.0
+	main_card.offset_right = 0.0
+	main_card.offset_top = 0.0
+	main_card.offset_bottom = 0.0
+	main_card.scale = Vector2.ONE
+	main_center.custom_minimum_size = Vector2(maxf(320.0, card_width), available_height)
+	main_scroller.scroll_horizontal = 0
+	main_scroller.scroll_vertical = 0
 	
 	var font_scale: float = UiTheme.responsive_ui_font_scale(screen_size)
-	var title_size = int(56 * font_scale)
-	var sub_size = int(24 * font_scale)
-	var input_size = int(20 * font_scale)
-	var btn_size = int(24 * font_scale)
+	var compact := screen_size.x < 760.0
+	var title_size = int((32 if compact else 38) * font_scale)
+	var sub_size = int((13 if compact else 15) * font_scale)
+	var input_size = int((16 if compact else 17) * font_scale)
+	var btn_size = int((20 if compact else 22) * font_scale)
+	var input_height := 46.0 if compact else 50.0
+	var button_height := 52.0 if compact else 56.0
+
+	card_content.add_theme_constant_override("separation", 8 if compact else 10)
+	title_area.add_theme_constant_override("separation", 2)
+	input_area.add_theme_constant_override("separation", 8 if compact else 10)
+	title_main.custom_minimum_size = Vector2(0, 48 if compact else 56)
+	title_sub.custom_minimum_size = Vector2(0, 22)
+	for wrapper in [username_wrapper, email_wrapper, password_wrapper, confirm_wrapper]:
+		wrapper.custom_minimum_size = Vector2(0, input_height)
+	register_btn.custom_minimum_size = Vector2(0, button_height)
 	
 	title_main.add_theme_font_size_override("font_size", title_size)
 	title_sub.add_theme_font_size_override("font_size", sub_size)
@@ -190,11 +271,11 @@ func _apply_theme() -> void:
 		Color(UiTheme.Colors.ACCENT_PINK.r, UiTheme.Colors.ACCENT_PINK.g, UiTheme.Colors.ACCENT_PINK.b, 0.35))
 	theme_obj.set_color("placeholder_font_color", "LineEdit", UiTheme.Colors.TEXT_MUTED)
 
-	title_main.autowrap_mode = TextServer.AUTOWRAP_OFF
-	title_sub.autowrap_mode  = TextServer.AUTOWRAP_OFF
-	title_main.add_theme_font_size_override("font_size", 56)
+	title_main.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	title_sub.autowrap_mode  = TextServer.AUTOWRAP_WORD_SMART
+	title_main.add_theme_font_size_override("font_size", 46)
 	title_main.add_theme_color_override("font_color", UiTheme.Colors.ACCENT_PINK)
-	title_sub.add_theme_font_size_override("font_size", 24)
+	title_sub.add_theme_font_size_override("font_size", 18)
 	title_sub.add_theme_color_override("font_color", UiTheme.Colors.TEXT_MUTED)
 
 	var line_size := 20
@@ -228,16 +309,28 @@ func _apply_theme() -> void:
 	toast_panel.add_theme_stylebox_override("panel", toast_bg)
 
 	self.theme = theme_obj
+	var card_style := UiTheme.modern_glass_card(30, 0.95)
+	card_style.content_margin_left = 26
+	card_style.content_margin_top = 20
+	card_style.content_margin_right = 26
+	card_style.content_margin_bottom = 20
+	main_card.add_theme_stylebox_override("panel", card_style)
 
 	var wrapper_panel := UiTheme.modern_line_edit_normal(16)
-	var u_wrap: PanelContainer = $MainCard/CardContent/InputArea/UsernameWrapper
-	var e_wrap: PanelContainer = $MainCard/CardContent/InputArea/EmailWrapper
-	var p_wrap: PanelContainer = $MainCard/CardContent/InputArea/PasswordWrapper
-	var c_wrap: PanelContainer = $MainCard/CardContent/InputArea/ConfirmWrapper
-	u_wrap.add_theme_stylebox_override("panel", wrapper_panel)
-	e_wrap.add_theme_stylebox_override("panel", wrapper_panel.duplicate())
-	p_wrap.add_theme_stylebox_override("panel", wrapper_panel.duplicate())
-	c_wrap.add_theme_stylebox_override("panel", wrapper_panel.duplicate())
+	username_wrapper.add_theme_stylebox_override("panel", wrapper_panel)
+	email_wrapper.add_theme_stylebox_override("panel", wrapper_panel.duplicate())
+	password_wrapper.add_theme_stylebox_override("panel", wrapper_panel.duplicate())
+	confirm_wrapper.add_theme_stylebox_override("panel", wrapper_panel.duplicate())
+	if has_node("BgColor"):
+		($BgColor as ColorRect).color = UiTheme.Colors.BG_DEEP
+	_set_gradient(Color(0.059, 0.039, 0.118), Color(0.051, 0.122, 0.239))
+
+
+func _set_gradient(col_top: Color, col_bottom: Color) -> void:
+	var shader_material := bg_gradient.material as ShaderMaterial
+	if shader_material:
+		shader_material.set_shader_parameter("color_top", col_top)
+		shader_material.set_shader_parameter("color_bottom", col_bottom)
 
 
 func _on_config_fetched(_url: String) -> void:

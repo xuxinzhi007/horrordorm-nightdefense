@@ -1,14 +1,12 @@
-[gd_scene load_steps=6 format=3 uid="uid://crtxdrhtfmjyn"]
+[gd_scene load_steps=4 format=3 uid="uid://crtxdrhtfmjyn"]
 
-[ext_resource type="Script" uid="uid://f0pm8l4wc5tp" path="res://Scripts/meta/profile_scene.gd" id="1_profile"]
-[ext_resource type="Script" uid="uid://cdtrei8vkghvx" path="res://Scripts/meta/sakura_particles.gd" id="2_sakura"]
-[ext_resource type="Script" uid="uid://drw8rho0kh6sa" path="res://Scripts/meta/bubble_particles.gd" id="3_bubble"]
-[ext_resource type="Shader" uid="uid://0vfu2h3dq0vo" path="res://Shaders/gradient_bg.gdshader" id="4_shader"]
+[ext_resource type="Script" path="res://Scripts/meta/profile_scene.gd" id="1_profile"]
+[ext_resource type="Shader" path="res://Shaders/gradient_bg.gdshader" id="2_shader"]
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_gradient"]
-shader = ExtResource("4_shader")
-shader_parameter/color_top = Color(1, 0.952941, 0.768627, 1)
-shader_parameter/color_bottom = Color(1, 0.901961, 0.941176, 1)
+shader = ExtResource("2_shader")
+shader_parameter/color_top = Color(0.180392, 0.0980392, 0.239216, 1)
+shader_parameter/color_bottom = Color(0.0509804, 0.0823529, 0.160784, 1)
 
 [node name="ProfileScene" type="Control"]
 layout_mode = 3
@@ -29,324 +27,430 @@ grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
 
-[node name="BubbleParticles" type="Node2D" parent="."]
-script = ExtResource("3_bubble")
-
-[node name="SakuraParticles" type="Node2D" parent="."]
-script = ExtResource("2_sakura")
+[node name="Vignette" type="ColorRect" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+color = Color(0.02, 0.02, 0.05, 0.2)
 
 [node name="MainContainer" type="VBoxContainer" parent="."]
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
-offset_left = 16.0
-offset_top = 16.0
-offset_right = -16.0
-offset_bottom = -16.0
+offset_left = 28.0
+offset_top = 28.0
+offset_right = -28.0
+offset_bottom = -28.0
 grow_horizontal = 2
 grow_vertical = 2
+theme_override_constants/separation = 18
 
 [node name="HeaderBar" type="PanelContainer" parent="MainContainer"]
 layout_mode = 2
-size_flags_vertical = 2
 
 [node name="HeaderContent" type="HBoxContainer" parent="MainContainer/HeaderBar"]
 layout_mode = 2
+theme_override_constants/separation = 16
 
 [node name="BackBtn" type="Button" parent="MainContainer/HeaderBar/HeaderContent"]
-custom_minimum_size = Vector2(44, 44)
+custom_minimum_size = Vector2(52, 52)
 layout_mode = 2
-text = "←"
+text = "<"
 
-[node name="TitleLabel" type="Label" parent="MainContainer/HeaderBar/HeaderContent"]
+[node name="TitleBlock" type="VBoxContainer" parent="MainContainer/HeaderBar/HeaderContent"]
 layout_mode = 2
 size_flags_horizontal = 3
+theme_override_constants/separation = 2
+
+[node name="TitleEyebrow" type="Label" parent="MainContainer/HeaderBar/HeaderContent/TitleBlock"]
+layout_mode = 2
+text = "PROFILE OVERVIEW"
+
+[node name="TitleLabel" type="Label" parent="MainContainer/HeaderBar/HeaderContent/TitleBlock"]
+layout_mode = 2
 text = "个人中心"
-horizontal_alignment = 1
+
+[node name="TitleHint" type="Label" parent="MainContainer/HeaderBar/HeaderContent/TitleBlock"]
+layout_mode = 2
+text = "统一展示账号、成长状态与常用设置。"
+
+[node name="HeaderStatus" type="Label" parent="MainContainer/HeaderBar/HeaderContent"]
+layout_mode = 2
+text = "在线"
+horizontal_alignment = 2
 vertical_alignment = 1
 
-[node name="SpacerHeader" type="Control" parent="MainContainer"]
-custom_minimum_size = Vector2(0, 12)
+[node name="BodyShell" type="BoxContainer" parent="MainContainer"]
 layout_mode = 2
-size_flags_vertical = 2
+size_flags_horizontal = 3
+size_flags_vertical = 3
+theme_override_constants/separation = 18
 
-[node name="ProfileCard" type="PanelContainer" parent="MainContainer"]
+[node name="IdentityCard" type="PanelContainer" parent="MainContainer/BodyShell"]
+custom_minimum_size = Vector2(420, 0)
 layout_mode = 2
 size_flags_vertical = 3
 
-[node name="ProfileContent" type="VBoxContainer" parent="MainContainer/ProfileCard"]
+[node name="IdentityMargin" type="MarginContainer" parent="MainContainer/BodyShell/IdentityCard"]
+layout_mode = 2
+theme_override_constants/margin_left = 22
+theme_override_constants/margin_top = 22
+theme_override_constants/margin_right = 22
+theme_override_constants/margin_bottom = 22
+
+[node name="IdentityContent" type="VBoxContainer" parent="MainContainer/BodyShell/IdentityCard/IdentityMargin"]
+layout_mode = 2
+theme_override_constants/separation = 18
+
+[node name="IdentityTop" type="HBoxContainer" parent="MainContainer/BodyShell/IdentityCard/IdentityMargin/IdentityContent"]
+layout_mode = 2
+theme_override_constants/separation = 16
+
+[node name="AvatarStack" type="Control" parent="MainContainer/BodyShell/IdentityCard/IdentityMargin/IdentityContent/IdentityTop"]
+custom_minimum_size = Vector2(112, 112)
 layout_mode = 2
 
-[node name="AvatarSection" type="VBoxContainer" parent="MainContainer/ProfileCard/ProfileContent"]
-layout_mode = 2
-size_flags_horizontal = 2
-
-[node name="AvatarContainer" type="Control" parent="MainContainer/ProfileCard/ProfileContent/AvatarSection"]
-custom_minimum_size = Vector2(140, 140)
-layout_mode = 2
-
-[node name="AvatarRing3" type="Panel" parent="MainContainer/ProfileCard/ProfileContent/AvatarSection/AvatarContainer"]
+[node name="AvatarCircle" type="Panel" parent="MainContainer/BodyShell/IdentityCard/IdentityMargin/IdentityContent/IdentityTop/AvatarStack"]
 layout_mode = 1
 anchors_preset = 8
 anchor_left = 0.5
 anchor_top = 0.5
 anchor_right = 0.5
 anchor_bottom = 0.5
-offset_left = -75.0
-offset_top = -75.0
-offset_right = 75.0
-offset_bottom = 75.0
+offset_left = -44.0
+offset_top = -44.0
+offset_right = 44.0
+offset_bottom = 44.0
 grow_horizontal = 2
 grow_vertical = 2
 
-[node name="AvatarRing2" type="Panel" parent="MainContainer/ProfileCard/ProfileContent/AvatarSection/AvatarContainer"]
+[node name="AvatarInitial" type="Label" parent="MainContainer/BodyShell/IdentityCard/IdentityMargin/IdentityContent/IdentityTop/AvatarStack/AvatarCircle"]
 layout_mode = 1
 anchors_preset = 8
 anchor_left = 0.5
 anchor_top = 0.5
 anchor_right = 0.5
 anchor_bottom = 0.5
-offset_left = -65.0
-offset_top = -65.0
-offset_right = 65.0
-offset_bottom = 65.0
+offset_left = -20.0
+offset_top = -24.0
+offset_right = 20.0
+offset_bottom = 24.0
 grow_horizontal = 2
 grow_vertical = 2
-
-[node name="AvatarRing1" type="Panel" parent="MainContainer/ProfileCard/ProfileContent/AvatarSection/AvatarContainer"]
-layout_mode = 1
-anchors_preset = 8
-anchor_left = 0.5
-anchor_top = 0.5
-anchor_right = 0.5
-anchor_bottom = 0.5
-offset_left = -55.0
-offset_top = -55.0
-offset_right = 55.0
-offset_bottom = 55.0
-grow_horizontal = 2
-grow_vertical = 2
-
-[node name="AvatarCircle" type="Panel" parent="MainContainer/ProfileCard/ProfileContent/AvatarSection/AvatarContainer"]
-layout_mode = 1
-anchors_preset = 8
-anchor_left = 0.5
-anchor_top = 0.5
-anchor_right = 0.5
-anchor_bottom = 0.5
-offset_left = -50.0
-offset_top = -50.0
-offset_right = 50.0
-offset_bottom = 50.0
-grow_horizontal = 2
-grow_vertical = 2
-
-[node name="AvatarInitial" type="Label" parent="MainContainer/ProfileCard/ProfileContent/AvatarSection/AvatarContainer/AvatarCircle"]
-layout_mode = 1
-anchors_preset = 8
-anchor_left = 0.5
-anchor_top = 0.5
-anchor_right = 0.5
-anchor_bottom = 0.5
-offset_left = -25.0
-offset_top = -30.0
-offset_right = 25.0
-offset_bottom = 30.0
-grow_horizontal = 2
-grow_vertical = 2
-text = "萌"
+text = "M"
 horizontal_alignment = 1
 vertical_alignment = 1
 
-[node name="VIPBadge" type="Label" parent="MainContainer/ProfileCard/ProfileContent/AvatarSection/AvatarContainer"]
+[node name="VIPBadge" type="Label" parent="MainContainer/BodyShell/IdentityCard/IdentityMargin/IdentityContent/IdentityTop/AvatarStack"]
 layout_mode = 0
-offset_left = 80.0
-offset_top = 90.0
-offset_right = 140.0
-offset_bottom = 115.0
-text = "VIP 1"
+offset_left = 56.0
+offset_top = 72.0
+offset_right = 110.0
+offset_bottom = 98.0
+text = "VIP"
 
-[node name="PlayerName" type="Label" parent="MainContainer/ProfileCard/ProfileContent/AvatarSection"]
+[node name="IdentityMeta" type="VBoxContainer" parent="MainContainer/BodyShell/IdentityCard/IdentityMargin/IdentityContent/IdentityTop"]
 layout_mode = 2
-text = "萌酱"
-horizontal_alignment = 1
+size_flags_horizontal = 3
+theme_override_constants/separation = 4
 
-[node name="PlayerUID" type="Label" parent="MainContainer/ProfileCard/ProfileContent/AvatarSection"]
+[node name="PlayerName" type="Label" parent="MainContainer/BodyShell/IdentityCard/IdentityMargin/IdentityContent/IdentityTop/IdentityMeta"]
 layout_mode = 2
-text = "UID: 10001"
-horizontal_alignment = 1
+text = "萌星旅人"
 
-[node name="InfoSection" type="VBoxContainer" parent="MainContainer/ProfileCard/ProfileContent"]
+[node name="PlayerUID" type="Label" parent="MainContainer/BodyShell/IdentityCard/IdentityMargin/IdentityContent/IdentityTop/IdentityMeta"]
+layout_mode = 2
+text = "账号 #10001"
+
+[node name="ProfileTagline" type="Label" parent="MainContainer/BodyShell/IdentityCard/IdentityMargin/IdentityContent/IdentityTop/IdentityMeta"]
+layout_mode = 2
+text = "签名会显示在这里"
+autowrap_mode = 3
+
+[node name="ContactCard" type="PanelContainer" parent="MainContainer/BodyShell/IdentityCard/IdentityMargin/IdentityContent"]
+layout_mode = 2
+
+[node name="ContactMargin" type="MarginContainer" parent="MainContainer/BodyShell/IdentityCard/IdentityMargin/IdentityContent/ContactCard"]
+layout_mode = 2
+theme_override_constants/margin_left = 16
+theme_override_constants/margin_top = 16
+theme_override_constants/margin_right = 16
+theme_override_constants/margin_bottom = 16
+
+[node name="ContactContent" type="VBoxContainer" parent="MainContainer/BodyShell/IdentityCard/IdentityMargin/IdentityContent/ContactCard/ContactMargin"]
+layout_mode = 2
+theme_override_constants/separation = 10
+
+[node name="EmailLabel" type="Label" parent="MainContainer/BodyShell/IdentityCard/IdentityMargin/IdentityContent/ContactCard/ContactMargin/ContactContent"]
+layout_mode = 2
+text = "邮箱"
+
+[node name="EmailValue" type="Label" parent="MainContainer/BodyShell/IdentityCard/IdentityMargin/IdentityContent/ContactCard/ContactMargin/ContactContent"]
+layout_mode = 2
+text = "-"
+autowrap_mode = 3
+
+[node name="JoinLabel" type="Label" parent="MainContainer/BodyShell/IdentityCard/IdentityMargin/IdentityContent/ContactCard/ContactMargin/ContactContent"]
+layout_mode = 2
+text = "注册时间"
+
+[node name="JoinValue" type="Label" parent="MainContainer/BodyShell/IdentityCard/IdentityMargin/IdentityContent/ContactCard/ContactMargin/ContactContent"]
+layout_mode = 2
+text = "-"
+[node name="QuickStats" type="GridContainer" parent="MainContainer/BodyShell/IdentityCard/IdentityMargin/IdentityContent"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/h_separation = 10
+theme_override_constants/v_separation = 10
+columns = 2
+
+[node name="CoinsCard" type="PanelContainer" parent="MainContainer/BodyShell/IdentityCard/IdentityMargin/IdentityContent/QuickStats"]
+custom_minimum_size = Vector2(132, 82)
 layout_mode = 2
 size_flags_horizontal = 3
 
-[node name="StatsGrid" type="GridContainer" parent="MainContainer/ProfileCard/ProfileContent/InfoSection"]
+[node name="CoinsBox" type="VBoxContainer" parent="MainContainer/BodyShell/IdentityCard/IdentityMargin/IdentityContent/QuickStats/CoinsCard"]
 layout_mode = 2
-columns = 3
-
-[node name="LevelCard" type="PanelContainer" parent="MainContainer/ProfileCard/ProfileContent/InfoSection/StatsGrid"]
-layout_mode = 2
-
-[node name="LevelContent" type="VBoxContainer" parent="MainContainer/ProfileCard/ProfileContent/InfoSection/StatsGrid/LevelCard"]
-layout_mode = 2
+size_flags_horizontal = 3
 alignment = 1
 
-[node name="LevelTitle" type="Label" parent="MainContainer/ProfileCard/ProfileContent/InfoSection/StatsGrid/LevelCard/LevelContent"]
+[node name="CoinsTitle" type="Label" parent="MainContainer/BodyShell/IdentityCard/IdentityMargin/IdentityContent/QuickStats/CoinsCard/CoinsBox"]
 layout_mode = 2
-text = "等级"
+text = "资产"
 horizontal_alignment = 1
 
-[node name="LevelValue" type="Label" parent="MainContainer/ProfileCard/ProfileContent/InfoSection/StatsGrid/LevelCard/LevelContent"]
+[node name="CoinsValue" type="Label" parent="MainContainer/BodyShell/IdentityCard/IdentityMargin/IdentityContent/QuickStats/CoinsCard/CoinsBox"]
 layout_mode = 2
-text = "Lv.10"
+text = "0"
 horizontal_alignment = 1
 
-[node name="LevelProgress" type="ProgressBar" parent="MainContainer/ProfileCard/ProfileContent/InfoSection/StatsGrid/LevelCard/LevelContent"]
+[node name="SignInCard" type="PanelContainer" parent="MainContainer/BodyShell/IdentityCard/IdentityMargin/IdentityContent/QuickStats"]
+custom_minimum_size = Vector2(132, 82)
 layout_mode = 2
-value = 65.0
-show_percentage = false
+size_flags_horizontal = 3
 
-[node name="ExpCard" type="PanelContainer" parent="MainContainer/ProfileCard/ProfileContent/InfoSection/StatsGrid"]
+[node name="SignInBox" type="VBoxContainer" parent="MainContainer/BodyShell/IdentityCard/IdentityMargin/IdentityContent/QuickStats/SignInCard"]
 layout_mode = 2
-
-[node name="ExpContent" type="VBoxContainer" parent="MainContainer/ProfileCard/ProfileContent/InfoSection/StatsGrid/ExpCard"]
-layout_mode = 2
+size_flags_horizontal = 3
 alignment = 1
 
-[node name="ExpTitle" type="Label" parent="MainContainer/ProfileCard/ProfileContent/InfoSection/StatsGrid/ExpCard/ExpContent"]
-layout_mode = 2
-text = "经验值"
-horizontal_alignment = 1
-
-[node name="ExpValue" type="Label" parent="MainContainer/ProfileCard/ProfileContent/InfoSection/StatsGrid/ExpCard/ExpContent"]
-layout_mode = 2
-text = "6,500"
-horizontal_alignment = 1
-
-[node name="CoinsCard" type="PanelContainer" parent="MainContainer/ProfileCard/ProfileContent/InfoSection/StatsGrid"]
-layout_mode = 2
-
-[node name="CoinsContent" type="VBoxContainer" parent="MainContainer/ProfileCard/ProfileContent/InfoSection/StatsGrid/CoinsCard"]
-layout_mode = 2
-alignment = 1
-
-[node name="CoinsTitle" type="Label" parent="MainContainer/ProfileCard/ProfileContent/InfoSection/StatsGrid/CoinsCard/CoinsContent"]
-layout_mode = 2
-text = "金币"
-horizontal_alignment = 1
-
-[node name="CoinsValue" type="Label" parent="MainContainer/ProfileCard/ProfileContent/InfoSection/StatsGrid/CoinsCard/CoinsContent"]
-layout_mode = 2
-text = "1,280"
-horizontal_alignment = 1
-
-[node name="SignInCard" type="PanelContainer" parent="MainContainer/ProfileCard/ProfileContent/InfoSection/StatsGrid"]
-layout_mode = 2
-
-[node name="SignInContent" type="VBoxContainer" parent="MainContainer/ProfileCard/ProfileContent/InfoSection/StatsGrid/SignInCard"]
-layout_mode = 2
-alignment = 1
-
-[node name="SignInTitle" type="Label" parent="MainContainer/ProfileCard/ProfileContent/InfoSection/StatsGrid/SignInCard/SignInContent"]
+[node name="SignInTitle" type="Label" parent="MainContainer/BodyShell/IdentityCard/IdentityMargin/IdentityContent/QuickStats/SignInCard/SignInBox"]
 layout_mode = 2
 text = "签到"
 horizontal_alignment = 1
 
-[node name="SignInValue" type="Label" parent="MainContainer/ProfileCard/ProfileContent/InfoSection/StatsGrid/SignInCard/SignInContent"]
+[node name="SignInValue" type="Label" parent="MainContainer/BodyShell/IdentityCard/IdentityMargin/IdentityContent/QuickStats/SignInCard/SignInBox"]
 layout_mode = 2
-text = "7天"
+text = "未同步"
 horizontal_alignment = 1
 
-[node name="FriendsCard" type="PanelContainer" parent="MainContainer/ProfileCard/ProfileContent/InfoSection/StatsGrid"]
+[node name="FriendsCard" type="PanelContainer" parent="MainContainer/BodyShell/IdentityCard/IdentityMargin/IdentityContent/QuickStats"]
+custom_minimum_size = Vector2(132, 82)
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="FriendsBox" type="VBoxContainer" parent="MainContainer/BodyShell/IdentityCard/IdentityMargin/IdentityContent/QuickStats/FriendsCard"]
+layout_mode = 2
+size_flags_horizontal = 3
+alignment = 1
+
+[node name="FriendsTitle" type="Label" parent="MainContainer/BodyShell/IdentityCard/IdentityMargin/IdentityContent/QuickStats/FriendsCard/FriendsBox"]
+layout_mode = 2
+text = "社交"
+horizontal_alignment = 1
+
+[node name="FriendsValue" type="Label" parent="MainContainer/BodyShell/IdentityCard/IdentityMargin/IdentityContent/QuickStats/FriendsCard/FriendsBox"]
+layout_mode = 2
+text = "0"
+horizontal_alignment = 1
+
+[node name="VipStateCard" type="PanelContainer" parent="MainContainer/BodyShell/IdentityCard/IdentityMargin/IdentityContent/QuickStats"]
+custom_minimum_size = Vector2(132, 82)
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="VipStateBox" type="VBoxContainer" parent="MainContainer/BodyShell/IdentityCard/IdentityMargin/IdentityContent/QuickStats/VipStateCard"]
+layout_mode = 2
+size_flags_horizontal = 3
+alignment = 1
+
+[node name="VipStateTitle" type="Label" parent="MainContainer/BodyShell/IdentityCard/IdentityMargin/IdentityContent/QuickStats/VipStateCard/VipStateBox"]
+layout_mode = 2
+text = "会员"
+horizontal_alignment = 1
+
+[node name="VipStateValue" type="Label" parent="MainContainer/BodyShell/IdentityCard/IdentityMargin/IdentityContent/QuickStats/VipStateCard/VipStateBox"]
+layout_mode = 2
+text = "标准"
+horizontal_alignment = 1
+
+[node name="ActionButtons" type="VBoxContainer" parent="MainContainer/BodyShell/IdentityCard/IdentityMargin/IdentityContent"]
+layout_mode = 2
+theme_override_constants/separation = 10
+
+[node name="EditProfileBtn" type="Button" parent="MainContainer/BodyShell/IdentityCard/IdentityMargin/IdentityContent/ActionButtons"]
+layout_mode = 2
+text = "编辑资料"
+
+[node name="SecurityBtn" type="Button" parent="MainContainer/BodyShell/IdentityCard/IdentityMargin/IdentityContent/ActionButtons"]
+layout_mode = 2
+text = "账号安全"
+
+[node name="BackHallBtn" type="Button" parent="MainContainer/BodyShell/IdentityCard/IdentityMargin/IdentityContent/ActionButtons"]
+layout_mode = 2
+text = "返回大厅"
+
+[node name="DetailColumn" type="VBoxContainer" parent="MainContainer/BodyShell"]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 3
+theme_override_constants/separation = 18
+
+[node name="GrowthCard" type="PanelContainer" parent="MainContainer/BodyShell/DetailColumn"]
 layout_mode = 2
 
-[node name="FriendsContent" type="VBoxContainer" parent="MainContainer/ProfileCard/ProfileContent/InfoSection/StatsGrid/FriendsCard"]
+[node name="GrowthMargin" type="MarginContainer" parent="MainContainer/BodyShell/DetailColumn/GrowthCard"]
+layout_mode = 2
+theme_override_constants/margin_left = 22
+theme_override_constants/margin_top = 22
+theme_override_constants/margin_right = 22
+theme_override_constants/margin_bottom = 22
+
+[node name="GrowthContent" type="VBoxContainer" parent="MainContainer/BodyShell/DetailColumn/GrowthCard/GrowthMargin"]
+layout_mode = 2
+theme_override_constants/separation = 14
+
+[node name="GrowthHeader" type="HBoxContainer" parent="MainContainer/BodyShell/DetailColumn/GrowthCard/GrowthMargin/GrowthContent"]
+layout_mode = 2
+
+[node name="GrowthTitleBlock" type="VBoxContainer" parent="MainContainer/BodyShell/DetailColumn/GrowthCard/GrowthMargin/GrowthContent/GrowthHeader"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 2
+
+[node name="GrowthEyebrow" type="Label" parent="MainContainer/BodyShell/DetailColumn/GrowthCard/GrowthMargin/GrowthContent/GrowthHeader/GrowthTitleBlock"]
+layout_mode = 2
+text = "GROWTH STATUS"
+
+[node name="GrowthTitle" type="Label" parent="MainContainer/BodyShell/DetailColumn/GrowthCard/GrowthMargin/GrowthContent/GrowthHeader/GrowthTitleBlock"]
+layout_mode = 2
+text = "成长进度"
+
+[node name="GrowthHint" type="Label" parent="MainContainer/BodyShell/DetailColumn/GrowthCard/GrowthMargin/GrowthContent/GrowthHeader/GrowthTitleBlock"]
+layout_mode = 2
+text = "优先读取登录态中的等级与经验字段。"
+
+[node name="LevelBadge" type="Label" parent="MainContainer/BodyShell/DetailColumn/GrowthCard/GrowthMargin/GrowthContent/GrowthHeader"]
+layout_mode = 2
+text = "Lv.1"
+horizontal_alignment = 2
+vertical_alignment = 1
+
+[node name="LevelProgress" type="ProgressBar" parent="MainContainer/BodyShell/DetailColumn/GrowthCard/GrowthMargin/GrowthContent"]
+layout_mode = 2
+value = 12.0
+show_percentage = false
+
+[node name="GrowthMeta" type="HBoxContainer" parent="MainContainer/BodyShell/DetailColumn/GrowthCard/GrowthMargin/GrowthContent"]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="ExpCard" type="PanelContainer" parent="MainContainer/BodyShell/DetailColumn/GrowthCard/GrowthMargin/GrowthContent/GrowthMeta"]
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="ExpBox" type="VBoxContainer" parent="MainContainer/BodyShell/DetailColumn/GrowthCard/GrowthMargin/GrowthContent/GrowthMeta/ExpCard"]
 layout_mode = 2
 alignment = 1
 
-[node name="FriendsTitle" type="Label" parent="MainContainer/ProfileCard/ProfileContent/InfoSection/StatsGrid/FriendsCard/FriendsContent"]
+[node name="ExpTitle" type="Label" parent="MainContainer/BodyShell/DetailColumn/GrowthCard/GrowthMargin/GrowthContent/GrowthMeta/ExpCard/ExpBox"]
 layout_mode = 2
-text = "好友"
+text = "累计经验"
 horizontal_alignment = 1
 
-[node name="FriendsValue" type="Label" parent="MainContainer/ProfileCard/ProfileContent/InfoSection/StatsGrid/FriendsCard/FriendsContent"]
+[node name="ExpValue" type="Label" parent="MainContainer/BodyShell/DetailColumn/GrowthCard/GrowthMargin/GrowthContent/GrowthMeta/ExpCard/ExpBox"]
 layout_mode = 2
-text = "12人"
+text = "0"
 horizontal_alignment = 1
 
-[node name="SpacerStats" type="Control" parent="MainContainer/ProfileCard/ProfileContent/InfoSection"]
-custom_minimum_size = Vector2(0, 12)
+[node name="NextLevelCard" type="PanelContainer" parent="MainContainer/BodyShell/DetailColumn/GrowthCard/GrowthMargin/GrowthContent/GrowthMeta"]
 layout_mode = 2
-size_flags_vertical = 2
+size_flags_horizontal = 3
 
-[node name="TabButtons" type="HBoxContainer" parent="MainContainer/ProfileCard/ProfileContent/InfoSection"]
+[node name="NextLevelBox" type="VBoxContainer" parent="MainContainer/BodyShell/DetailColumn/GrowthCard/GrowthMargin/GrowthContent/GrowthMeta/NextLevelCard"]
 layout_mode = 2
+alignment = 1
 
-[node name="TabProfile" type="Button" parent="MainContainer/ProfileCard/ProfileContent/InfoSection/TabButtons"]
+[node name="NextLevelTitle" type="Label" parent="MainContainer/BodyShell/DetailColumn/GrowthCard/GrowthMargin/GrowthContent/GrowthMeta/NextLevelCard/NextLevelBox"]
+layout_mode = 2
+text = "下级阈值"
+horizontal_alignment = 1
+
+[node name="NextLevelValue" type="Label" parent="MainContainer/BodyShell/DetailColumn/GrowthCard/GrowthMargin/GrowthContent/GrowthMeta/NextLevelCard/NextLevelBox"]
+layout_mode = 2
+text = "-"
+horizontal_alignment = 1
+
+[node name="TabSection" type="PanelContainer" parent="MainContainer/BodyShell/DetailColumn"]
+layout_mode = 2
+size_flags_vertical = 3
+
+[node name="TabSectionMargin" type="MarginContainer" parent="MainContainer/BodyShell/DetailColumn/TabSection"]
+layout_mode = 2
+theme_override_constants/margin_left = 22
+theme_override_constants/margin_top = 22
+theme_override_constants/margin_right = 22
+theme_override_constants/margin_bottom = 22
+
+[node name="TabSectionContent" type="VBoxContainer" parent="MainContainer/BodyShell/DetailColumn/TabSection/TabSectionMargin"]
+layout_mode = 2
+size_flags_vertical = 3
+theme_override_constants/separation = 14
+
+[node name="TabButtons" type="HBoxContainer" parent="MainContainer/BodyShell/DetailColumn/TabSection/TabSectionMargin/TabSectionContent"]
+layout_mode = 2
+theme_override_constants/separation = 10
+
+[node name="TabProfile" type="Button" parent="MainContainer/BodyShell/DetailColumn/TabSection/TabSectionMargin/TabSectionContent/TabButtons"]
 layout_mode = 2
 size_flags_horizontal = 3
 text = "资料"
 
-[node name="TabAchievements" type="Button" parent="MainContainer/ProfileCard/ProfileContent/InfoSection/TabButtons"]
+[node name="TabAchievements" type="Button" parent="MainContainer/BodyShell/DetailColumn/TabSection/TabSectionMargin/TabSectionContent/TabButtons"]
 layout_mode = 2
 size_flags_horizontal = 3
-text = "成就"
+text = "成长"
 
-[node name="TabCollections" type="Button" parent="MainContainer/ProfileCard/ProfileContent/InfoSection/TabButtons"]
+[node name="TabCollections" type="Button" parent="MainContainer/BodyShell/DetailColumn/TabSection/TabSectionMargin/TabSectionContent/TabButtons"]
 layout_mode = 2
 size_flags_horizontal = 3
 text = "收藏"
 
-[node name="TabSettings" type="Button" parent="MainContainer/ProfileCard/ProfileContent/InfoSection/TabButtons"]
+[node name="TabSettings" type="Button" parent="MainContainer/BodyShell/DetailColumn/TabSection/TabSectionMargin/TabSectionContent/TabButtons"]
 layout_mode = 2
 size_flags_horizontal = 3
 text = "设置"
 
-[node name="TabContent" type="PanelContainer" parent="MainContainer/ProfileCard/ProfileContent/InfoSection"]
+[node name="TabContent" type="PanelContainer" parent="MainContainer/BodyShell/DetailColumn/TabSection/TabSectionMargin/TabSectionContent"]
 layout_mode = 2
 size_flags_vertical = 3
 
-[node name="TabContentScroll" type="ScrollContainer" parent="MainContainer/ProfileCard/ProfileContent/InfoSection/TabContent"]
-layout_mode = 2
-size_flags_horizontal = 3
-size_flags_vertical = 3
-
-[node name="TabContentContainer" type="VBoxContainer" parent="MainContainer/ProfileCard/ProfileContent/InfoSection/TabContent/TabContentScroll"]
-layout_mode = 2
-size_flags_horizontal = 3
-
-[node name="SpacerTabs" type="Control" parent="MainContainer"]
-custom_minimum_size = Vector2(0, 12)
-layout_mode = 2
-size_flags_vertical = 2
-
-[node name="ActionButtons" type="HBoxContainer" parent="MainContainer"]
+[node name="TabContentScroll" type="ScrollContainer" parent="MainContainer/BodyShell/DetailColumn/TabSection/TabSectionMargin/TabSectionContent/TabContent"]
 layout_mode = 2
 size_flags_horizontal = 3
 size_flags_vertical = 3
 
-[node name="EditProfileBtn" type="Button" parent="MainContainer/ActionButtons"]
+[node name="TabContentContainer" type="VBoxContainer" parent="MainContainer/BodyShell/DetailColumn/TabSection/TabSectionMargin/TabSectionContent/TabContent/TabContentScroll"]
 layout_mode = 2
 size_flags_horizontal = 3
-text = "修改资料"
-
-[node name="SecurityBtn" type="Button" parent="MainContainer/ActionButtons"]
-layout_mode = 2
-size_flags_horizontal = 3
-text = "账号安全"
-
-[node name="BackHallBtn" type="Button" parent="MainContainer/ActionButtons"]
-layout_mode = 2
-size_flags_horizontal = 3
-text = "返回大厅"
-
-[node name="SpacerFooter" type="Control" parent="MainContainer"]
-custom_minimum_size = Vector2(0, 8)
-layout_mode = 2
-size_flags_vertical = 2
+theme_override_constants/separation = 12
 
 [node name="FooterLabel" type="Label" parent="MainContainer"]
 layout_mode = 2
-text = "© 2026 moe world"
+text = "moe world profile deck"
 horizontal_alignment = 1

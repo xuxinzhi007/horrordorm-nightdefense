@@ -176,19 +176,23 @@ func _play_intro_animation() -> void:
 func _on_window_resized() -> void:
 	var screen_size: Vector2 = get_viewport().get_visible_rect().size
 	var pad_x: float = clampf(screen_size.x * 0.03, 14.0, 64.0)
-	var pad_top: float = clampf(screen_size.y * 0.06, 74.0, 120.0)
+	var pad_top: float = clampf(screen_size.y * 0.06, 68.0, 104.0)
+	var pad_bottom: float = clampf(screen_size.y * 0.025, 10.0, 34.0)
 	safe_area.offset_left = pad_x
 	safe_area.offset_right = -pad_x
 	safe_area.offset_top = pad_top
-	safe_area.offset_bottom = -clampf(screen_size.y * 0.03, 12.0, 42.0)
+	safe_area.offset_bottom = -pad_bottom
 
-	var card_width: float = clampf(screen_size.x * 0.72, 340.0, 980.0)
+	var card_width: float = clampf(screen_size.x * 0.62, 340.0, 840.0)
 	if screen_size.x < 760.0:
 		card_width = maxf(320.0, screen_size.x - pad_x * 2.0 - 8.0)
-	var card_height: float = clampf(screen_size.y * 0.76, 580.0, 840.0)
+	var available_height: float = maxf(360.0, screen_size.y - pad_top - pad_bottom)
+	var min_card_height: float = 420.0 if screen_size.y < 760.0 else 500.0
+	var card_height: float = clampf(available_height * 0.70, min_card_height, 640.0)
 	main_card.custom_minimum_size = Vector2(card_width, card_height)
-	main_center.custom_minimum_size = Vector2(maxf(320.0, card_width), maxf(card_height + 24.0, screen_size.y - pad_top))
+	main_center.custom_minimum_size = Vector2(maxf(320.0, card_width), maxf(card_height + 20.0, available_height))
 	main_scroller.scroll_horizontal = 0
+	main_scroller.scroll_vertical = 0
 	var toast_width: float = clampf(card_width * 0.78, 320.0, 760.0)
 	var toast_side_margin: float = (screen_size.x - toast_width) * 0.5
 	toast_panel.offset_left = toast_side_margin
@@ -196,15 +200,15 @@ func _on_window_resized() -> void:
 	
 	var font_scale: float = UiTheme.responsive_ui_font_scale(screen_size)
 	var compact: bool = screen_size.x < 760.0
-	var title_size = int((44 if compact else 50) * font_scale)
-	var sub_size = int((17 if compact else 20) * font_scale)
+	var title_size = int((40 if compact else 46) * font_scale)
+	var sub_size = int((15 if compact else 18) * font_scale)
 	var input_size = int((18 if compact else 20) * font_scale)
 	var btn_size = int((20 if compact else 22) * font_scale)
 	
 	title_main.add_theme_font_size_override("font_size", title_size)
 	title_sub.add_theme_font_size_override("font_size", sub_size)
 	top_hint.add_theme_font_size_override("font_size", int(14 * font_scale))
-	top_hint.visible = not compact
+	top_hint.visible = false
 	back_to_hall_btn.add_theme_font_size_override("font_size", int(16 * font_scale))
 	hero_title.add_theme_font_size_override("font_size", int((26 if compact else 30) * font_scale))
 	hero_subtitle.add_theme_font_size_override("font_size", int((14 if compact else 16) * font_scale))
@@ -271,10 +275,12 @@ func _apply_theme() -> void:
 
 	title_main.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	title_sub.autowrap_mode  = TextServer.AUTOWRAP_WORD_SMART
-	title_main.add_theme_font_size_override("font_size", 54)
+	title_main.add_theme_font_size_override("font_size", 46)
 	title_main.add_theme_color_override("font_color", UiTheme.Colors.ACCENT_PINK)
-	title_sub.add_theme_font_size_override("font_size", 22)
+	title_sub.add_theme_font_size_override("font_size", 18)
 	title_sub.add_theme_color_override("font_color", UiTheme.Colors.TEXT_MUTED)
+	hero_banner.visible = false
+	hero_banner.custom_minimum_size = Vector2.ZERO
 	hero_title.add_theme_color_override("font_color", Color(0.98, 0.95, 1.0, 1.0))
 	hero_subtitle.add_theme_color_override("font_color", UiTheme.Colors.TEXT_MUTED)
 	for lb: Label in [hero_feature_a, hero_feature_b, hero_feature_c]:

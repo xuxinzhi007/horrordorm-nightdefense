@@ -1,0 +1,7 @@
+interface:
+  display_name: "Moe World Governance"
+  short_description: "Godot 4.6 项目治理、架构收口与重构约束。"
+  default_prompt: "Use $moe-world-governance to review, plan, or constrain changes for this Godot 4.6 repository."
+
+policy:
+  allow_implicit_invocation: true
