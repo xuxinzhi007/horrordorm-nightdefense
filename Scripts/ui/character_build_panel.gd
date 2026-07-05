@@ -24,6 +24,16 @@ const UiTheme := preload("res://Scripts/meta/ui_theme.gd")
 @onready var close_btn: Button = $CenterPanel/Margin/MainVBox/CloseBtn
 @onready var atk_plus: Button = $CenterPanel/Margin/MainVBox/BottomHBox/UpgradePanel/UpgradeMargin/UpgradeVBox/AtkUpgradeHBox/AtkPlus
 @onready var move_plus: Button = $CenterPanel/Margin/MainVBox/BottomHBox/UpgradePanel/UpgradeMargin/UpgradeVBox/MoveUpgradeHBox/MovePlus
+@onready var content_hbox: HBoxContainer = $CenterPanel/Margin/MainVBox/ContentHBox
+@onready var left_vbox: VBoxContainer = $CenterPanel/Margin/MainVBox/ContentHBox/LeftVBox
+@onready var right_vbox: VBoxContainer = $CenterPanel/Margin/MainVBox/ContentHBox/RightVBox
+@onready var bottom_hbox: HBoxContainer = $CenterPanel/Margin/MainVBox/BottomHBox
+@onready var upgrade_panel: PanelContainer = $CenterPanel/Margin/MainVBox/BottomHBox/UpgradePanel
+@onready var points_container: PanelContainer = $CenterPanel/Margin/MainVBox/BottomHBox/PointsContainer
+@onready var points_title: Label = $CenterPanel/Margin/MainVBox/BottomHBox/PointsContainer/PointsMargin/PointsVBox/PointsTitle
+@onready var upgrade_title: Label = $CenterPanel/Margin/MainVBox/BottomHBox/UpgradePanel/UpgradeMargin/UpgradeVBox/UpgradeTitle
+@onready var atk_upgrade_name: Label = $CenterPanel/Margin/MainVBox/BottomHBox/UpgradePanel/UpgradeMargin/UpgradeVBox/AtkUpgradeHBox/AtkUpgradeInfo/AtkUpgradeName
+@onready var move_upgrade_name: Label = $CenterPanel/Margin/MainVBox/BottomHBox/UpgradePanel/UpgradeMargin/UpgradeVBox/MoveUpgradeHBox/MoveUpgradeInfo/MoveUpgradeName
 
 var _trial_survivor_mode: bool = false
 var _upgrade_only_mode: bool = false
@@ -32,8 +42,8 @@ var _trial_defer_btn: Button
 var _trial_done_hint: Label
 var _trial_auto_close_pending: bool = false
 var _class_colors: Dictionary
-var _base_panel_width: float = 900.0
-var _base_panel_height: float = 640.0
+var _base_panel_width: float = 700.0
+var _base_panel_height: float = 520.0
 var _current_scale: float = 1.0
 var _mat_upgrade_btn: Button = null
 var _mat_upgrade_hint: Label = null
@@ -47,7 +57,11 @@ func _ready() -> void:
 	visible = false
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	dim.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	panel.clip_contents = true
+	build_detail_label.clip_text = true
+	build_detail_label.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 	_setup_panel_styles()
+	_reflow_upgrade_section()
 	dim.gui_input.connect(_on_dim_gui)
 	close_btn.pressed.connect(close_panel)
 	atk_plus.pressed.connect(_on_atk_plus)
@@ -68,37 +82,58 @@ func _ready() -> void:
 	_on_screen_size_changed()
 
 func _setup_panel_styles() -> void:
-	panel.add_theme_stylebox_override("panel", UiTheme.modern_glass_card(24, 0.95))
+	panel.add_theme_stylebox_override("panel", _create_panel_shell_style())
 	
 	var header_panel: PanelContainer = $CenterPanel/Margin/MainVBox/HeaderPanel
 	if header_panel:
-		header_panel.add_theme_stylebox_override("panel", _create_subpanel_style(Color(0.15, 0.1, 0.2, 0.9)))
+		header_panel.add_theme_stylebox_override("panel", _create_subpanel_style(Color(0.16, 0.1, 0.22, 0.92), 20, Color(0.62, 0.42, 0.92, 0.22)))
 	
-	var points_container: PanelContainer = $CenterPanel/Margin/MainVBox/BottomHBox/PointsContainer
 	if points_container:
-		points_container.add_theme_stylebox_override("panel", _create_subpanel_style(Color(0.2, 0.15, 0.1, 0.9)))
+		points_container.add_theme_stylebox_override("panel", _create_subpanel_style(Color(0.25, 0.16, 0.09, 0.94), 18, Color(1.0, 0.72, 0.28, 0.18)))
 	
 	var avatar_container: PanelContainer = $CenterPanel/Margin/MainVBox/HeaderPanel/HeaderMargin/HeaderHBox/AvatarContainer
 	if avatar_container:
-		avatar_container.add_theme_stylebox_override("panel", _create_subpanel_style(Color(0.12, 0.08, 0.15, 1), 12))
+		avatar_container.add_theme_stylebox_override("panel", _create_subpanel_style(Color(0.10, 0.07, 0.14, 1.0), 18, Color(0.9, 0.78, 1.0, 0.12)))
 	
 	var class_badge: PanelContainer = $CenterPanel/Margin/MainVBox/HeaderPanel/HeaderMargin/HeaderHBox/PlayerInfoVBox/ClassBadge
 	if class_badge:
-		class_badge.add_theme_stylebox_override("panel", _create_subpanel_style(Color(0.25, 0.15, 0.35, 1), 8))
+		class_badge.add_theme_stylebox_override("panel", _create_subpanel_style(Color(0.31, 0.18, 0.45, 1.0), 10, Color(0.82, 0.55, 1.0, 0.2)))
 	
 	var stats_panel: PanelContainer = $CenterPanel/Margin/MainVBox/ContentHBox/RightVBox/StatsPanel
 	if stats_panel:
-		stats_panel.add_theme_stylebox_override("panel", _create_subpanel_style(Color(0.1, 0.08, 0.15, 0.9)))
+		stats_panel.add_theme_stylebox_override("panel", _create_subpanel_style(Color(0.08, 0.06, 0.13, 0.94), 20, Color(0.58, 0.42, 0.9, 0.16)))
 	
 	var skill_panel: PanelContainer = $CenterPanel/Margin/MainVBox/ContentHBox/RightVBox/SkillPanel
 	if skill_panel:
-		skill_panel.add_theme_stylebox_override("panel", _create_subpanel_style(Color(0.08, 0.15, 0.2, 0.9)))
+		skill_panel.add_theme_stylebox_override("panel", _create_subpanel_style(Color(0.06, 0.16, 0.22, 0.94), 20, Color(0.2, 0.75, 0.92, 0.2)))
 	
-	var upgrade_panel: PanelContainer = $CenterPanel/Margin/MainVBox/BottomHBox/UpgradePanel
 	if upgrade_panel:
-		upgrade_panel.add_theme_stylebox_override("panel", _create_subpanel_style(Color(0.12, 0.1, 0.08, 0.9)))
+		upgrade_panel.add_theme_stylebox_override("panel", _create_subpanel_style(Color(0.12, 0.09, 0.07, 0.94), 18, Color(1.0, 0.58, 0.32, 0.14)))
 
-func _create_subpanel_style(color: Color, radius: float = 16) -> StyleBoxFlat:
+
+func _reflow_upgrade_section() -> void:
+	if upgrade_panel.get_parent() != left_vbox:
+		upgrade_panel.reparent(left_vbox)
+	if points_container.get_parent() != left_vbox:
+		points_container.reparent(left_vbox)
+	if lock_btn.get_parent() != bottom_hbox:
+		lock_btn.reparent(bottom_hbox)
+		bottom_hbox.move_child(lock_btn, 0)
+		close_btn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	lock_btn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	upgrade_panel.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	points_container.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+
+func _create_panel_shell_style() -> StyleBoxFlat:
+	var sb := UiTheme.modern_glass_card(26, 0.96)
+	sb.border_color = Color(0.55, 0.36, 0.92, 0.5)
+	sb.set_border_width_all(1)
+	sb.shadow_color = Color(0.0, 0.0, 0.0, 0.42)
+	sb.shadow_size = 18
+	sb.shadow_offset = Vector2(0, 8)
+	return sb
+
+func _create_subpanel_style(color: Color, radius: float = 16, border: Color = Color.TRANSPARENT) -> StyleBoxFlat:
 	var sb := StyleBoxFlat.new()
 	sb.bg_color = color
 	var rr: int = int(round(radius))
@@ -106,6 +141,9 @@ func _create_subpanel_style(color: Color, radius: float = 16) -> StyleBoxFlat:
 	sb.corner_radius_top_right = rr
 	sb.corner_radius_bottom_left = rr
 	sb.corner_radius_bottom_right = rr
+	if border.a > 0.0:
+		sb.border_color = border
+		sb.set_border_width_all(1)
 	return sb
 
 func _setup_class_colors() -> void:
@@ -155,11 +193,16 @@ func _build_material_upgrade_ui() -> void:
 	_mat_upgrade_btn = Button.new()
 	_mat_upgrade_btn.text = "材料强化：+1 成长点"
 	_mat_upgrade_btn.custom_minimum_size = Vector2(0, 34)
+	_mat_upgrade_btn.clip_text = true
+	_mat_upgrade_btn.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 	_mat_upgrade_btn.focus_mode = Control.FOCUS_NONE
 	_mat_upgrade_btn.pressed.connect(_on_material_upgrade_pressed)
 	stats_vb.add_child(_mat_upgrade_btn)
 	_mat_upgrade_hint = Label.new()
 	_mat_upgrade_hint.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_mat_upgrade_hint.clip_text = true
+	_mat_upgrade_hint.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+	_mat_upgrade_hint.custom_minimum_size = Vector2(0, 32)
 	_mat_upgrade_hint.add_theme_font_size_override("font_size", 11)
 	_mat_upgrade_hint.add_theme_color_override("font_color", Color(0.84, 0.79, 0.92, 1.0))
 	stats_vb.add_child(_mat_upgrade_hint)
@@ -219,24 +262,87 @@ func _on_screen_size_changed() -> void:
 		return
 		
 	var viewport_size: Vector2 = get_viewport_rect().size
-	var max_scale_x: float = viewport_size.x / _base_panel_width
-	var max_scale_y: float = viewport_size.y / _base_panel_height
+	var safe_margin_x: float = clampf(viewport_size.x * 0.045, 28.0, 72.0)
+	var safe_margin_y: float = clampf(viewport_size.y * 0.055, 24.0, 54.0)
+	var safe_width: float = maxf(320.0, viewport_size.x - safe_margin_x * 2.0)
+	var safe_height: float = maxf(320.0, viewport_size.y - safe_margin_y * 2.0)
+	var max_scale_x: float = safe_width / _base_panel_width
+	var max_scale_y: float = safe_height / _base_panel_height
 	
 	var max_scale: float = min(max_scale_x, max_scale_y)
 	max_scale = min(max_scale, 1.0)
-	max_scale = max(max_scale, 0.6)
+	max_scale = max(max_scale, 0.62)
 	
 	_current_scale = max_scale
 	
-	var panel_width: float = _base_panel_width * _current_scale
-	var panel_height: float = _base_panel_height * _current_scale
+	var panel_width: float = minf(_base_panel_width * _current_scale, safe_width)
+	var panel_height: float = minf(_base_panel_height * _current_scale, safe_height)
 	
 	panel.offset_left = -panel_width / 2
 	panel.offset_top = -panel_height / 2
 	panel.offset_right = panel_width / 2
 	panel.offset_bottom = panel_height / 2
 	
+	_apply_responsive_layout(viewport_size)
 	_apply_font_scaling()
+
+
+func _apply_responsive_layout(viewport_size: Vector2) -> void:
+	var compact: bool = viewport_size.x < 860.0 or viewport_size.y < 680.0
+	var main_vbox := $CenterPanel/Margin/MainVBox as VBoxContainer
+	var header_panel := $CenterPanel/Margin/MainVBox/HeaderPanel as Control
+	var header_hbox := $CenterPanel/Margin/MainVBox/HeaderPanel/HeaderMargin/HeaderHBox as HBoxContainer
+	var avatar_container := $CenterPanel/Margin/MainVBox/HeaderPanel/HeaderMargin/HeaderHBox/AvatarContainer as Control
+	var avatar_margin := $CenterPanel/Margin/MainVBox/HeaderPanel/HeaderMargin/HeaderHBox/AvatarContainer/AvatarMargin as MarginContainer
+	var player_info := $CenterPanel/Margin/MainVBox/HeaderPanel/HeaderMargin/HeaderHBox/PlayerInfoVBox as VBoxContainer
+	var class_badge := $CenterPanel/Margin/MainVBox/HeaderPanel/HeaderMargin/HeaderHBox/PlayerInfoVBox/ClassBadge as Control
+	var class_grid := $CenterPanel/Margin/MainVBox/ContentHBox/LeftVBox/ClassGrid as GridContainer
+	var skill_panel := $CenterPanel/Margin/MainVBox/ContentHBox/RightVBox/SkillPanel as Control
+	var stats_panel := $CenterPanel/Margin/MainVBox/ContentHBox/RightVBox/StatsPanel as Control
+	var close := close_btn as Control
+	var button_size := Vector2(78, 48) if compact else Vector2(84, 50)
+	
+	main_vbox.add_theme_constant_override("separation", 8 if compact else 10)
+	content_hbox.add_theme_constant_override("separation", 10 if compact else 14)
+	bottom_hbox.add_theme_constant_override("separation", 8 if compact else 10)
+	content_hbox.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
+	left_vbox.add_theme_constant_override("separation", 8)
+	right_vbox.add_theme_constant_override("separation", 8)
+	right_vbox.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
+	right_vbox.clip_contents = true
+	stats_panel.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
+	build_detail_label.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
+	build_detail_label.custom_minimum_size = Vector2(0, 74 if compact else 82)
+	left_vbox.custom_minimum_size = Vector2(178 if compact else 190, 0)
+	right_vbox.custom_minimum_size = Vector2(270 if compact else 292, 0)
+	left_vbox.size_flags_stretch_ratio = 0.8
+	right_vbox.size_flags_stretch_ratio = 1.2
+	header_panel.custom_minimum_size = Vector2(0, 62 if compact else 68)
+	header_hbox.add_theme_constant_override("separation", 12)
+	avatar_container.custom_minimum_size = Vector2(52, 52) if compact else Vector2(58, 58)
+	avatar_margin.add_theme_constant_override("margin_left", 4)
+	avatar_margin.add_theme_constant_override("margin_top", 4)
+	avatar_margin.add_theme_constant_override("margin_right", 4)
+	avatar_margin.add_theme_constant_override("margin_bottom", 4)
+	avatar.stretch_mode = TextureRect.STRETCH_SCALE
+	player_info.add_theme_constant_override("separation", 2)
+	player_name_label.custom_minimum_size = Vector2(0, 22)
+	level_label.custom_minimum_size = Vector2(0, 18)
+	class_badge.custom_minimum_size = Vector2(0, 20 if compact else 22)
+	class_grid.add_theme_constant_override("h_separation", 7)
+	class_grid.add_theme_constant_override("v_separation", 7)
+	for button in [btn_warrior, btn_archer, btn_mage, btn_priest]:
+		button.custom_minimum_size = button_size
+	skill_panel.custom_minimum_size = Vector2(0, 60 if compact else 64)
+	surge_btn.custom_minimum_size = Vector2(0, 34 if compact else 36)
+	surge_btn.clip_text = true
+	surge_btn.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+	atk_plus.custom_minimum_size = Vector2(52, 32) if compact else Vector2(58, 34)
+	move_plus.custom_minimum_size = Vector2(52, 32) if compact else Vector2(58, 34)
+	points_container.custom_minimum_size = Vector2(0, 72 if compact else 78)
+	upgrade_panel.custom_minimum_size = Vector2(0, 126 if compact else 138)
+	lock_btn.custom_minimum_size = Vector2(0, 34 if compact else 36)
+	close.custom_minimum_size = Vector2(0, 38 if compact else 40)
 
 func _apply_font_scaling() -> void:
 	var scale_factor: float = _current_scale
@@ -245,13 +351,13 @@ func _apply_font_scaling() -> void:
 		player_name_label, class_label, level_label,
 		points_value, hp_label, atk_label, speed_label,
 		atk_upgrade_level, move_upgrade_level,
-		$CenterPanel/Margin/MainVBox/BottomHBox/PointsContainer/PointsMargin/PointsVBox/PointsTitle,
+		points_title,
 		$CenterPanel/Margin/MainVBox/ContentHBox/LeftVBox/ClassSelectTitle,
 		$CenterPanel/Margin/MainVBox/ContentHBox/RightVBox/StatsPanel/StatsMargin/StatsVBox/StatsTitle,
 		$CenterPanel/Margin/MainVBox/ContentHBox/RightVBox/SkillPanel/SkillMargin/SkillVBox/SkillTitle,
-		$CenterPanel/Margin/MainVBox/BottomHBox/UpgradePanel/UpgradeMargin/UpgradeVBox/UpgradeTitle,
-		$CenterPanel/Margin/MainVBox/BottomHBox/UpgradePanel/UpgradeMargin/UpgradeVBox/AtkUpgradeHBox/AtkUpgradeInfo/AtkUpgradeName,
-		$CenterPanel/Margin/MainVBox/BottomHBox/UpgradePanel/UpgradeMargin/UpgradeVBox/MoveUpgradeHBox/MoveUpgradeInfo/MoveUpgradeName,
+		upgrade_title,
+		atk_upgrade_name,
+		move_upgrade_name,
 		build_detail_label
 	]
 	
@@ -268,10 +374,14 @@ func _apply_font_scaling() -> void:
 	var buttons: Array = [btn_warrior, btn_archer, btn_mage, btn_priest, lock_btn, surge_btn, close_btn, atk_plus, move_plus]
 	if is_instance_valid(_trial_defer_btn):
 		buttons.push_back(_trial_defer_btn)
+	if is_instance_valid(_mat_upgrade_btn):
+		buttons.push_back(_mat_upgrade_btn)
 	
 	for b: Button in buttons:
 		if is_instance_valid(b):
 			var base_size: int = 15
+			if b == surge_btn or b == _mat_upgrade_btn:
+				base_size = 13
 			var scaled_size: int = int(base_size * scale_factor)
 			scaled_size = max(scaled_size, 11)
 			b.add_theme_font_size_override("font_size", scaled_size)
@@ -444,12 +554,9 @@ func _refresh() -> void:
 
 
 func _apply_view_mode_ui() -> void:
-	var left_vbox: Control = $CenterPanel/Margin/MainVBox/ContentHBox/LeftVBox
 	var skill_panel: Control = $CenterPanel/Margin/MainVBox/ContentHBox/RightVBox/SkillPanel
 	var lock: Control = lock_btn
 	var close: Button = close_btn
-	var points_title: Label = $CenterPanel/Margin/MainVBox/BottomHBox/PointsContainer/PointsMargin/PointsVBox/PointsTitle
-	var upgrade_title: Label = $CenterPanel/Margin/MainVBox/BottomHBox/UpgradePanel/UpgradeMargin/UpgradeVBox/UpgradeTitle
 	if is_instance_valid(left_vbox):
 		left_vbox.visible = not _upgrade_only_mode
 	if is_instance_valid(skill_panel):

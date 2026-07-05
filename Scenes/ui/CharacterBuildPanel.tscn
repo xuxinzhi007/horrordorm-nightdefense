@@ -32,42 +32,42 @@ anchor_left = 0.5
 anchor_top = 0.5
 anchor_right = 0.5
 anchor_bottom = 0.5
-offset_left = -450.0
-offset_top = -320.0
-offset_right = 450.0
-offset_bottom = 320.0
+offset_left = -350.0
+offset_top = -260.0
+offset_right = 350.0
+offset_bottom = 260.0
 grow_horizontal = 2
 grow_vertical = 2
 
 [node name="Margin" type="MarginContainer" parent="CenterPanel"]
 layout_mode = 2
-theme_override_constants/margin_left = 16
-theme_override_constants/margin_top = 12
-theme_override_constants/margin_right = 16
-theme_override_constants/margin_bottom = 12
+theme_override_constants/margin_left = 18
+theme_override_constants/margin_top = 14
+theme_override_constants/margin_right = 18
+theme_override_constants/margin_bottom = 14
 
 [node name="MainVBox" type="VBoxContainer" parent="CenterPanel/Margin"]
 layout_mode = 2
 size_flags_vertical = 3
-theme_override_constants/separation = 12
+theme_override_constants/separation = 10
 
 [node name="HeaderPanel" type="PanelContainer" parent="CenterPanel/Margin/MainVBox"]
-custom_minimum_size = Vector2(0, 100)
+custom_minimum_size = Vector2(0, 68)
 layout_mode = 2
 
 [node name="HeaderMargin" type="MarginContainer" parent="CenterPanel/Margin/MainVBox/HeaderPanel"]
 layout_mode = 2
 theme_override_constants/margin_left = 12
-theme_override_constants/margin_top = 10
+theme_override_constants/margin_top = 8
 theme_override_constants/margin_right = 12
-theme_override_constants/margin_bottom = 10
+theme_override_constants/margin_bottom = 8
 
 [node name="HeaderHBox" type="HBoxContainer" parent="CenterPanel/Margin/MainVBox/HeaderPanel/HeaderMargin"]
 layout_mode = 2
 theme_override_constants/separation = 16
 
 [node name="AvatarContainer" type="PanelContainer" parent="CenterPanel/Margin/MainVBox/HeaderPanel/HeaderMargin/HeaderHBox"]
-custom_minimum_size = Vector2(96, 96)
+custom_minimum_size = Vector2(48, 48)
 layout_mode = 2
 
 [node name="AvatarMargin" type="MarginContainer" parent="CenterPanel/Margin/MainVBox/HeaderPanel/HeaderMargin/HeaderHBox/AvatarContainer"]
@@ -86,7 +86,7 @@ stretch_mode = 2
 [node name="PlayerInfoVBox" type="VBoxContainer" parent="CenterPanel/Margin/MainVBox/HeaderPanel/HeaderMargin/HeaderHBox"]
 layout_mode = 2
 size_flags_horizontal = 3
-theme_override_constants/separation = 6
+theme_override_constants/separation = 4
 
 [node name="PlayerNameLabel" type="Label" parent="CenterPanel/Margin/MainVBox/HeaderPanel/HeaderMargin/HeaderHBox/PlayerInfoVBox"]
 layout_mode = 2
@@ -96,7 +96,7 @@ text = "冒险家"
 vertical_alignment = 1
 
 [node name="ClassBadge" type="PanelContainer" parent="CenterPanel/Margin/MainVBox/HeaderPanel/HeaderMargin/HeaderHBox/PlayerInfoVBox"]
-custom_minimum_size = Vector2(0, 32)
+custom_minimum_size = Vector2(0, 28)
 layout_mode = 2
 
 [node name="ClassBadgeMargin" type="MarginContainer" parent="CenterPanel/Margin/MainVBox/HeaderPanel/HeaderMargin/HeaderHBox/PlayerInfoVBox/ClassBadge"]
@@ -123,12 +123,13 @@ vertical_alignment = 1
 
 [node name="ContentHBox" type="HBoxContainer" parent="CenterPanel/Margin/MainVBox"]
 layout_mode = 2
-size_flags_vertical = 3
-theme_override_constants/separation = 16
+theme_override_constants/separation = 14
 
 [node name="LeftVBox" type="VBoxContainer" parent="CenterPanel/Margin/MainVBox/ContentHBox"]
+custom_minimum_size = Vector2(190, 0)
 layout_mode = 2
 size_flags_horizontal = 3
+size_flags_stretch_ratio = 0.8
 theme_override_constants/separation = 10
 
 [node name="ClassSelectTitle" type="Label" parent="CenterPanel/Margin/MainVBox/ContentHBox/LeftVBox"]
@@ -142,34 +143,34 @@ layout_mode = 2
 columns = 2
 
 [node name="BtnWarrior" type="Button" parent="CenterPanel/Margin/MainVBox/ContentHBox/LeftVBox/ClassGrid"]
-custom_minimum_size = Vector2(100, 60)
+custom_minimum_size = Vector2(84, 50)
 layout_mode = 2
 text = "⚔️ 战士"
 
 [node name="BtnArcher" type="Button" parent="CenterPanel/Margin/MainVBox/ContentHBox/LeftVBox/ClassGrid"]
-custom_minimum_size = Vector2(100, 60)
+custom_minimum_size = Vector2(84, 50)
 layout_mode = 2
 text = "🏹 弓手"
 
 [node name="BtnMage" type="Button" parent="CenterPanel/Margin/MainVBox/ContentHBox/LeftVBox/ClassGrid"]
-custom_minimum_size = Vector2(100, 60)
+custom_minimum_size = Vector2(84, 50)
 layout_mode = 2
 text = "✨ 法师"
 
 [node name="BtnPriest" type="Button" parent="CenterPanel/Margin/MainVBox/ContentHBox/LeftVBox/ClassGrid"]
-custom_minimum_size = Vector2(100, 60)
+custom_minimum_size = Vector2(84, 50)
 layout_mode = 2
 text = "💫 牧师"
 
 [node name="RightVBox" type="VBoxContainer" parent="CenterPanel/Margin/MainVBox/ContentHBox"]
+custom_minimum_size = Vector2(292, 0)
 layout_mode = 2
 size_flags_horizontal = 3
-size_flags_vertical = 3
-theme_override_constants/separation = 10
+size_flags_stretch_ratio = 1.2
+theme_override_constants/separation = 8
 
 [node name="StatsPanel" type="PanelContainer" parent="CenterPanel/Margin/MainVBox/ContentHBox/RightVBox"]
 layout_mode = 2
-size_flags_vertical = 3
 
 [node name="StatsMargin" type="MarginContainer" parent="CenterPanel/Margin/MainVBox/ContentHBox/RightVBox/StatsPanel"]
 layout_mode = 2
@@ -242,13 +243,12 @@ vertical_alignment = 1
 [node name="BuildDetailLabel" type="Label" parent="CenterPanel/Margin/MainVBox/ContentHBox/RightVBox/StatsPanel/StatsMargin/StatsVBox"]
 layout_mode = 2
 size_flags_horizontal = 3
-size_flags_vertical = 3
 theme_override_colors/font_color = Color(0.82, 0.78, 0.9, 1)
 theme_override_font_sizes/font_size = 11
 autowrap_mode = 3
 
 [node name="SkillPanel" type="PanelContainer" parent="CenterPanel/Margin/MainVBox/ContentHBox/RightVBox"]
-custom_minimum_size = Vector2(0, 80)
+custom_minimum_size = Vector2(0, 64)
 layout_mode = 2
 
 [node name="SkillMargin" type="MarginContainer" parent="CenterPanel/Margin/MainVBox/ContentHBox/RightVBox/SkillPanel"]
@@ -269,13 +269,13 @@ theme_override_font_sizes/font_size = 14
 text = "职业技能"
 
 [node name="SurgeBtn" type="Button" parent="CenterPanel/Margin/MainVBox/ContentHBox/RightVBox/SkillPanel/SkillMargin/SkillVBox"]
-custom_minimum_size = Vector2(0, 44)
+custom_minimum_size = Vector2(0, 36)
 layout_mode = 2
 text = "强击：下一次挥砍伤害 +50%"
 
 [node name="BottomHBox" type="HBoxContainer" parent="CenterPanel/Margin/MainVBox"]
 layout_mode = 2
-theme_override_constants/separation = 12
+theme_override_constants/separation = 10
 
 [node name="UpgradePanel" type="PanelContainer" parent="CenterPanel/Margin/MainVBox/BottomHBox"]
 layout_mode = 2
@@ -322,7 +322,7 @@ text = "Lv. 0"
 vertical_alignment = 1
 
 [node name="AtkPlus" type="Button" parent="CenterPanel/Margin/MainVBox/BottomHBox/UpgradePanel/UpgradeMargin/UpgradeVBox/AtkUpgradeHBox"]
-custom_minimum_size = Vector2(70, 40)
+custom_minimum_size = Vector2(58, 34)
 layout_mode = 2
 text = "+1"
 
@@ -350,12 +350,12 @@ text = "Lv. 0"
 vertical_alignment = 1
 
 [node name="MovePlus" type="Button" parent="CenterPanel/Margin/MainVBox/BottomHBox/UpgradePanel/UpgradeMargin/UpgradeVBox/MoveUpgradeHBox"]
-custom_minimum_size = Vector2(70, 40)
+custom_minimum_size = Vector2(58, 34)
 layout_mode = 2
 text = "+1"
 
 [node name="PointsContainer" type="PanelContainer" parent="CenterPanel/Margin/MainVBox/BottomHBox"]
-custom_minimum_size = Vector2(160, 0)
+custom_minimum_size = Vector2(122, 0)
 layout_mode = 2
 
 [node name="PointsMargin" type="MarginContainer" parent="CenterPanel/Margin/MainVBox/BottomHBox/PointsContainer"]
@@ -384,11 +384,11 @@ text = "0"
 vertical_alignment = 1
 
 [node name="LockBtn" type="Button" parent="CenterPanel/Margin/MainVBox"]
-custom_minimum_size = Vector2(0, 40)
+custom_minimum_size = Vector2(0, 36)
 layout_mode = 2
 text = "远程锁定：最近敌人"
 
 [node name="CloseBtn" type="Button" parent="CenterPanel/Margin/MainVBox"]
-custom_minimum_size = Vector2(0, 48)
+custom_minimum_size = Vector2(0, 40)
 layout_mode = 2
 text = "关闭"
