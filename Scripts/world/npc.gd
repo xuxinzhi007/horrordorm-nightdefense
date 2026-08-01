@@ -1,7 +1,7 @@
 extends Node2D
 
 ## 简单可交互 NPC：进入 Area2D 范围后玩家可按交互键或手机「E」对话。
-## 可选固定路点巡逻：至少 2 个世界坐标；或在场景里放子节点 PatrolRoute/Marker2D（或任意 Node2D）作为路点。
+## 默认按“作息”在世界点位间活动，没时间系统时回退到固定路点巡逻。
 
 enum PatrolMode { LOOP, PING_PONG }
 
@@ -13,18 +13,30 @@ enum PatrolMode { LOOP, PING_PONG }
 @export var portrait_texture: Texture2D
 ## 立绘在场景里的大致高度（像素），大图会自动缩小。
 @export_range(32.0, 200.0, 2.0) var portrait_target_height: float = 88.0
-## 世界坐标路点（顺序即巡逻顺序）。若为空且存在 PatrolRoute 子节点，则从子 Node2D 读取位置。
+## 世界坐标点位。默认把第 1 个点当白天活动点、第 2/3/4 个点当不同时间段去处。
 @export var patrol_waypoints_world: PackedVector2Array = PackedVector2Array()
 @export_range(12.0, 400.0, 1.0) var patrol_speed: float = 52.0
 @export var patrol_mode: PatrolMode = PatrolMode.LOOP
+@export var life_enabled: bool = true
+@export_range(6.0, 80.0, 1.0) var life_commute_speed: float = 58.0
+@export_range(6.0, 80.0, 1.0) var life_loiter_speed: float = 28.0
+@export_range(4.0, 80.0, 1.0) var life_home_radius: float = 16.0
+@export_range(4.0, 120.0, 1.0) var life_roam_radius: float = 28.0
+@export_range(0.2, 6.0, 0.1) var life_pause_min: float = 0.7
+@export_range(0.2, 8.0, 0.1) var life_pause_max: float = 2.4
 
 @onready var interact_area: Area2D = $InteractArea
 @onready var portrait: Sprite2D = $Portrait
 
+var _spawn_home: Vector2 = Vector2.ZERO
 var _patrol_wp: PackedVector2Array = PackedVector2Array()
 var _patrol_active: bool = false
 var _patrol_target_i: int = 0
 var _patrol_dir: int = 1
+var _life_active: bool = false
+var _life_phase: int = -1
+var _life_roam_target: Vector2 = Vector2.ZERO
+var _life_pause_left: float = 0.0
 var _next_bubble_interact_ms: int = 0
 var _name_label: Label = null
 var _next_enter_hint_ms: int = 0
@@ -32,6 +44,7 @@ var _next_enter_hint_ms: int = 0
 
 func _ready() -> void:
 	z_as_relative = false
+	_spawn_home = global_position
 	if is_instance_valid(portrait) and portrait_texture != null:
 		portrait.texture = portrait_texture
 	if is_instance_valid(portrait) and portrait.texture != null:
@@ -42,6 +55,7 @@ func _ready() -> void:
 	interact_area.body_entered.connect(_on_body_entered)
 	interact_area.body_exited.connect(_on_body_exited)
 	_setup_patrol()
+	_setup_life()
 	_ensure_name_label()
 	_refresh_name_label()
 	z_index = int(floor(global_position.y))
@@ -57,15 +71,26 @@ func _setup_patrol() -> void:
 				_patrol_wp.append((c as Node2D).global_position)
 	if _patrol_wp.size() < 2:
 		return
-	_patrol_active = true
-	global_position = _patrol_wp[0]
-	_patrol_target_i = 1
-	_patrol_dir = 1
+	if not life_enabled:
+		_patrol_active = true
+		global_position = _patrol_wp[0]
+		_patrol_target_i = 1
+		_patrol_dir = 1
+
+
+func _setup_life() -> void:
+	_life_active = life_enabled
+	_life_phase = -1
+	_life_roam_target = _spawn_home
+	_life_pause_left = randf_range(0.2, 1.0)
 
 
 func _physics_process(delta: float) -> void:
 	z_index = int(floor(global_position.y))
 	_refresh_name_label()
+	if _life_active:
+		_process_life(delta)
+		return
 	if not _patrol_active:
 		return
 	if MoeDialogBus.is_dialog_open():
@@ -79,6 +104,77 @@ func _physics_process(delta: float) -> void:
 		_advance_patrol(n)
 	else:
 		global_position += to_v.normalized() * step
+
+
+func _process_life(delta: float) -> void:
+	if MoeDialogBus.is_dialog_open():
+		return
+	var minute: float = _current_minute_of_day()
+	if minute < 0.0:
+		minute = 720.0
+	var phase: int = _life_phase_for_minute(minute)
+	if phase != _life_phase:
+		_life_phase = phase
+		_life_pause_left = randf_range(0.3, 1.1)
+		_life_roam_target = global_position
+	var anchor: Vector2 = _life_anchor_for_phase(phase)
+	var anchor_radius: float = life_home_radius if phase == 0 else life_roam_radius
+	var to_anchor: Vector2 = anchor - global_position
+	if to_anchor.length() > maxf(anchor_radius, 6.0):
+		_move_towards(anchor, life_commute_speed, delta)
+		return
+	_life_pause_left = maxf(0.0, _life_pause_left - delta)
+	if _life_pause_left > 0.0:
+		return
+	if global_position.distance_to(_life_roam_target) <= 4.0:
+		_life_roam_target = anchor + _random_life_offset(anchor_radius)
+		_life_pause_left = randf_range(life_pause_min, life_pause_max)
+		return
+	_move_towards(_life_roam_target, life_loiter_speed, delta)
+
+
+func _current_minute_of_day() -> float:
+	var tw: Node = get_tree().get_first_node_in_group("world_time_weather")
+	if tw != null and tw.has_method("get_minute_of_day"):
+		return float(tw.call("get_minute_of_day"))
+	return -1.0
+
+
+func _life_phase_for_minute(minute: float) -> int:
+	if minute < 420.0 or minute >= 1260.0:
+		return 0
+	if minute < 660.0:
+		return 1
+	if minute < 780.0:
+		return 2
+	if minute < 1110.0:
+		return 3
+	return 4
+
+
+func _life_anchor_for_phase(phase: int) -> Vector2:
+	if _patrol_wp.is_empty():
+		return _spawn_home
+	if phase <= 0:
+		return _spawn_home
+	var idx: int = phase - 1
+	idx = clampi(idx, 0, _patrol_wp.size() - 1)
+	return _patrol_wp[idx]
+
+
+func _move_towards(target: Vector2, speed: float, delta: float) -> void:
+	var to_v: Vector2 = target - global_position
+	var step: float = speed * delta
+	if to_v.length() <= step:
+		global_position = target
+	else:
+		global_position += to_v.normalized() * step
+
+
+func _random_life_offset(radius: float) -> Vector2:
+	var angle: float = randf() * TAU
+	var dist: float = sqrt(randf()) * radius
+	return Vector2(cos(angle), sin(angle)) * dist
 
 
 func _advance_patrol(n: int) -> void:

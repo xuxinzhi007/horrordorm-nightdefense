@@ -1,6 +1,6 @@
 # moe_world（萌社区 · 大世界客户端）
 
-基于 **Godot 4.4** 的 2D 大世界探索客户端：账号登录、大厅、个人中心、单机/云端多人同屏、移动端虚拟摇杆与对话 UI。可与自建后端 **moe_social**（REST + WebSocket）联调。
+基于 **Godot 4.6** 的 2D 大世界探索客户端：账号登录、大厅、个人中心、单机/云端多人同屏、移动端虚拟摇杆与对话 UI。可与自建后端 **moe_social**（REST + WebSocket）联调。
 
 **工程目录与各文件职责**见 [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)。
 **流程与UI设计蓝图**见 [docs/FLOW_UI_DESIGN_BLUEPRINT.md](docs/FLOW_UI_DESIGN_BLUEPRINT.md)。
@@ -9,7 +9,7 @@
 
 | 项 | 说明 |
 |----|------|
-| 引擎 | Godot **4.4**（`project.godot` 中标记 Mobile 特性） |
+| 引擎 | Godot **4.6**（`project.godot` 中标记 Mobile 特性） |
 | 语言 | **GDScript**（工程含 `[dotnet]` 段，可按需使用 C#） |
 | 渲染 | OpenGL 3 / `gl_compatibility`（便于部分安卓设备） |
 | 网络 | HTTP（登录与配置）+ **WebSocket**（`/ws/world` 房间同步） |
@@ -49,7 +49,7 @@
 
 ## 运行要求
 
-- 安装 **Godot 4.4.x**（与 `config/features` 一致）。
+- 安装 **Godot 4.6.x**（与 `config/features` 一致）。
 - 若使用完整账号与云端联机，需可访问的 **moe_social** 后端（HTTPS/WSS 或本地 HTTP/WS）。
 
 ## 快速开始

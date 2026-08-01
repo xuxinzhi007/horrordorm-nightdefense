@@ -1,6 +1,10 @@
 extends Control
 
 const UiTheme := preload("res://Scripts/meta/ui_theme.gd")
+const _ICON_BACK_PATH := "res://Assets/ui/icons/topbar_back.svg"
+const _ICON_EXIT_PATH := "res://Assets/ui/icons/topbar_exit.svg"
+const _ICON_EDIT_PATH := "res://Assets/ui/icons/profile_edit.svg"
+const _ICON_SECURITY_PATH := "res://Assets/ui/icons/profile_security.svg"
 
 @onready var main_container: VBoxContainer = $MainContainer
 @onready var back_btn: Button = $MainContainer/HeaderBar/HeaderContent/BackBtn
@@ -78,8 +82,8 @@ func _ensure_viewport_scroller() -> void:
 
 func _process(delta: float) -> void:
 	_gradient_phase = wrapf(_gradient_phase + delta * 0.06, 0.0, 1.0)
-	var top := Color(0.18, 0.10, 0.24).lerp(Color(0.24, 0.12, 0.30), _gradient_phase)
-	var bottom := Color(0.05, 0.08, 0.16).lerp(Color(0.08, 0.12, 0.22), _gradient_phase)
+	var top := UiTheme.Colors.BG_GRAD_A.lerp(UiTheme.Colors.PRIMARY_DARK, _gradient_phase)
+	var bottom := UiTheme.Colors.BG_GRAD_B.lerp(Color(0.03, 0.06, 0.12, 1.0), _gradient_phase)
 	_set_gradient(top, bottom)
 
 func _set_gradient(col_top: Color, col_bottom: Color) -> void:
@@ -165,9 +169,23 @@ func _setup_buttons() -> void:
 	back_hall_btn.pressed.connect(_go_back_to_hall)
 	edit_profile_btn.pressed.connect(_on_edit_profile)
 	security_btn.pressed.connect(_on_security)
+	_apply_button_icon(back_btn, _ICON_BACK_PATH, "返回")
+	_apply_button_icon(back_hall_btn, _ICON_EXIT_PATH, "返回大厅")
+	_apply_button_icon(edit_profile_btn, _ICON_EDIT_PATH, "编辑资料")
+	_apply_button_icon(security_btn, _ICON_SECURITY_PATH, "账号安全")
 	for btn in [back_btn, edit_profile_btn, security_btn, back_hall_btn]:
 		btn.mouse_entered.connect(func() -> void: _on_button_hover_enter(btn))
 		btn.mouse_exited.connect(func() -> void: _on_button_hover_exit(btn))
+
+
+func _apply_button_icon(btn: Button, path: String, fallback_text: String) -> void:
+	if not is_instance_valid(btn):
+		return
+	btn.text = fallback_text
+	if ResourceLoader.exists(path):
+		var tex: Texture2D = load(path) as Texture2D
+		if tex != null:
+			btn.icon = tex
 
 func _setup_tabs() -> void:
 	tab_profile.pressed.connect(_select_tab.bind("profile"))
@@ -303,24 +321,24 @@ func _apply_theme() -> void:
 	footer_label.add_theme_color_override("font_color", UiTheme.Colors.TEXT_MUTED)
 	profile_tagline.add_theme_color_override("font_color", UiTheme.Colors.TEXT_MUTED)
 	var avatar_style := StyleBoxFlat.new()
-	avatar_style.bg_color = Color(0.38, 0.22, 0.60, 0.95)
+	avatar_style.bg_color = UiTheme.Colors.PRIMARY
 	avatar_style.corner_radius_top_left = 44
 	avatar_style.corner_radius_top_right = 44
 	avatar_style.corner_radius_bottom_left = 44
 	avatar_style.corner_radius_bottom_right = 44
-	avatar_style.shadow_color = Color(0.52, 0.35, 0.78, 0.35)
-	avatar_style.shadow_size = 18
+	avatar_style.shadow_color = Color(UiTheme.Colors.PRIMARY.r, UiTheme.Colors.PRIMARY.g, UiTheme.Colors.PRIMARY.b, 0.28)
+	avatar_style.shadow_size = 16
 	avatar_style.shadow_offset = Vector2(0, 6)
 	avatar_circle.add_theme_stylebox_override("panel", avatar_style)
 	var progress_bg := StyleBoxFlat.new()
-	progress_bg.bg_color = Color(0.16, 0.14, 0.28, 0.9)
+	progress_bg.bg_color = Color(0.10, 0.08, 0.18, 0.9)
 	progress_bg.corner_radius_top_left = 10
 	progress_bg.corner_radius_top_right = 10
 	progress_bg.corner_radius_bottom_left = 10
 	progress_bg.corner_radius_bottom_right = 10
 	level_progress.add_theme_stylebox_override("background", progress_bg)
 	var progress_fill := StyleBoxFlat.new()
-	progress_fill.bg_color = Color(0.30, 0.82, 1.0, 0.95)
+	progress_fill.bg_color = UiTheme.Colors.ACCENT_CYAN
 	progress_fill.corner_radius_top_left = 10
 	progress_fill.corner_radius_top_right = 10
 	progress_fill.corner_radius_bottom_left = 10
@@ -329,7 +347,7 @@ func _apply_theme() -> void:
 	for node_path in ["BodyShell/IdentityCard/IdentityMargin/IdentityContent/ContactCard", "BodyShell/DetailColumn/GrowthCard/GrowthMargin/GrowthContent/GrowthMeta/ExpCard", "BodyShell/DetailColumn/GrowthCard/GrowthMargin/GrowthContent/GrowthMeta/NextLevelCard", "BodyShell/IdentityCard/IdentityMargin/IdentityContent/QuickStats/CoinsCard", "BodyShell/IdentityCard/IdentityMargin/IdentityContent/QuickStats/SignInCard", "BodyShell/IdentityCard/IdentityMargin/IdentityContent/QuickStats/FriendsCard", "BodyShell/IdentityCard/IdentityMargin/IdentityContent/QuickStats/VipStateCard"]:
 		var card := main_container.get_node_or_null(node_path) as PanelContainer
 		if is_instance_valid(card):
-			card.add_theme_stylebox_override("panel", UiTheme.modern_glass_card(18, 0.78))
+			card.add_theme_stylebox_override("panel", UiTheme.modern_glass_card(18, 0.82))
 
 func _on_window_resized() -> void:
 	var screen_size := get_viewport().get_visible_rect().size
@@ -360,6 +378,10 @@ func _on_window_resized() -> void:
 		identity_card.custom_minimum_size = Vector2(420, 0)
 		identity_card.size_flags_horizontal = 0
 	detail_column.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	if compact_layout:
+		main_container.add_theme_constant_override("separation", 14)
+	else:
+		main_container.add_theme_constant_override("separation", 18)
 
 func _setup_avatar_texture_node() -> void:
 	if is_instance_valid(_avatar_texture_rect):

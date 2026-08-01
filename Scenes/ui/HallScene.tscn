@@ -1,29 +1,99 @@
-[gd_scene load_steps=9 format=3 uid="uid://ch44firyual82"]
+[gd_scene format=3 uid="uid://ch44firyual82"]
 
 [ext_resource type="Script" uid="uid://dxgfm0juqu686" path="res://Scripts/meta/hall_scene.gd" id="1_hall"]
 [ext_resource type="Script" uid="uid://cdtrei8vkghvx" path="res://Scripts/meta/sakura_particles.gd" id="3_sakura"]
 [ext_resource type="Shader" uid="uid://0vfu2h3dq0vo" path="res://Shaders/gradient_bg.gdshader" id="4_shader"]
 [ext_resource type="Script" uid="uid://drw8rho0kh6sa" path="res://Scripts/meta/bubble_particles.gd" id="6_bubble"]
 [ext_resource type="PackedScene" uid="uid://bg5qdsyflvfec" path="res://Scenes/ui/CharacterBuildPanel.tscn" id="7_build"]
+[ext_resource type="Texture2D" uid="uid://d2n2mcpq1nte3" path="res://Assets/大厅设计分析与重构.png" id="8_f4bf2"]
 [ext_resource type="Texture2D" uid="uid://dpf6akotjwih4" path="res://Assets/ui/icons/topbar_map.svg" id="8_mode_offline"]
 [ext_resource type="Texture2D" uid="uid://cj74jh5ny3mme" path="res://Assets/ui/icons/topbar_growth.svg" id="9_mode_cloud"]
+[ext_resource type="Texture2D" uid="uid://ee6ivy5ywwcm" path="res://Assets/大厅底图背景.png" id="9_nnd7f"]
+[ext_resource type="Texture2D" uid="uid://cea8gsybda2np" path="res://Assets/加入房间.png" id="10_ealsv"]
+[ext_resource type="Texture2D" uid="uid://ceiu25ipalu16" path="res://Assets/联机大厅图标.png" id="11_ky3fl"]
+[ext_resource type="Texture2D" uid="uid://h22qu117a5" path="res://Assets/ui/icons/topbar_settings.svg" id="12_topbar_settings"]
+[ext_resource type="Texture2D" uid="uid://cjg5pin0001wi" path="res://Assets/ui/icons/topbar_chat.svg" id="13_topbar_chat"]
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_gradient"]
 shader = ExtResource("4_shader")
-shader_parameter/color_top = Color(1, 0.952941, 0.768627, 1)
-shader_parameter/color_bottom = Color(1, 0.901961, 0.941176, 1)
+shader_parameter/color_top = Color(0.048, 0.034, 0.102, 1)
+shader_parameter/color_bottom = Color(0.053, 0.12, 0.224, 1)
 
-[node name="HallScene" type="Control"]
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_topbar"]
+bg_color = Color(0.06, 0.04, 0.1, 0.72)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.96, 0.45, 0.72, 0.42)
+corner_radius_top_left = 18
+corner_radius_top_right = 18
+corner_radius_bottom_right = 18
+corner_radius_bottom_left = 18
+shadow_color = Color(0, 0, 0, 0.24)
+shadow_size = 10
+shadow_offset = Vector2(0, 4)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_topbar_action"]
+content_margin_left = 14.0
+content_margin_top = 8.0
+content_margin_right = 14.0
+content_margin_bottom = 8.0
+bg_color = Color(0.16, 0.12, 0.26, 0.82)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.82, 0.72, 1, 0.22)
+corner_radius_top_left = 14
+corner_radius_top_right = 14
+corner_radius_bottom_right = 14
+corner_radius_bottom_left = 14
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_topbar_action_pressed"]
+content_margin_left = 14.0
+content_margin_top = 8.0
+content_margin_right = 14.0
+content_margin_bottom = 8.0
+bg_color = Color(0.12, 0.08, 0.22, 0.96)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.82, 0.72, 1, 0.22)
+corner_radius_top_left = 14
+corner_radius_top_right = 14
+corner_radius_bottom_right = 14
+corner_radius_bottom_left = 14
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_topbar_action_hover"]
+content_margin_left = 14.0
+content_margin_top = 8.0
+content_margin_right = 14.0
+content_margin_bottom = 8.0
+bg_color = Color(0.22, 0.16, 0.34, 0.94)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.98, 0.58, 0.74, 0.36)
+corner_radius_top_left = 14
+corner_radius_top_right = 14
+corner_radius_bottom_right = 14
+corner_radius_bottom_left = 14
+
+[node name="HallScene" type="Control" unique_id=1078253347]
 layout_mode = 3
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
+size_flags_vertical = 4
 mouse_filter = 2
 script = ExtResource("1_hall")
 
-[node name="BgGradient" type="ColorRect" parent="."]
+[node name="BgGradient" type="ColorRect" parent="." unique_id=374166640]
 material = SubResource("ShaderMaterial_gradient")
 layout_mode = 1
 anchors_preset = 15
@@ -33,7 +103,7 @@ grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
 
-[node name="Vignette" type="ColorRect" parent="."]
+[node name="Vignette" type="ColorRect" parent="." unique_id=462476210]
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
@@ -43,83 +113,130 @@ grow_vertical = 2
 mouse_filter = 2
 color = Color(0.42, 0.18, 0.32, 0.07)
 
-[node name="BubbleParticles" type="Node2D" parent="."]
-script = ExtResource("6_bubble")
-
-[node name="SakuraParticles" type="Node2D" parent="."]
-script = ExtResource("3_sakura")
-
-[node name="MainContainer" type="VBoxContainer" parent="."]
+[node name="MainContainer" type="VBoxContainer" parent="." unique_id=2059180976]
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
-offset_left = 24.0
-offset_top = 24.0
-offset_right = -24.0
-offset_bottom = -24.0
+offset_left = 28.0
+offset_top = 36.0
+offset_right = -20.0
+offset_bottom = -38.0
 grow_horizontal = 2
 grow_vertical = 2
 theme_override_constants/separation = 22
 
-[node name="MainShell" type="HBoxContainer" parent="MainContainer"]
+[node name="TopBar" type="PanelContainer" parent="MainContainer" unique_id=201600011]
+layout_mode = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_topbar")
+
+[node name="TopBarMargin" type="MarginContainer" parent="MainContainer/TopBar" unique_id=201600012]
+layout_mode = 2
+theme_override_constants/margin_left = 18
+theme_override_constants/margin_top = 12
+theme_override_constants/margin_right = 18
+theme_override_constants/margin_bottom = 12
+
+[node name="TopBarHBox" type="HBoxContainer" parent="MainContainer/TopBar/TopBarMargin" unique_id=201600013]
+layout_mode = 2
+theme_override_constants/separation = 18
+
+[node name="TopBrand" type="HBoxContainer" parent="MainContainer/TopBar/TopBarMargin/TopBarHBox" unique_id=201600014]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="TopBrandIcon" type="TextureRect" parent="MainContainer/TopBar/TopBarMargin/TopBarHBox/TopBrand" unique_id=201600015]
+custom_minimum_size = Vector2(34, 34)
+layout_mode = 2
+texture = ExtResource("9_mode_cloud")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="TopBrandName" type="Label" parent="MainContainer/TopBar/TopBarMargin/TopBarHBox/TopBrand" unique_id=1602061965]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.99, 0.95, 1, 1)
+theme_override_font_sizes/font_size = 26
+text = "萌社区"
+
+[node name="TopBrandName2" type="Label" parent="MainContainer/TopBar/TopBarMargin/TopBarHBox/TopBrand" unique_id=454782906]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.99, 0.95, 1, 1)
+theme_override_font_sizes/font_size = 26
+text = "世界大厅"
+
+[node name="TopLeftSpacer" type="Control" parent="MainContainer/TopBar/TopBarMargin/TopBarHBox" unique_id=201600019]
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="TopTitle" type="Label" parent="MainContainer/TopBar/TopBarMargin/TopBarHBox" unique_id=201600020]
+layout_mode = 2
+size_flags_horizontal = 4
+theme_override_colors/font_color = Color(0.99, 0.97, 1, 1)
+theme_override_font_sizes/font_size = 36
+text = "选择游玩方式"
+horizontal_alignment = 1
+vertical_alignment = 1
+uppercase = true
+
+[node name="TopRightSpacer" type="Control" parent="MainContainer/TopBar/TopBarMargin/TopBarHBox" unique_id=201600021]
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="TopActions" type="HBoxContainer" parent="MainContainer/TopBar/TopBarMargin/TopBarHBox" unique_id=201600022]
+layout_mode = 2
+size_flags_horizontal = 0
+theme_override_constants/separation = 12
+
+[node name="SettingsBtn" type="Button" parent="MainContainer/TopBar/TopBarMargin/TopBarHBox/TopActions" unique_id=201600023]
+custom_minimum_size = Vector2(124, 44)
+layout_mode = 2
+theme_override_styles/normal = SubResource("StyleBoxFlat_topbar_action")
+theme_override_styles/pressed = SubResource("StyleBoxFlat_topbar_action_pressed")
+theme_override_styles/hover = SubResource("StyleBoxFlat_topbar_action_hover")
+text = "设置"
+icon = ExtResource("12_topbar_settings")
+
+[node name="MessageBtn" type="Button" parent="MainContainer/TopBar/TopBarMargin/TopBarHBox/TopActions" unique_id=201600024]
+custom_minimum_size = Vector2(124, 44)
+layout_mode = 2
+theme_override_styles/normal = SubResource("StyleBoxFlat_topbar_action")
+theme_override_styles/pressed = SubResource("StyleBoxFlat_topbar_action_pressed")
+theme_override_styles/hover = SubResource("StyleBoxFlat_topbar_action_hover")
+text = "消息"
+icon = ExtResource("13_topbar_chat")
+
+[node name="MainShell" type="HBoxContainer" parent="MainContainer" unique_id=1366565364]
 layout_mode = 2
 size_flags_vertical = 3
 theme_override_constants/separation = 24
 
-[node name="Sidebar" type="VBoxContainer" parent="MainContainer/MainShell"]
+[node name="Sidebar" type="VBoxContainer" parent="MainContainer/MainShell" unique_id=2094328032]
 custom_minimum_size = Vector2(320, 0)
 layout_mode = 2
 size_flags_vertical = 3
 theme_override_constants/separation = 18
 
-[node name="HeroStrip" type="HBoxContainer" parent="MainContainer/MainShell/Sidebar"]
+[node name="LobbyNote" type="PanelContainer" parent="MainContainer/MainShell/Sidebar" unique_id=1838113399]
 layout_mode = 2
-size_flags_vertical = 0
-theme_override_constants/separation = 16
+size_flags_vertical = 3
 
-[node name="BrandBlock" type="VBoxContainer" parent="MainContainer/MainShell/Sidebar/HeroStrip"]
+[node name="NoteMargin" type="MarginContainer" parent="MainContainer/MainShell/Sidebar/LobbyNote" unique_id=50170290]
 layout_mode = 2
-size_flags_horizontal = 3
-theme_override_constants/separation = 4
+theme_override_constants/margin_left = 16
+theme_override_constants/margin_top = 16
+theme_override_constants/margin_right = 16
+theme_override_constants/margin_bottom = 16
 
-[node name="BrandTitle" type="Label" parent="MainContainer/MainShell/Sidebar/HeroStrip/BrandBlock"]
+[node name="NoteVBox" type="VBoxContainer" parent="MainContainer/MainShell/Sidebar/LobbyNote/NoteMargin" unique_id=517746256]
 layout_mode = 2
-theme_override_colors/font_color = Color(0.36, 0.22, 0.32, 1)
-text = "萌社区"
+theme_override_constants/separation = 8
 
-[node name="BrandSubtitle" type="Label" parent="MainContainer/MainShell/Sidebar/HeroStrip/BrandBlock"]
-layout_mode = 2
-theme_override_colors/font_color = Color(0.48, 0.38, 0.45, 1)
-text = "世界大厅"
-
-[node name="HeroSpacer" type="Control" parent="MainContainer/MainShell/Sidebar/HeroStrip"]
-layout_mode = 2
-size_flags_horizontal = 3
-
-[node name="HeroBadge" type="PanelContainer" parent="MainContainer/MainShell/Sidebar/HeroStrip"]
-layout_mode = 2
-size_flags_horizontal = 0
-
-[node name="HeroBadgeLabel" type="Label" parent="MainContainer/MainShell/Sidebar/HeroStrip/HeroBadge"]
-layout_mode = 2
-text = "欢迎回来"
-horizontal_alignment = 1
-vertical_alignment = 1
-
-[node name="PlayerInfoBar" type="PanelContainer" parent="MainContainer/MainShell/Sidebar"]
-layout_mode = 2
-size_flags_vertical = 0
-
-[node name="PlayerInfoContent" type="HBoxContainer" parent="MainContainer/MainShell/Sidebar/PlayerInfoBar"]
-layout_mode = 2
-theme_override_constants/separation = 16
-
-[node name="AvatarBtn" type="Button" parent="MainContainer/MainShell/Sidebar/PlayerInfoBar/PlayerInfoContent"]
+[node name="AvatarBtn" type="Button" parent="MainContainer/MainShell/Sidebar/LobbyNote/NoteMargin/NoteVBox" unique_id=1268303764]
 custom_minimum_size = Vector2(64, 64)
 layout_mode = 2
+size_flags_horizontal = 4
 
-[node name="AvatarCircle" type="Panel" parent="MainContainer/MainShell/Sidebar/PlayerInfoBar/PlayerInfoContent/AvatarBtn"]
+[node name="AvatarCircle" type="Panel" parent="MainContainer/MainShell/Sidebar/LobbyNote/NoteMargin/NoteVBox/AvatarBtn" unique_id=1633693063]
 layout_mode = 1
 anchors_preset = 8
 anchor_left = 0.5
@@ -133,7 +250,7 @@ offset_bottom = 28.0
 grow_horizontal = 2
 grow_vertical = 2
 
-[node name="AvatarInitial" type="Label" parent="MainContainer/MainShell/Sidebar/PlayerInfoBar/PlayerInfoContent/AvatarBtn/AvatarCircle"]
+[node name="AvatarInitial" type="Label" parent="MainContainer/MainShell/Sidebar/LobbyNote/NoteMargin/NoteVBox/AvatarBtn/AvatarCircle" unique_id=1918239519]
 layout_mode = 1
 anchors_preset = 8
 anchor_left = 0.5
@@ -146,252 +263,231 @@ offset_right = 14.0
 offset_bottom = 18.0
 grow_horizontal = 2
 grow_vertical = 2
-text = "萌"
+text = "头像"
 horizontal_alignment = 1
 vertical_alignment = 1
 
-[node name="VIPBadge" type="Label" parent="MainContainer/MainShell/Sidebar/PlayerInfoBar/PlayerInfoContent/AvatarBtn"]
-layout_mode = 0
-offset_left = 44.0
-offset_top = 42.0
-offset_right = 84.0
-offset_bottom = 62.0
+[node name="PanelContainer" type="PanelContainer" parent="MainContainer/MainShell/Sidebar/LobbyNote/NoteMargin/NoteVBox" unique_id=1679983320]
+layout_mode = 2
+size_flags_horizontal = 4
+
+[node name="HBoxContainer" type="HBoxContainer" parent="MainContainer/MainShell/Sidebar/LobbyNote/NoteMargin/NoteVBox/PanelContainer" unique_id=1503908072]
+layout_mode = 2
+
+[node name="PlayerName" type="Label" parent="MainContainer/MainShell/Sidebar/LobbyNote/NoteMargin/NoteVBox/PanelContainer/HBoxContainer" unique_id=1113165539]
+layout_mode = 2
+size_flags_horizontal = 4
+text = "用户名称"
+horizontal_alignment = 1
+
+[node name="VIPBadge" type="Label" parent="MainContainer/MainShell/Sidebar/LobbyNote/NoteMargin/NoteVBox/PanelContainer/HBoxContainer" unique_id=1824719710]
+layout_mode = 2
 text = "VIP"
 
-[node name="PlayerDetails" type="VBoxContainer" parent="MainContainer/MainShell/Sidebar/PlayerInfoBar/PlayerInfoContent"]
+[node name="QuickAccess" type="HBoxContainer" parent="MainContainer/MainShell/Sidebar/LobbyNote/NoteMargin/NoteVBox" unique_id=2078536215]
 layout_mode = 2
-size_flags_horizontal = 3
-theme_override_constants/separation = 4
-
-[node name="PlayerName" type="Label" parent="MainContainer/MainShell/Sidebar/PlayerInfoBar/PlayerInfoContent/PlayerDetails"]
-layout_mode = 2
-text = "萌酱"
-
-[node name="OnlineTime" type="Label" parent="MainContainer/MainShell/Sidebar/PlayerInfoBar/PlayerInfoContent/PlayerDetails"]
-layout_mode = 2
-text = "在线: 0分钟"
-
-[node name="Spacer" type="Control" parent="MainContainer/MainShell/Sidebar/PlayerInfoBar/PlayerInfoContent"]
-layout_mode = 2
-size_flags_horizontal = 3
-
-[node name="QuickAccess" type="HBoxContainer" parent="MainContainer/MainShell/Sidebar/PlayerInfoBar/PlayerInfoContent"]
-layout_mode = 2
-size_flags_horizontal = 0
+size_flags_horizontal = 4
 theme_override_constants/separation = 10
+alignment = 1
 
-[node name="RecentBtn" type="Button" parent="MainContainer/MainShell/Sidebar/PlayerInfoBar/PlayerInfoContent/QuickAccess"]
+[node name="RecentBtn" type="Button" parent="MainContainer/MainShell/Sidebar/LobbyNote/NoteMargin/NoteVBox/QuickAccess" unique_id=28399255]
 custom_minimum_size = Vector2(48, 48)
 layout_mode = 2
 text = "最近"
 
-[node name="FriendsBtn" type="Button" parent="MainContainer/MainShell/Sidebar/PlayerInfoBar/PlayerInfoContent/QuickAccess"]
+[node name="FriendsBtn" type="Button" parent="MainContainer/MainShell/Sidebar/LobbyNote/NoteMargin/NoteVBox/QuickAccess" unique_id=1164034316]
 custom_minimum_size = Vector2(48, 48)
 layout_mode = 2
 text = "好友"
 
-[node name="NoticeBtn" type="Button" parent="MainContainer/MainShell/Sidebar/PlayerInfoBar/PlayerInfoContent/QuickAccess"]
-custom_minimum_size = Vector2(48, 48)
+[node name="NoteEyebrow" type="Label" parent="MainContainer/MainShell/Sidebar/LobbyNote/NoteMargin/NoteVBox/QuickAccess" unique_id=637673217]
 layout_mode = 2
 text = "公告"
 
-[node name="LobbyNote" type="PanelContainer" parent="MainContainer/MainShell/Sidebar"]
+[node name="PanelContainer2" type="PanelContainer" parent="MainContainer/MainShell/Sidebar/LobbyNote/NoteMargin/NoteVBox" unique_id=1962117059]
 layout_mode = 2
 size_flags_vertical = 3
 
-[node name="NoteMargin" type="MarginContainer" parent="MainContainer/MainShell/Sidebar/LobbyNote"]
-layout_mode = 2
-theme_override_constants/margin_left = 16
-theme_override_constants/margin_top = 16
-theme_override_constants/margin_right = 16
-theme_override_constants/margin_bottom = 16
-
-[node name="NoteVBox" type="VBoxContainer" parent="MainContainer/MainShell/Sidebar/LobbyNote/NoteMargin"]
-layout_mode = 2
-theme_override_constants/separation = 8
-
-[node name="NoteEyebrow" type="Label" parent="MainContainer/MainShell/Sidebar/LobbyNote/NoteMargin/NoteVBox"]
-layout_mode = 2
-text = "LOBBY OVERVIEW"
-
-[node name="NoteTitle" type="Label" parent="MainContainer/MainShell/Sidebar/LobbyNote/NoteMargin/NoteVBox"]
-layout_mode = 2
-text = "从大厅开始当前玩法闭环"
-autowrap_mode = 3
-
-[node name="NoteBody" type="Label" parent="MainContainer/MainShell/Sidebar/LobbyNote/NoteMargin/NoteVBox"]
-layout_mode = 2
-text = "先进入大世界探索，再回到试炼挑战。这里保留核心入口，让大厅的信息和操作更清晰。"
-autowrap_mode = 3
-
-[node name="FeaturesSection" type="HBoxContainer" parent="MainContainer/MainShell/Sidebar"]
+[node name="FeaturesSection" type="HBoxContainer" parent="MainContainer/MainShell/Sidebar/LobbyNote/NoteMargin/NoteVBox" unique_id=1525861822]
 layout_mode = 2
 size_flags_horizontal = 3
 size_flags_vertical = 0
 theme_override_constants/separation = 12
 
-[node name="ProfileBtn" type="Button" parent="MainContainer/MainShell/Sidebar/FeaturesSection"]
+[node name="ProfileBtn" type="Button" parent="MainContainer/MainShell/Sidebar/LobbyNote/NoteMargin/NoteVBox/FeaturesSection" unique_id=14290477]
 layout_mode = 2
 size_flags_horizontal = 3
 text = "个人中心"
 
-[node name="GrowthBtn" type="Button" parent="MainContainer/MainShell/Sidebar/FeaturesSection"]
+[node name="GrowthBtn" type="Button" parent="MainContainer/MainShell/Sidebar/LobbyNote/NoteMargin/NoteVBox/FeaturesSection" unique_id=1983473672]
 layout_mode = 2
 size_flags_horizontal = 3
 text = "成长"
 
-[node name="LoginBtn" type="Button" parent="MainContainer/MainShell/Sidebar/FeaturesSection"]
+[node name="LoginBtn" type="Button" parent="MainContainer/MainShell/Sidebar/LobbyNote/NoteMargin/NoteVBox/FeaturesSection" unique_id=307882256]
 layout_mode = 2
 size_flags_horizontal = 3
 text = "账号登录"
 
-[node name="LogoutBtn" type="Button" parent="MainContainer/MainShell/Sidebar/FeaturesSection"]
+[node name="LogoutBtn" type="Button" parent="MainContainer/MainShell/Sidebar/LobbyNote/NoteMargin/NoteVBox/FeaturesSection" unique_id=725388487]
 layout_mode = 2
 size_flags_horizontal = 3
 text = "退出登录"
 
-[node name="ContentStage" type="VBoxContainer" parent="MainContainer/MainShell"]
+[node name="ContentStage" type="VBoxContainer" parent="MainContainer/MainShell" unique_id=1724614748]
 layout_mode = 2
 size_flags_horizontal = 3
 size_flags_vertical = 3
 theme_override_constants/separation = 18
 
-[node name="GameModesSection" type="VBoxContainer" parent="MainContainer/MainShell/ContentStage"]
+[node name="GameModesSection" type="VBoxContainer" parent="MainContainer/MainShell/ContentStage" unique_id=785774022]
 layout_mode = 2
 size_flags_vertical = 3
 theme_override_constants/separation = 18
 
-[node name="SectionHeader" type="VBoxContainer" parent="MainContainer/MainShell/ContentStage/GameModesSection"]
+[node name="SectionHeader" type="VBoxContainer" parent="MainContainer/MainShell/ContentStage/GameModesSection" unique_id=163931270]
 layout_mode = 2
 size_flags_vertical = 0
 theme_override_constants/separation = 4
 
-[node name="SectionTitle" type="Label" parent="MainContainer/MainShell/ContentStage/GameModesSection/SectionHeader"]
-layout_mode = 2
-text = "选择游玩方式"
-horizontal_alignment = 1
-
-[node name="SectionHint" type="Label" parent="MainContainer/MainShell/ContentStage/GameModesSection/SectionHeader"]
-layout_mode = 2
-theme_override_colors/font_color = Color(0.5, 0.4, 0.46, 1)
-text = "单机随时冒险，联机与好友同房间探索"
-horizontal_alignment = 1
-
-[node name="GameModesGrid" type="GridContainer" parent="MainContainer/MainShell/ContentStage/GameModesSection"]
+[node name="GameModesGrid" type="GridContainer" parent="MainContainer/MainShell/ContentStage/GameModesSection" unique_id=1646058291]
 layout_mode = 2
 size_flags_vertical = 3
 theme_override_constants/h_separation = 24
 theme_override_constants/v_separation = 24
 columns = 2
 
-[node name="OfflineModeCard" type="PanelContainer" parent="MainContainer/MainShell/ContentStage/GameModesSection/GameModesGrid"]
+[node name="OfflineModeCard" type="PanelContainer" parent="MainContainer/MainShell/ContentStage/GameModesSection/GameModesGrid" unique_id=1107175863]
+custom_minimum_size = Vector2(0, 500)
 layout_mode = 2
 size_flags_horizontal = 3
 size_flags_vertical = 3
 
-[node name="InnerVBox" type="VBoxContainer" parent="MainContainer/MainShell/ContentStage/GameModesSection/GameModesGrid/OfflineModeCard"]
+[node name="InnerVBox" type="VBoxContainer" parent="MainContainer/MainShell/ContentStage/GameModesSection/GameModesGrid/OfflineModeCard" unique_id=1690136043]
 layout_mode = 2
 theme_override_constants/separation = 0
 
-[node name="AccentBar" type="ColorRect" parent="MainContainer/MainShell/ContentStage/GameModesSection/GameModesGrid/OfflineModeCard/InnerVBox"]
+[node name="AccentBar" type="ColorRect" parent="MainContainer/MainShell/ContentStage/GameModesSection/GameModesGrid/OfflineModeCard/InnerVBox" unique_id=659036198]
 custom_minimum_size = Vector2(0, 5)
 layout_mode = 2
 size_flags_vertical = 0
 color = Color(0.98, 0.45, 0.62, 1)
 
-[node name="OfflineCardContent" type="VBoxContainer" parent="MainContainer/MainShell/ContentStage/GameModesSection/GameModesGrid/OfflineModeCard/InnerVBox"]
+[node name="OfflineCardContent" type="VBoxContainer" parent="MainContainer/MainShell/ContentStage/GameModesSection/GameModesGrid/OfflineModeCard/InnerVBox" unique_id=917612280]
 layout_mode = 2
 size_flags_vertical = 3
-theme_override_constants/separation = 10
+theme_override_constants/separation = 14
 alignment = 1
 
-[node name="ModeIcon" type="TextureRect" parent="MainContainer/MainShell/ContentStage/GameModesSection/GameModesGrid/OfflineModeCard/InnerVBox/OfflineCardContent"]
-custom_minimum_size = Vector2(72, 72)
+[node name="ModeIcon" type="TextureRect" parent="MainContainer/MainShell/ContentStage/GameModesSection/GameModesGrid/OfflineModeCard/InnerVBox/OfflineCardContent" unique_id=1045141568]
+custom_minimum_size = Vector2(128, 128)
 layout_mode = 2
 size_flags_vertical = 3
 texture = ExtResource("8_mode_offline")
 expand_mode = 1
 stretch_mode = 5
 
-[node name="ModeTitle" type="Label" parent="MainContainer/MainShell/ContentStage/GameModesSection/GameModesGrid/OfflineModeCard/InnerVBox/OfflineCardContent"]
+[node name="ModeTitle" type="Label" parent="MainContainer/MainShell/ContentStage/GameModesSection/GameModesGrid/OfflineModeCard/InnerVBox/OfflineCardContent" unique_id=1349629777]
 layout_mode = 2
+theme_override_font_sizes/font_size = 34
 text = "单机模式"
 horizontal_alignment = 1
 
-[node name="ModeDesc" type="Label" parent="MainContainer/MainShell/ContentStage/GameModesSection/GameModesGrid/OfflineModeCard/InnerVBox/OfflineCardContent"]
-layout_mode = 2
-text = "探索、战斗与升级，随时可以继续当前进度。"
-horizontal_alignment = 1
-autowrap_mode = 3
-
-[node name="EnterBtn" type="Button" parent="MainContainer/MainShell/ContentStage/GameModesSection/GameModesGrid/OfflineModeCard/InnerVBox/OfflineCardContent"]
+[node name="EnterBtn" type="Button" parent="MainContainer/MainShell/ContentStage/GameModesSection/GameModesGrid/OfflineModeCard/InnerVBox/OfflineCardContent" unique_id=196795157]
+custom_minimum_size = Vector2(0, 56)
 layout_mode = 2
 text = "进入世界"
 
-[node name="Enter3DBtn" type="Button" parent="MainContainer/MainShell/ContentStage/GameModesSection/GameModesGrid/OfflineModeCard/InnerVBox/OfflineCardContent"]
+[node name="Enter3DBtn" type="Button" parent="MainContainer/MainShell/ContentStage/GameModesSection/GameModesGrid/OfflineModeCard/InnerVBox/OfflineCardContent" unique_id=1223125727]
+custom_minimum_size = Vector2(0, 56)
 layout_mode = 2
 text = "进入 3D 世界（实验）"
 
-[node name="CloudModeCard" type="PanelContainer" parent="MainContainer/MainShell/ContentStage/GameModesSection/GameModesGrid"]
+[node name="CloudModeCard" type="PanelContainer" parent="MainContainer/MainShell/ContentStage/GameModesSection/GameModesGrid" unique_id=1298441666]
+custom_minimum_size = Vector2(0, 500)
 layout_mode = 2
 size_flags_horizontal = 3
 size_flags_vertical = 3
 
-[node name="InnerVBox" type="VBoxContainer" parent="MainContainer/MainShell/ContentStage/GameModesSection/GameModesGrid/CloudModeCard"]
+[node name="InnerVBox" type="VBoxContainer" parent="MainContainer/MainShell/ContentStage/GameModesSection/GameModesGrid/CloudModeCard" unique_id=1188985997]
 layout_mode = 2
 theme_override_constants/separation = 0
+alignment = 1
 
-[node name="AccentBar" type="ColorRect" parent="MainContainer/MainShell/ContentStage/GameModesSection/GameModesGrid/CloudModeCard/InnerVBox"]
+[node name="AccentBar" type="ColorRect" parent="MainContainer/MainShell/ContentStage/GameModesSection/GameModesGrid/CloudModeCard/InnerVBox" unique_id=591532250]
 custom_minimum_size = Vector2(0, 5)
 layout_mode = 2
 size_flags_vertical = 0
 color = Color(0.45, 0.72, 1, 1)
 
-[node name="CloudCardContent" type="VBoxContainer" parent="MainContainer/MainShell/ContentStage/GameModesSection/GameModesGrid/CloudModeCard/InnerVBox"]
+[node name="CloudCardContent" type="VBoxContainer" parent="MainContainer/MainShell/ContentStage/GameModesSection/GameModesGrid/CloudModeCard/InnerVBox" unique_id=1264077574]
 layout_mode = 2
 size_flags_vertical = 3
-theme_override_constants/separation = 10
+theme_override_constants/separation = 14
 alignment = 1
 
-[node name="ModeIcon" type="TextureRect" parent="MainContainer/MainShell/ContentStage/GameModesSection/GameModesGrid/CloudModeCard/InnerVBox/CloudCardContent"]
-custom_minimum_size = Vector2(72, 72)
+[node name="ModeIcon" type="TextureRect" parent="MainContainer/MainShell/ContentStage/GameModesSection/GameModesGrid/CloudModeCard/InnerVBox/CloudCardContent" unique_id=1035752479]
+custom_minimum_size = Vector2(128, 128)
 layout_mode = 2
 size_flags_vertical = 3
 texture = ExtResource("9_mode_cloud")
 expand_mode = 1
 stretch_mode = 5
 
-[node name="ModeTitle" type="Label" parent="MainContainer/MainShell/ContentStage/GameModesSection/GameModesGrid/CloudModeCard/InnerVBox/CloudCardContent"]
+[node name="ModeTitle" type="Label" parent="MainContainer/MainShell/ContentStage/GameModesSection/GameModesGrid/CloudModeCard/InnerVBox/CloudCardContent" unique_id=1870135605]
 layout_mode = 2
+theme_override_font_sizes/font_size = 34
 text = "联机模式"
 horizontal_alignment = 1
 
-[node name="ModeDesc" type="Label" parent="MainContainer/MainShell/ContentStage/GameModesSection/GameModesGrid/CloudModeCard/InnerVBox/CloudCardContent"]
-layout_mode = 2
-text = "输入同一个房间名，就可以与好友一起进入云端世界。"
-horizontal_alignment = 1
-autowrap_mode = 3
-
-[node name="RoomEdit" type="LineEdit" parent="MainContainer/MainShell/ContentStage/GameModesSection/GameModesGrid/CloudModeCard/InnerVBox/CloudCardContent"]
+[node name="RoomEdit" type="LineEdit" parent="MainContainer/MainShell/ContentStage/GameModesSection/GameModesGrid/CloudModeCard/InnerVBox/CloudCardContent" unique_id=531885056]
+custom_minimum_size = Vector2(0, 52)
 layout_mode = 2
 text = "default"
 placeholder_text = "房间名（字母数字下划线）"
 
-[node name="CloudBtn" type="Button" parent="MainContainer/MainShell/ContentStage/GameModesSection/GameModesGrid/CloudModeCard/InnerVBox/CloudCardContent"]
+[node name="CloudBtn" type="Button" parent="MainContainer/MainShell/ContentStage/GameModesSection/GameModesGrid/CloudModeCard/InnerVBox/CloudCardContent" unique_id=1108712414]
+custom_minimum_size = Vector2(0, 56)
 layout_mode = 2
-text = "连接云端"
+text = "加入房间"
 
-[node name="FooterSection" type="HBoxContainer" parent="MainContainer/MainShell/ContentStage"]
+[node name="FooterSection" type="HBoxContainer" parent="MainContainer/MainShell/ContentStage" unique_id=455757920]
+visible = false
 layout_mode = 2
 size_flags_vertical = 0
 
-[node name="CopyrightLabel" type="Label" parent="MainContainer/MainShell/ContentStage/FooterSection"]
+[node name="CopyrightLabel" type="Label" parent="MainContainer/MainShell/ContentStage/FooterSection" unique_id=1048868145]
 layout_mode = 2
 size_flags_horizontal = 3
 theme_override_colors/font_color = Color(0.55, 0.45, 0.52, 0.85)
 text = "© 2026 moe world"
 horizontal_alignment = 1
 
-[node name="CharacterBuildOverlay" parent="." instance=ExtResource("7_build")]
+[node name="CharacterBuildOverlay" parent="." unique_id=974144202 instance=ExtResource("7_build")]
 z_index = 95
 layout_mode = 1
+
+[node name="大厅设计分析与重构" type="Sprite2D" parent="." unique_id=531770311]
+position = Vector2(-1584, -707)
+texture = ExtResource("8_f4bf2")
+
+[node name="BubbleParticles" type="Node2D" parent="大厅设计分析与重构" unique_id=1318947418]
+script = ExtResource("6_bubble")
+
+[node name="SakuraParticles" type="Node2D" parent="大厅设计分析与重构" unique_id=1936295217]
+script = ExtResource("3_sakura")
+
+[node name="大厅设计分析与重构(1)" type="Sprite2D" parent="." unique_id=253207162]
+position = Vector2(-1450.0001, 909)
+scale = Vector2(1.1586914, 0.6228028)
+texture = ExtResource("9_nnd7f")
+
+[node name="大厅设计分析与重构11" type="Sprite2D" parent="." unique_id=874298215]
+position = Vector2(-886.0001, 1164.9999)
+scale = Vector2(0.2397461, 0.2397461)
+texture = ExtResource("10_ealsv")
+
+[node name="大厅设计分析与重构(3)" type="Sprite2D" parent="." unique_id=1789153418]
+position = Vector2(-862, 558)
+scale = Vector2(0.23095703, 0.23095703)
+texture = ExtResource("11_ky3fl")

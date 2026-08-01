@@ -1,58 +1,57 @@
 extends Control
 
 const UiTheme := preload("res://Scripts/meta/ui_theme.gd")
-
 const LOGIN_SCENE := preload("res://Scenes/ui/LoginScreen.tscn")
 const WORLD_SCENE := "res://Scenes/WorldScene.tscn"
 const WORLD_SCENE_3D := "res://Scenes/maps/world3d/World3D_Main.tscn"
 
-@onready var player_name_label: Label = $MainContainer/MainShell/Sidebar/PlayerInfoBar/PlayerInfoContent/PlayerDetails/PlayerName
-@onready var online_time_label: Label = $MainContainer/MainShell/Sidebar/PlayerInfoBar/PlayerInfoContent/PlayerDetails/OnlineTime
-@onready var avatar_initial: Label = $MainContainer/MainShell/Sidebar/PlayerInfoBar/PlayerInfoContent/AvatarBtn/AvatarCircle/AvatarInitial
-@onready var vip_badge: Label = $MainContainer/MainShell/Sidebar/PlayerInfoBar/PlayerInfoContent/AvatarBtn/VIPBadge
-@onready var recent_btn: Button = $MainContainer/MainShell/Sidebar/PlayerInfoBar/PlayerInfoContent/QuickAccess/RecentBtn
-@onready var friends_btn: Button = $MainContainer/MainShell/Sidebar/PlayerInfoBar/PlayerInfoContent/QuickAccess/FriendsBtn
-@onready var notice_btn: Button = $MainContainer/MainShell/Sidebar/PlayerInfoBar/PlayerInfoContent/QuickAccess/NoticeBtn
-@onready var brand_title: Label = $MainContainer/MainShell/Sidebar/HeroStrip/BrandBlock/BrandTitle
-@onready var brand_subtitle: Label = $MainContainer/MainShell/Sidebar/HeroStrip/BrandBlock/BrandSubtitle
-@onready var hero_badge: PanelContainer = $MainContainer/MainShell/Sidebar/HeroStrip/HeroBadge
-@onready var hero_badge_label: Label = $MainContainer/MainShell/Sidebar/HeroStrip/HeroBadge/HeroBadgeLabel
-@onready var section_title: Label = $MainContainer/MainShell/ContentStage/GameModesSection/SectionHeader/SectionTitle
-@onready var section_hint: Label = $MainContainer/MainShell/ContentStage/GameModesSection/SectionHeader/SectionHint
+@onready var player_name_label: Label = $MainContainer/MainShell/Sidebar/LobbyNote/NoteMargin/NoteVBox/PanelContainer/HBoxContainer/PlayerName
+@onready var online_time_label: Label = get_node_or_null("MainContainer/MainShell/Sidebar/LobbyNote/NoteMargin/NoteVBox/PlayerTime") as Label
+@onready var avatar_initial: Label = $MainContainer/MainShell/Sidebar/LobbyNote/NoteMargin/NoteVBox/AvatarBtn/AvatarCircle/AvatarInitial
+@onready var vip_badge: Label = get_node_or_null("MainContainer/MainShell/Sidebar/LobbyNote/NoteMargin/NoteVBox/AvatarBtn/VIPBadge") as Label
+@onready var recent_btn: Button = $MainContainer/MainShell/Sidebar/LobbyNote/NoteMargin/NoteVBox/QuickAccess/RecentBtn
+@onready var friends_btn: Button = $MainContainer/MainShell/Sidebar/LobbyNote/NoteMargin/NoteVBox/QuickAccess/FriendsBtn
+@onready var notice_btn: Button = get_node_or_null("MainContainer/MainShell/Sidebar/PlayerInfoBar/PlayerInfoContent/QuickAccess/NoticeBtn") as Button
+@onready var brand_title: Label = $MainContainer/TopBar/TopBarMargin/TopBarHBox/TopBrand/TopBrandName
+@onready var brand_subtitle: Label = $MainContainer/TopBar/TopBarMargin/TopBarHBox/TopBrand/TopBrandName2
+@onready var hero_badge: PanelContainer = get_node_or_null("MainContainer/MainShell/Sidebar/HeroStrip/HeroBadge") as PanelContainer
+@onready var hero_badge_label: Label = get_node_or_null("MainContainer/MainShell/Sidebar/HeroStrip/HeroBadge/HeroBadgeLabel") as Label
+@onready var section_title: Label = get_node_or_null("MainContainer/MainShell/ContentStage/GameModesSection/SectionHeader/SectionTitle") as Label
+@onready var section_hint: Label = get_node_or_null("MainContainer/MainShell/ContentStage/GameModesSection/SectionHeader/SectionHint") as Label
 @onready var game_modes_grid: GridContainer = $MainContainer/MainShell/ContentStage/GameModesSection/GameModesGrid
 @onready var offline_icon: TextureRect = $MainContainer/MainShell/ContentStage/GameModesSection/GameModesGrid/OfflineModeCard/InnerVBox/OfflineCardContent/ModeIcon
 @onready var cloud_icon: TextureRect = $MainContainer/MainShell/ContentStage/GameModesSection/GameModesGrid/CloudModeCard/InnerVBox/CloudCardContent/ModeIcon
 @onready var offline_title: Label = $MainContainer/MainShell/ContentStage/GameModesSection/GameModesGrid/OfflineModeCard/InnerVBox/OfflineCardContent/ModeTitle
-@onready var offline_desc: Label = $MainContainer/MainShell/ContentStage/GameModesSection/GameModesGrid/OfflineModeCard/InnerVBox/OfflineCardContent/ModeDesc
+@onready var offline_desc: Label = get_node_or_null("MainContainer/MainShell/ContentStage/GameModesSection/GameModesGrid/OfflineModeCard/InnerVBox/OfflineCardContent/ModeDesc") as Label
 @onready var cloud_title: Label = $MainContainer/MainShell/ContentStage/GameModesSection/GameModesGrid/CloudModeCard/InnerVBox/CloudCardContent/ModeTitle
-@onready var cloud_desc: Label = $MainContainer/MainShell/ContentStage/GameModesSection/GameModesGrid/CloudModeCard/InnerVBox/CloudCardContent/ModeDesc
+@onready var cloud_desc: Label = get_node_or_null("MainContainer/MainShell/ContentStage/GameModesSection/GameModesGrid/CloudModeCard/InnerVBox/CloudCardContent/ModeDesc") as Label
 @onready var enter_world_btn: Button = $MainContainer/MainShell/ContentStage/GameModesSection/GameModesGrid/OfflineModeCard/InnerVBox/OfflineCardContent/EnterBtn
 @onready var enter_world_3d_btn: Button = $MainContainer/MainShell/ContentStage/GameModesSection/GameModesGrid/OfflineModeCard/InnerVBox/OfflineCardContent/Enter3DBtn
 @onready var cloud_world_btn: Button = $MainContainer/MainShell/ContentStage/GameModesSection/GameModesGrid/CloudModeCard/InnerVBox/CloudCardContent/CloudBtn
 @onready var cloud_room_edit: LineEdit = $MainContainer/MainShell/ContentStage/GameModesSection/GameModesGrid/CloudModeCard/InnerVBox/CloudCardContent/RoomEdit
 @onready var cloud_card_content: VBoxContainer = $MainContainer/MainShell/ContentStage/GameModesSection/GameModesGrid/CloudModeCard/InnerVBox/CloudCardContent
-@onready var profile_btn: Button = $MainContainer/MainShell/Sidebar/FeaturesSection/ProfileBtn
-@onready var growth_btn: Button = $MainContainer/MainShell/Sidebar/FeaturesSection/GrowthBtn
-@onready var login_btn: Button = $MainContainer/MainShell/Sidebar/FeaturesSection/LoginBtn
-@onready var logout_btn: Button = $MainContainer/MainShell/Sidebar/FeaturesSection/LogoutBtn
+@onready var profile_btn: Button = $MainContainer/MainShell/Sidebar/LobbyNote/NoteMargin/NoteVBox/FeaturesSection/ProfileBtn
+@onready var growth_btn: Button = $MainContainer/MainShell/Sidebar/LobbyNote/NoteMargin/NoteVBox/FeaturesSection/GrowthBtn
+@onready var login_btn: Button = $MainContainer/MainShell/Sidebar/LobbyNote/NoteMargin/NoteVBox/FeaturesSection/LoginBtn
+@onready var logout_btn: Button = $MainContainer/MainShell/Sidebar/LobbyNote/NoteMargin/NoteVBox/FeaturesSection/LogoutBtn
 @onready var copyright_label: Label = $MainContainer/MainShell/ContentStage/FooterSection/CopyrightLabel
 @onready var main_container: VBoxContainer = $MainContainer
 @onready var main_shell: HBoxContainer = $MainContainer/MainShell
 @onready var sidebar: VBoxContainer = $MainContainer/MainShell/Sidebar
 @onready var content_stage: VBoxContainer = $MainContainer/MainShell/ContentStage
-@onready var hero_strip: HBoxContainer = $MainContainer/MainShell/Sidebar/HeroStrip
-@onready var player_info_bar: PanelContainer = $MainContainer/MainShell/Sidebar/PlayerInfoBar
+@onready var hero_strip: HBoxContainer = $MainContainer/TopBar/TopBarMargin/TopBarHBox
+@onready var player_info_bar: PanelContainer = $MainContainer/MainShell/Sidebar/LobbyNote
 @onready var game_modes_section: VBoxContainer = $MainContainer/MainShell/ContentStage/GameModesSection
-@onready var features_section: HBoxContainer = $MainContainer/MainShell/Sidebar/FeaturesSection
+@onready var features_section: HBoxContainer = $MainContainer/MainShell/Sidebar/LobbyNote/NoteMargin/NoteVBox/FeaturesSection
 @onready var offline_mode_card: PanelContainer = $MainContainer/MainShell/ContentStage/GameModesSection/GameModesGrid/OfflineModeCard
 @onready var cloud_mode_card: PanelContainer = $MainContainer/MainShell/ContentStage/GameModesSection/GameModesGrid/CloudModeCard
-@onready var avatar_btn: Button = $MainContainer/MainShell/Sidebar/PlayerInfoBar/PlayerInfoContent/AvatarBtn
-@onready var avatar_circle: Panel = $MainContainer/MainShell/Sidebar/PlayerInfoBar/PlayerInfoContent/AvatarBtn/AvatarCircle
+@onready var avatar_btn: Button = $MainContainer/MainShell/Sidebar/LobbyNote/NoteMargin/NoteVBox/AvatarBtn
+@onready var avatar_circle: Panel = $MainContainer/MainShell/Sidebar/LobbyNote/NoteMargin/NoteVBox/AvatarBtn/AvatarCircle
 @onready var footer_section: HBoxContainer = $MainContainer/MainShell/ContentStage/FooterSection
 @onready var lobby_note: PanelContainer = $MainContainer/MainShell/Sidebar/LobbyNote
-@onready var lobby_note_eyebrow: Label = $MainContainer/MainShell/Sidebar/LobbyNote/NoteMargin/NoteVBox/NoteEyebrow
-@onready var lobby_note_title: Label = $MainContainer/MainShell/Sidebar/LobbyNote/NoteMargin/NoteVBox/NoteTitle
-@onready var lobby_note_body: Label = $MainContainer/MainShell/Sidebar/LobbyNote/NoteMargin/NoteVBox/NoteBody
+@onready var lobby_note_eyebrow: Label = $MainContainer/MainShell/Sidebar/LobbyNote/NoteMargin/NoteVBox/QuickAccess/NoteEyebrow
+@onready var lobby_note_title: Label = get_node_or_null("MainContainer/MainShell/Sidebar/LobbyNote/NoteMargin/NoteVBox/NoteTitle") as Label
+@onready var lobby_note_body: Label = get_node_or_null("MainContainer/MainShell/Sidebar/LobbyNote/NoteMargin/NoteVBox/NoteBody") as Label
 @onready var character_build_overlay: Control = $CharacterBuildOverlay
 @onready var bg_gradient: ColorRect = $BgGradient
 
@@ -109,8 +108,8 @@ func _process(delta: float) -> void:
 		gradient_offset = 0.0
 	var t := gradient_offset
 	# 深紫到深蓝的缓动渐变，维持大厅的沉浸氛围。
-	var col1 := _lerp_color(Color(0.059, 0.039, 0.118), Color(0.051, 0.122, 0.239), t)
-	var col2 := _lerp_color(Color(0.051, 0.122, 0.239), Color(0.059, 0.039, 0.118), t)
+	var col1 := _lerp_color(UiTheme.Colors.BG_GRAD_A, UiTheme.Colors.BG_GRAD_B, t)
+	var col2 := _lerp_color(UiTheme.Colors.BG_GRAD_B, UiTheme.Colors.BG_GRAD_A, t)
 	_set_gradient(col1, col2)
 
 func _lerp_color(col1: Color, col2: Color, t: float) -> Color:
@@ -140,7 +139,6 @@ func _apply_touch_friendly_buttons() -> void:
 		logout_btn,
 		recent_btn,
 		friends_btn,
-		notice_btn,
 		avatar_btn,
 	]:
 		if is_instance_valid(b):
@@ -158,7 +156,8 @@ func _setup_button_connections() -> void:
 	logout_btn.pressed.connect(_on_logout_clicked)
 	recent_btn.pressed.connect(_on_recent_clicked)
 	friends_btn.pressed.connect(_on_friends_clicked)
-	notice_btn.pressed.connect(_on_notice_clicked)
+	if is_instance_valid(notice_btn):
+		notice_btn.pressed.connect(_on_notice_clicked)
 	
 	_setup_button_hover_effect(enter_world_btn)
 	_setup_button_hover_effect(enter_world_3d_btn)
@@ -169,7 +168,8 @@ func _setup_button_connections() -> void:
 	_setup_button_hover_effect(logout_btn)
 	_setup_button_hover_effect(recent_btn)
 	_setup_button_hover_effect(friends_btn)
-	_setup_button_hover_effect(notice_btn)
+	if is_instance_valid(notice_btn):
+		_setup_button_hover_effect(notice_btn)
 
 
 func _setup_button_hover_effect(btn: Button) -> void:
@@ -216,14 +216,17 @@ func _refresh_player_info() -> void:
 	recent_btn.tooltip_text = "查看最近的游玩记录"
 	friends_btn.text = "好友"
 	friends_btn.tooltip_text = "查看邀请与组队提示"
-	notice_btn.text = "公告"
-	notice_btn.tooltip_text = "查看世界背景与版本说明"
+	if is_instance_valid(notice_btn):
+		notice_btn.text = "公告"
+		notice_btn.tooltip_text = "查看世界背景与版本说明"
 
 	if vip_level > 0:
-		vip_badge.visible = true
-		vip_badge.text = "VIP %d" % vip_level
+		if is_instance_valid(vip_badge):
+			vip_badge.visible = true
+			vip_badge.text = "VIP %d" % vip_level
 	else:
-		vip_badge.visible = false
+		if is_instance_valid(vip_badge):
+			vip_badge.visible = false
 
 	_refresh_story_progress_ui()
 	_update_auth_buttons()
@@ -235,9 +238,9 @@ func _quest_manager() -> Node:
 
 func _refresh_story_progress_ui() -> void:
 	var badge_text: String = "已登录" if _is_logged_in() else "游客模式"
-	var progress_text := "从大厅出发，先完成试炼与新手主线。"
-	var world_title := "进入大世界"
-	var world_desc := "适合单人推进剧情、熟悉战斗与采集循环。"
+	var progress_text := "先进入大世界，再回到试炼推进成长。"
+	var world_title := "进入世界"
+	var world_desc := "单机探索、战斗与采集的主入口。"
 	var enter_label := "开始主线"
 	var qm: Node = _quest_manager()
 	if qm != null and qm.has_method("get_hall_progress_text"):
@@ -249,19 +252,19 @@ func _refresh_story_progress_ui() -> void:
 		match state:
 			1:
 				badge_text = "主线进行中"
-				world_desc = "继续当前单机主线，优先推进教学与探索任务。"
+				world_desc = "继续当前单机主线，优先推进教学与探索。"
 				enter_label = "继续主线"
 			2:
 				badge_text = "任务回收中"
-				world_desc = "当前可回到世界提交任务，并领取阶段性奖励。"
+				world_desc = "回到世界提交任务，并领取阶段性奖励。"
 				enter_label = "提交任务"
 			3:
 				badge_text = "试炼已解锁"
-				world_desc = "可进入试炼前置区域，准备挑战更高难度内容。"
+				world_desc = "可进入试炼前置区域，准备更高难度挑战。"
 				enter_label = "进入试炼"
 			4:
 				badge_text = "自由探索"
-				world_desc = "主线首轮已完成，现在可以自由回到世界继续收集与养成。"
+				world_desc = "主线完成后，可自由回到世界继续收集与养成。"
 				enter_label = "继续探索"
 
 	if is_instance_valid(hero_badge_label):
@@ -316,7 +319,8 @@ func _start_online_timer() -> void:
 		UserStorage.set_session_login_unix(login_unix)
 	_online_time_seconds = maxi(0, int(Time.get_unix_time_from_system()) - login_unix)
 	var init_minutes := int(floor(float(_online_time_seconds) / 60.0))
-	online_time_label.text = "在线: %d 分钟" % init_minutes
+	if is_instance_valid(online_time_label):
+		online_time_label.text = "在线: %d 分钟" % init_minutes
 	var timer := Timer.new()
 	timer.wait_time = 1.0
 	timer.autostart = false
@@ -325,7 +329,8 @@ func _start_online_timer() -> void:
 		var current_unix := int(Time.get_unix_time_from_system())
 		_online_time_seconds = maxi(0, current_unix - login_unix)
 		var minutes := int(floor(float(_online_time_seconds) / 60.0))
-		online_time_label.text = "在线: %d 分钟" % minutes
+		if is_instance_valid(online_time_label):
+			online_time_label.text = "在线: %d 分钟" % minutes
 	)
 	add_child(timer)
 	timer.start()
@@ -400,24 +405,54 @@ func _apply_theme() -> void:
 		lobby_note_body.add_theme_color_override("font_color", UiTheme.Colors.TEXT_MUTED)
 		lobby_note_body.add_theme_font_size_override("font_size", 15)
 
-	## 杩涘叆涓栫晫 CTA 鎸夐挳 鈥?绱壊娓愬彉
-	var cta_primary := UiTheme.modern_primary_button_normal(16)
-	cta_primary.content_margin_left = 18
-	cta_primary.content_margin_right = 18
-	var cta_h := UiTheme.modern_primary_button_hover(16)
-	cta_h.content_margin_left = 18
-	cta_h.content_margin_right = 18
-	var cta_p := UiTheme.modern_primary_button_pressed(16)
-	cta_p.content_margin_left = 18
-	cta_p.content_margin_right = 18
+	## 单机 CTA 按钮 - 浅色胶囊，贴近像素卡效果
+	var cta_primary := StyleBoxFlat.new()
+	cta_primary.bg_color = Color(0.97, 0.92, 0.96, 0.98)
+	cta_primary.border_color = Color(0.42, 0.14, 0.30, 0.88)
+	cta_primary.set_border_width_all(3)
+	cta_primary.corner_radius_top_left = 18
+	cta_primary.corner_radius_top_right = 18
+	cta_primary.corner_radius_bottom_left = 18
+	cta_primary.corner_radius_bottom_right = 18
+	cta_primary.content_margin_left = 20
+	cta_primary.content_margin_top = 12
+	cta_primary.content_margin_right = 20
+	cta_primary.content_margin_bottom = 12
+	cta_primary.shadow_color = Color(1.0, 0.48, 0.72, 0.25)
+	cta_primary.shadow_size = 10
+	cta_primary.shadow_offset = Vector2(0, 4)
+	var cta_h := cta_primary.duplicate() as StyleBoxFlat
+	cta_h.bg_color = Color(1.0, 0.96, 0.99, 1.0)
+	var cta_p := cta_primary.duplicate() as StyleBoxFlat
+	cta_p.bg_color = Color(0.90, 0.84, 0.88, 1.0)
 	enter_world_btn.add_theme_stylebox_override("normal", cta_primary)
 	enter_world_btn.add_theme_stylebox_override("hover", cta_h)
 	enter_world_btn.add_theme_stylebox_override("pressed", cta_p)
-	enter_world_btn.add_theme_color_override("font_color", Color.WHITE)
-	enter_world_3d_btn.add_theme_stylebox_override("normal", cta_primary.duplicate())
-	enter_world_3d_btn.add_theme_stylebox_override("hover", cta_h.duplicate())
-	enter_world_3d_btn.add_theme_stylebox_override("pressed", cta_p.duplicate())
-	enter_world_3d_btn.add_theme_color_override("font_color", Color.WHITE)
+	enter_world_btn.add_theme_color_override("font_color", Color(0.28, 0.08, 0.22, 1.0))
+	enter_world_btn.add_theme_color_override("font_hover_color", Color(0.24, 0.05, 0.18, 1.0))
+	enter_world_btn.add_theme_color_override("font_pressed_color", Color(0.24, 0.05, 0.18, 1.0))
+	var cta_3d := StyleBoxFlat.new()
+	cta_3d.bg_color = Color(0.35, 0.11, 0.26, 0.20)
+	cta_3d.border_color = Color(1.0, 0.76, 0.90, 0.26)
+	cta_3d.set_border_width_all(2)
+	cta_3d.corner_radius_top_left = 14
+	cta_3d.corner_radius_top_right = 14
+	cta_3d.corner_radius_bottom_left = 14
+	cta_3d.corner_radius_bottom_right = 14
+	cta_3d.content_margin_left = 16
+	cta_3d.content_margin_top = 8
+	cta_3d.content_margin_right = 16
+	cta_3d.content_margin_bottom = 8
+	var cta_3d_h := cta_3d.duplicate() as StyleBoxFlat
+	cta_3d_h.bg_color = Color(0.44, 0.15, 0.34, 0.34)
+	var cta_3d_p := cta_3d.duplicate() as StyleBoxFlat
+	cta_3d_p.bg_color = Color(0.26, 0.08, 0.20, 0.42)
+	enter_world_3d_btn.add_theme_stylebox_override("normal", cta_3d)
+	enter_world_3d_btn.add_theme_stylebox_override("hover", cta_3d_h)
+	enter_world_3d_btn.add_theme_stylebox_override("pressed", cta_3d_p)
+	enter_world_3d_btn.add_theme_color_override("font_color", Color(0.98, 0.90, 0.96, 0.95))
+	enter_world_3d_btn.add_theme_color_override("font_hover_color", Color(1.0, 0.96, 0.99, 1.0))
+	enter_world_3d_btn.add_theme_color_override("font_pressed_color", Color(1.0, 0.96, 0.99, 1.0))
 
 	## 鑱旀満鎸夐挳 鈥?闈掕壊
 	var cta_cloud := StyleBoxFlat.new()
@@ -509,9 +544,9 @@ func _on_window_resized() -> void:
 	var screen_size: Vector2 = get_viewport().get_visible_rect().size
 	_is_mobile = screen_size.x < 640
 	
-	var sidebar_w: float = clampf(screen_size.x * 0.26, 250.0, 360.0)
+	var sidebar_w: float = clampf(screen_size.x * 0.24, 236.0, 336.0)
 	if _is_mobile:
-		sidebar_w = 240.0
+		sidebar_w = 228.0
 	if is_instance_valid(sidebar):
 		sidebar.custom_minimum_size = Vector2(sidebar_w, 0.0)
 	if is_instance_valid(main_shell):
@@ -529,9 +564,11 @@ func _on_window_resized() -> void:
 	var caption_size = int(14 * font_scale)
 	
 	player_name_label.add_theme_font_size_override("font_size", title_size)
-	online_time_label.add_theme_font_size_override("font_size", caption_size)
+	if is_instance_valid(online_time_label):
+		online_time_label.add_theme_font_size_override("font_size", caption_size)
 	
-	section_title.add_theme_font_size_override("font_size", int(22 * font_scale))
+	if is_instance_valid(section_title):
+		section_title.add_theme_font_size_override("font_size", int(22 * font_scale))
 	if is_instance_valid(section_hint):
 		section_hint.add_theme_font_size_override("font_size", int(14 * font_scale))
 	if is_instance_valid(brand_title):
@@ -541,10 +578,14 @@ func _on_window_resized() -> void:
 	if is_instance_valid(hero_badge_label):
 		hero_badge_label.add_theme_font_size_override("font_size", int(14 * font_scale))
 	
-	offline_title.add_theme_font_size_override("font_size", int(19 * font_scale))
-	offline_desc.add_theme_font_size_override("font_size", int(14 * font_scale))
-	cloud_title.add_theme_font_size_override("font_size", int(19 * font_scale))
-	cloud_desc.add_theme_font_size_override("font_size", int(14 * font_scale))
+	if is_instance_valid(offline_title):
+		offline_title.add_theme_font_size_override("font_size", int(19 * font_scale))
+	if is_instance_valid(offline_desc):
+		offline_desc.add_theme_font_size_override("font_size", int(14 * font_scale))
+	if is_instance_valid(cloud_title):
+		cloud_title.add_theme_font_size_override("font_size", int(19 * font_scale))
+	if is_instance_valid(cloud_desc):
+		cloud_desc.add_theme_font_size_override("font_size", int(14 * font_scale))
 	enter_world_btn.add_theme_font_size_override("font_size", int(17 * font_scale))
 	enter_world_3d_btn.add_theme_font_size_override("font_size", int(16 * font_scale))
 	cloud_world_btn.add_theme_font_size_override("font_size", int(17 * font_scale))
@@ -554,11 +595,13 @@ func _on_window_resized() -> void:
 	logout_btn.add_theme_font_size_override("font_size", int(16 * font_scale))
 	recent_btn.add_theme_font_size_override("font_size", int(14 * font_scale))
 	friends_btn.add_theme_font_size_override("font_size", int(14 * font_scale))
-	notice_btn.add_theme_font_size_override("font_size", int(14 * font_scale))
+	if is_instance_valid(notice_btn):
+		notice_btn.add_theme_font_size_override("font_size", int(14 * font_scale))
 	var quick_btn_w := int(76 if _is_mobile else 84)
 	recent_btn.custom_minimum_size = Vector2(quick_btn_w, 48)
 	friends_btn.custom_minimum_size = Vector2(quick_btn_w, 48)
-	notice_btn.custom_minimum_size = Vector2(quick_btn_w, 48)
+	if is_instance_valid(notice_btn):
+		notice_btn.custom_minimum_size = Vector2(quick_btn_w, 48)
 	if is_instance_valid(_cloud_status_label):
 		_cloud_status_label.add_theme_font_size_override("font_size", int(13 * font_scale))
 	if is_instance_valid(_cloud_status_icon):
@@ -575,12 +618,14 @@ func _on_window_resized() -> void:
 	container.offset_top = m["top"]
 	container.offset_bottom = m["bottom"]
 	
-	var main_sep: int = 20 if screen_size.x < 640 else (24 if screen_size.x < 1100 else 28)
+	var main_sep: int = 18 if screen_size.x < 640 else (22 if screen_size.x < 1100 else 26)
 	container.add_theme_constant_override("separation", main_sep)
-	var sec_sep: int = 14 if screen_size.x < 640 else (18 if screen_size.x < 1100 else 22)
+	var sec_sep: int = 12 if screen_size.x < 640 else (16 if screen_size.x < 1100 else 20)
 	game_modes_sec.add_theme_constant_override("separation", sec_sep)
-	hero_strip.add_theme_constant_override("separation", 12 if _is_mobile else 20)
-	features_section.add_theme_constant_override("separation", 8 if _is_mobile else 10)
+	if is_instance_valid(hero_strip):
+		hero_strip.add_theme_constant_override("separation", 12 if _is_mobile else 20)
+	if is_instance_valid(features_section):
+		features_section.add_theme_constant_override("separation", 6 if _is_mobile else 8)
 	var grid_h: int = 16 if screen_size.x < 640 else 24
 	var grid_v: int = 16 if screen_size.x < 640 else 24
 	game_modes_grid.add_theme_constant_override("h_separation", grid_h)
@@ -606,17 +651,22 @@ func _play_intro_animation() -> void:
 	var game_modes: VBoxContainer = game_modes_section
 	var features: HBoxContainer = features_section
 	
-	hero_strip_ctrl.modulate.a = 0.0
-	hero_strip_ctrl.position.y -= 18
-	player_info.modulate.a = 0.0
-	player_info.position.y -= 26
-	game_modes.modulate.a = 0.0
-	game_modes.position.y += 14
-	features.modulate.a = 0.0
+	if is_instance_valid(hero_strip_ctrl):
+		hero_strip_ctrl.modulate.a = 0.0
+		hero_strip_ctrl.position.y -= 18
+	if is_instance_valid(player_info):
+		player_info.modulate.a = 0.0
+		player_info.position.y -= 26
+	if is_instance_valid(game_modes):
+		game_modes.modulate.a = 0.0
+		game_modes.position.y += 14
+	if is_instance_valid(features):
+		features.modulate.a = 0.0
 	
 	var tw0 := create_tween().set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_CUBIC)
-	tw0.tween_property(hero_strip_ctrl, "modulate:a", 1.0, 0.42)
-	tw0.parallel().tween_property(hero_strip_ctrl, "position:y", hero_strip_ctrl.position.y + 18, 0.42)
+	if is_instance_valid(hero_strip_ctrl):
+		tw0.tween_property(hero_strip_ctrl, "modulate:a", 1.0, 0.42)
+		tw0.parallel().tween_property(hero_strip_ctrl, "position:y", hero_strip_ctrl.position.y + 18, 0.42)
 	
 	await get_tree().create_timer(0.08).timeout
 	
@@ -811,7 +861,8 @@ func _on_growth_clicked() -> void:
 
 
 func _on_logout_clicked() -> void:
-	online_time_label.text = "在线: 0 分钟"
+	if is_instance_valid(online_time_label):
+		online_time_label.text = "在线: 0 分钟"
 	WorldNetwork.leave_session()
 	UserStorage.clear_runtime_session()
 	UserStorage.clear_session_file()
@@ -837,6 +888,8 @@ func _build_invite_code() -> String:
 
 func _setup_avatar_texture_node() -> void:
 	if is_instance_valid(_avatar_texture_rect):
+		return
+	if not is_instance_valid(avatar_circle):
 		return
 	avatar_circle.clip_contents = true
 	_avatar_texture_rect = TextureRect.new()
@@ -871,7 +924,8 @@ func _refresh_hall_avatar(raw_url: String) -> void:
 
 
 func _show_hall_default_avatar() -> void:
-	avatar_initial.visible = true
+	if is_instance_valid(avatar_initial):
+		avatar_initial.visible = true
 	if is_instance_valid(_avatar_texture_rect):
 		_avatar_texture_rect.visible = false
 		_avatar_texture_rect.texture = null
@@ -950,7 +1004,7 @@ func _setup_info_panel_layer() -> void:
 	add_child(_info_layer)
 	_info_dim = ColorRect.new()
 	_info_dim.set_anchors_preset(Control.PRESET_FULL_RECT)
-	_info_dim.color = Color(0.02, 0.02, 0.05, 0.58)
+	_info_dim.color = Color(0.02, 0.02, 0.05, 0.50)
 	_info_dim.mouse_filter = Control.MOUSE_FILTER_STOP
 	_info_dim.visible = false
 	_info_dim.gui_input.connect(_on_info_dim_gui_input)
@@ -959,7 +1013,7 @@ func _setup_info_panel_layer() -> void:
 	_info_panel.name = "HallInfoPanel"
 	_info_panel.mouse_filter = Control.MOUSE_FILTER_STOP
 	_info_panel.visible = false
-	_info_panel.add_theme_stylebox_override("panel", UiTheme.modern_glass_card(22, 0.97))
+	_info_panel.add_theme_stylebox_override("panel", UiTheme.modern_glass_card(22, 0.94))
 	_info_layer.add_child(_info_panel)
 	var margin := MarginContainer.new()
 	margin.add_theme_constant_override("margin_left", 18)
@@ -1005,8 +1059,8 @@ func _layout_info_panel() -> void:
 	if not is_instance_valid(_info_panel):
 		return
 	var screen_size: Vector2 = get_viewport().get_visible_rect().size
-	var panel_w: float = clampf(screen_size.x * (0.92 if _is_mobile else 0.62), 360.0, 860.0)
-	var panel_h: float = clampf(screen_size.y * (0.78 if _is_mobile else 0.66), 280.0, 620.0)
+	var panel_w: float = clampf(screen_size.x * (0.88 if _is_mobile else 0.58), 340.0, 820.0)
+	var panel_h: float = clampf(screen_size.y * (0.72 if _is_mobile else 0.62), 260.0, 560.0)
 	_info_panel.set_anchors_preset(Control.PRESET_CENTER)
 	_info_panel.offset_left = -panel_w * 0.5
 	_info_panel.offset_right = panel_w * 0.5
@@ -1174,11 +1228,11 @@ func _setup_cloud_status_panel() -> void:
 		return
 	_cloud_status_panel = PanelContainer.new()
 	_cloud_status_panel.name = "CloudStatusPanel"
-	_cloud_status_panel.custom_minimum_size = Vector2(0.0, 54.0)
+	_cloud_status_panel.custom_minimum_size = Vector2(0.0, 50.0)
 	_cloud_status_panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	var style := StyleBoxFlat.new()
-	style.bg_color = Color(0.08, 0.14, 0.26, 0.72)
-	style.border_color = Color(0.40, 0.72, 1.0, 0.52)
+	style.bg_color = Color(0.07, 0.11, 0.21, 0.70)
+	style.border_color = Color(0.40, 0.72, 1.0, 0.42)
 	style.set_border_width_all(1)
 	style.corner_radius_top_left = 14
 	style.corner_radius_top_right = 14
@@ -1205,7 +1259,7 @@ func _setup_cloud_status_panel() -> void:
 	_cloud_status_icon.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	header.add_child(_cloud_status_icon)
 	_cloud_status_label = Label.new()
-	_cloud_status_label.text = "待连接：输入房间后即可开始联机。"
+	_cloud_status_label.text = "待连接：输入房间即可联机。"
 	_cloud_status_label.add_theme_font_size_override("font_size", 13)
 	_cloud_status_label.add_theme_color_override("font_color", Color(0.88, 0.93, 1.0, 0.94))
 	_cloud_status_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -1220,7 +1274,7 @@ func _setup_cloud_status_panel() -> void:
 	_cloud_status_bar.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	box.add_child(_cloud_status_bar)
 	_cloud_status_panel.add_child(box)
-	_set_cloud_status("待连接：输入房间后即可开始联机。", "idle", false)
+	_set_cloud_status("待连接：输入房间即可联机。", "idle", false)
 
 
 func _set_cloud_status(status: String, state: String, show_progress: bool) -> void:

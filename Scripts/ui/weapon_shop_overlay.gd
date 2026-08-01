@@ -1,6 +1,7 @@
 extends Control
 
 const UiTheme := preload("res://Scripts/meta/ui_theme.gd")
+const CLOSE_ICON := preload("res://Assets/ui/icons/topbar_close.svg")
 const SHOP_WEAPONS: Array[Dictionary] = [
 	{
 		"id": "weapon:轻剑",
@@ -48,6 +49,7 @@ func _ready() -> void:
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	dim.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	panel.add_theme_stylebox_override("panel", UiTheme.modern_glass_card(22, 0.95))
+	close_btn.icon = CLOSE_ICON
 	dim.gui_input.connect(_on_dim_gui)
 	close_btn.pressed.connect(close_panel)
 	CharacterBuild.build_changed.connect(_on_build_changed)

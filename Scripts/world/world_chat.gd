@@ -5,6 +5,8 @@ signal chat_message_received(player_name: String, message: String)
 
 const UiTheme := preload("res://Scripts/meta/ui_theme.gd")
 const CHAT_BUBBLE_SCENE := preload("res://Scenes/ui/ChatBubble.tscn")
+const _ICON_CHAT_PATH := "res://Assets/ui/icons/topbar_chat.svg"
+const _ICON_CLOSE_PATH := "res://Assets/ui/icons/topbar_close.svg"
 const MAX_CHAT_BUBBLES = 10
 const BUBBLE_LIFETIME = 5.0
 
@@ -443,6 +445,8 @@ func _apply_theme() -> void:
 	chat_toggle_btn.theme = theme_obj
 	send_btn.theme         = theme_obj
 	close_btn.theme        = theme_obj
+	_apply_button_icon(chat_toggle_btn, _ICON_CHAT_PATH, "世界聊天")
+	_apply_button_icon(close_btn, _ICON_CLOSE_PATH, "关闭")
 
 	chat_toggle_btn.add_theme_font_size_override("font_size", 20)
 	send_btn.add_theme_font_size_override("font_size", 18)
@@ -459,3 +463,13 @@ func _apply_theme() -> void:
 
 	var header_panel: PanelContainer = $Overlay/ChatPanel/VBox/Header
 	header_panel.add_theme_stylebox_override("panel", header_style)
+
+
+func _apply_button_icon(btn: Button, path: String, fallback_text: String) -> void:
+	if not is_instance_valid(btn):
+		return
+	btn.text = fallback_text
+	if ResourceLoader.exists(path):
+		var tex: Texture2D = load(path) as Texture2D
+		if tex != null:
+			btn.icon = tex

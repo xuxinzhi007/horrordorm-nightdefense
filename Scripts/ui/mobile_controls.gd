@@ -9,6 +9,7 @@ signal skill1_pressed()
 signal skill2_pressed()
 signal menu_pressed()
 
+const UiTheme := preload("res://Scripts/meta/ui_theme.gd")
 const _UI_ICON_TARGET_SIZE := 48
 const _DEFAULT_ICON_FALLBACK_PATH := "res://Assets/ui/icons/attack_warrior.svg"
 const _ATTACK_ICON_WARRIOR_PATH := "res://Assets/ui/upg_sword.png"
@@ -197,8 +198,8 @@ func _on_vp_changed() -> void:
 
 func _apply_visual_style() -> void:
 	var ring := StyleBoxFlat.new()
-	ring.bg_color = Color(1, 1, 1, 0.22)
-	ring.border_color = Color(1, 0.55, 0.7, 0.55)
+	ring.bg_color = Color(0.96, 0.94, 1.0, 0.12)
+	ring.border_color = Color(UiTheme.Colors.ACCENT_PINK.r, UiTheme.Colors.ACCENT_PINK.g, UiTheme.Colors.ACCENT_PINK.b, 0.42)
 	ring.set_border_width_all(3)
 	ring.corner_radius_top_left = 999
 	ring.corner_radius_top_right = 999
@@ -209,7 +210,7 @@ func _apply_visual_style() -> void:
 	ring_panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
 
 	var knob := StyleBoxFlat.new()
-	knob.bg_color = Color(1, 0.45, 0.65, 0.92)
+	knob.bg_color = UiTheme.Colors.PRIMARY_LIGHT
 	knob.corner_radius_top_left = 999
 	knob.corner_radius_top_right = 999
 	knob.corner_radius_bottom_left = 999
@@ -217,7 +218,7 @@ func _apply_visual_style() -> void:
 	joystick_knob.add_theme_stylebox_override("panel", knob)
 
 	var ib := StyleBoxFlat.new()
-	ib.bg_color = Color8(255, 102, 153)
+	ib.bg_color = UiTheme.Colors.ACCENT_PINK
 	ib.corner_radius_top_left = 999
 	ib.corner_radius_top_right = 999
 	ib.corner_radius_bottom_left = 999
@@ -226,16 +227,16 @@ func _apply_visual_style() -> void:
 	ib.content_margin_bottom = 16
 	interact_button.add_theme_stylebox_override("normal", ib)
 	var ib_h := ib.duplicate()
-	ib_h.bg_color = Color8(255, 130, 175)
+	ib_h.bg_color = UiTheme.Colors.PRIMARY_LIGHT
 	interact_button.add_theme_stylebox_override("hover", ib_h)
 	var ib_p := ib.duplicate()
-	ib_p.bg_color = Color8(230, 85, 130)
+	ib_p.bg_color = UiTheme.Colors.PRIMARY_DARK
 	interact_button.add_theme_stylebox_override("pressed", ib_p)
 	interact_button.add_theme_color_override("font_color", Color.WHITE)
 	interact_button.add_theme_font_size_override("font_size", 20)
 
 	var ab := StyleBoxFlat.new()
-	ab.bg_color = Color8(120, 170, 255)
+	ab.bg_color = UiTheme.Colors.ACCENT_CYAN
 	ab.corner_radius_top_left = 999
 	ab.corner_radius_top_right = 999
 	ab.corner_radius_bottom_left = 999
@@ -244,16 +245,16 @@ func _apply_visual_style() -> void:
 	ab.content_margin_bottom = 16
 	attack_button.add_theme_stylebox_override("normal", ab)
 	var ab_h := ab.duplicate()
-	ab_h.bg_color = Color8(150, 195, 255)
+	ab_h.bg_color = UiTheme.Colors.PRIMARY_LIGHT
 	attack_button.add_theme_stylebox_override("hover", ab_h)
 	var ab_p := ab.duplicate()
-	ab_p.bg_color = Color8(90, 140, 220)
+	ab_p.bg_color = UiTheme.Colors.PRIMARY_DARK
 	attack_button.add_theme_stylebox_override("pressed", ab_p)
 	attack_button.add_theme_color_override("font_color", Color.WHITE)
 	attack_button.add_theme_font_size_override("font_size", 20)
 
 	var sb := StyleBoxFlat.new()
-	sb.bg_color = Color8(200, 130, 255)
+	sb.bg_color = UiTheme.Colors.PRIMARY
 	sb.corner_radius_top_left = 999
 	sb.corner_radius_top_right = 999
 	sb.corner_radius_bottom_left = 999
@@ -262,16 +263,16 @@ func _apply_visual_style() -> void:
 	sb.content_margin_bottom = 12
 	surge_button.add_theme_stylebox_override("normal", sb)
 	var sb_h := sb.duplicate()
-	sb_h.bg_color = Color8(220, 165, 255)
+	sb_h.bg_color = UiTheme.Colors.PRIMARY_LIGHT
 	surge_button.add_theme_stylebox_override("hover", sb_h)
 	var sb_p := sb.duplicate()
-	sb_p.bg_color = Color8(160, 95, 215)
+	sb_p.bg_color = UiTheme.Colors.PRIMARY_DARK
 	surge_button.add_theme_stylebox_override("pressed", sb_p)
 	surge_button.add_theme_color_override("font_color", Color.WHITE)
 	surge_button.add_theme_font_size_override("font_size", 18)
 
 	var db := StyleBoxFlat.new()
-	db.bg_color = Color8(255, 176, 105)
+	db.bg_color = UiTheme.Colors.GOLD
 	db.corner_radius_top_left = 999
 	db.corner_radius_top_right = 999
 	db.corner_radius_bottom_left = 999
@@ -280,16 +281,16 @@ func _apply_visual_style() -> void:
 	db.content_margin_bottom = 12
 	dodge_button.add_theme_stylebox_override("normal", db)
 	var db_h := db.duplicate()
-	db_h.bg_color = Color8(255, 196, 130)
+	db_h.bg_color = UiTheme.Colors.WARNING
 	dodge_button.add_theme_stylebox_override("hover", db_h)
 	var db_p := db.duplicate()
-	db_p.bg_color = Color8(235, 150, 80)
+	db_p.bg_color = Color(0.72, 0.46, 0.20, 1.0)
 	dodge_button.add_theme_stylebox_override("pressed", db_p)
 	dodge_button.add_theme_color_override("font_color", Color.WHITE)
 	dodge_button.add_theme_font_size_override("font_size", 18)
 
 	var sk1 := StyleBoxFlat.new()
-	sk1.bg_color = Color8(115, 208, 255)
+	sk1.bg_color = UiTheme.Colors.ACCENT_CYAN
 	sk1.corner_radius_top_left = 999
 	sk1.corner_radius_top_right = 999
 	sk1.corner_radius_bottom_left = 999
@@ -298,16 +299,16 @@ func _apply_visual_style() -> void:
 	sk1.content_margin_bottom = 12
 	skill1_button.add_theme_stylebox_override("normal", sk1)
 	var sk1_h := sk1.duplicate()
-	sk1_h.bg_color = Color8(146, 220, 255)
+	sk1_h.bg_color = UiTheme.Colors.PRIMARY_LIGHT
 	skill1_button.add_theme_stylebox_override("hover", sk1_h)
 	var sk1_p := sk1.duplicate()
-	sk1_p.bg_color = Color8(84, 176, 228)
+	sk1_p.bg_color = UiTheme.Colors.PRIMARY_DARK
 	skill1_button.add_theme_stylebox_override("pressed", sk1_p)
 	skill1_button.add_theme_color_override("font_color", Color.WHITE)
 	skill1_button.add_theme_font_size_override("font_size", 17)
 
 	var sk2 := StyleBoxFlat.new()
-	sk2.bg_color = Color8(146, 132, 255)
+	sk2.bg_color = UiTheme.Colors.PRIMARY
 	sk2.corner_radius_top_left = 999
 	sk2.corner_radius_top_right = 999
 	sk2.corner_radius_bottom_left = 999
@@ -316,16 +317,16 @@ func _apply_visual_style() -> void:
 	sk2.content_margin_bottom = 12
 	skill2_button.add_theme_stylebox_override("normal", sk2)
 	var sk2_h := sk2.duplicate()
-	sk2_h.bg_color = Color8(170, 155, 255)
+	sk2_h.bg_color = UiTheme.Colors.PRIMARY_LIGHT
 	skill2_button.add_theme_stylebox_override("hover", sk2_h)
 	var sk2_p := sk2.duplicate()
-	sk2_p.bg_color = Color8(118, 103, 232)
+	sk2_p.bg_color = UiTheme.Colors.PRIMARY_DARK
 	skill2_button.add_theme_stylebox_override("pressed", sk2_p)
 	skill2_button.add_theme_color_override("font_color", Color.WHITE)
 	skill2_button.add_theme_font_size_override("font_size", 17)
 	if is_instance_valid(pause_button):
 		var pb := StyleBoxFlat.new()
-		pb.bg_color = Color8(96, 92, 120)
+		pb.bg_color = Color(0.18, 0.16, 0.28, 1.0)
 		pb.corner_radius_top_left = 14
 		pb.corner_radius_top_right = 14
 		pb.corner_radius_bottom_left = 14
@@ -336,10 +337,10 @@ func _apply_visual_style() -> void:
 		pb.content_margin_bottom = 6
 		pause_button.add_theme_stylebox_override("normal", pb)
 		var pb_h := pb.duplicate()
-		pb_h.bg_color = Color8(116, 110, 146)
+		pb_h.bg_color = Color(0.24, 0.20, 0.36, 1.0)
 		pause_button.add_theme_stylebox_override("hover", pb_h)
 		var pb_p := pb.duplicate()
-		pb_p.bg_color = Color8(78, 74, 98)
+		pb_p.bg_color = Color(0.12, 0.11, 0.18, 1.0)
 		pause_button.add_theme_stylebox_override("pressed", pb_p)
 		pause_button.add_theme_color_override("font_color", Color.WHITE)
 		pause_button.add_theme_font_size_override("font_size", 16)

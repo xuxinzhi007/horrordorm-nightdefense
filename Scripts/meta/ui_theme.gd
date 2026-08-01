@@ -16,23 +16,23 @@ class FontSizes:
 
 class Colors:
 	## 背景 / 面板
-	const BG_DEEP: Color        = Color(0.059, 0.039, 0.118, 1.0)   ## #0F0A1E
-	const PANEL_DARK: Color     = Color(0.10,  0.08,  0.22,  0.82)  ## 深色面板 稍透明
-	const PANEL_MID: Color      = Color(0.14,  0.10,  0.28,  0.72)  ## 中等面板 更透明
+	const BG_DEEP: Color        = Color(0.050, 0.036, 0.098, 1.0)   ## #0D0919
+	const PANEL_DARK: Color     = Color(0.082, 0.064, 0.180, 0.82)  ## 深色面板 稍透明
+	const PANEL_MID: Color      = Color(0.118, 0.088, 0.236, 0.72)  ## 中等面板 更透明
 	## 主色 & 强调 — 降低饱和度 / 提亮
-	const PRIMARY: Color        = Color(0.52,  0.35,  0.78,  1.0)   ## 中紫（降饱和）
-	const PRIMARY_LIGHT: Color  = Color(0.68,  0.52,  0.90,  1.0)   ## 亮紫
-	const PRIMARY_DARK: Color   = Color(0.38,  0.22,  0.60,  1.0)   ## 深紫
-	const ACCENT_PINK: Color    = Color(1.0,   0.50,  0.68,  1.0)   ## 玫红（柔和）
-	const ACCENT_CYAN: Color    = Color(0.30,  0.82,  1.0,   1.0)   ## 青（柔和）
-	const GOLD: Color           = Color(1.0,   0.82,  0.40,  1.0)   ## 金
+	const PRIMARY: Color        = Color(0.56,  0.40,  0.84,  1.0)   ## 中紫（降饱和）
+	const PRIMARY_LIGHT: Color  = Color(0.73,  0.58,  0.94,  1.0)   ## 亮紫
+	const PRIMARY_DARK: Color   = Color(0.34,  0.20,  0.56,  1.0)   ## 深紫
+	const ACCENT_PINK: Color    = Color(0.98,  0.58,  0.74,  1.0)   ## 玫红（柔和）
+	const ACCENT_CYAN: Color    = Color(0.34,  0.82,  1.0,   1.0)   ## 青（柔和）
+	const GOLD: Color           = Color(1.0,   0.84,  0.44,  1.0)   ## 金
 	## 游戏状态色
 	const HP_RED: Color         = Color(1.0,   0.32,  0.38,  1.0)
 	const MP_BLUE: Color        = Color(0.36,  0.56,  1.0,   1.0)
 	const XP_GREEN: Color       = Color(0.20,  0.80,  0.44,  1.0)
 	## 文字
-	const TEXT_MAIN: Color      = Color(0.95,  0.93,  1.0,   1.0)   ## 近白微紫
-	const TEXT_MUTED: Color     = Color(0.62,  0.58,  0.74,  1.0)   ## 灰紫
+	const TEXT_MAIN: Color      = Color(0.96,  0.94,  1.0,   1.0)   ## 近白微紫
+	const TEXT_MUTED: Color     = Color(0.65,  0.61,  0.78,  1.0)   ## 灰紫
 	const TEXT_LIGHT: Color     = Color(1.0,   1.0,   1.0,   1.0)
 	## 功能色
 	const SUCCESS: Color        = Color(0.20,  0.80,  0.44,  1.0)
@@ -40,8 +40,8 @@ class Colors:
 	const ERROR: Color          = Color(1.0,   0.32,  0.38,  1.0)
 	const INFO: Color           = Color(0.36,  0.56,  1.0,   1.0)
 	## 渐变背景色
-	const BG_GRAD_A: Color      = Color(0.059, 0.039, 0.118, 1.0)
-	const BG_GRAD_B: Color      = Color(0.051, 0.122, 0.239, 1.0)
+	const BG_GRAD_A: Color      = Color(0.048, 0.034, 0.102, 1.0)
+	const BG_GRAD_B: Color      = Color(0.053, 0.120, 0.224, 1.0)
 
 class AnimationDurations:
 	const INSTANT: float = 0.0
@@ -75,15 +75,15 @@ static func create_card_style(base_color: Color, radius: int = 20) -> StyleBoxFl
 	style.corner_radius_top_right = radius
 	style.corner_radius_bottom_left = radius
 	style.corner_radius_bottom_right = radius
-	style.shadow_color = Color(Colors.PRIMARY.r, Colors.PRIMARY.g, Colors.PRIMARY.b, 0.18)
-	style.shadow_size = 14
-	style.shadow_offset = Vector2(0, 6)
+	style.shadow_color = Color(Colors.PRIMARY.r, Colors.PRIMARY.g, Colors.PRIMARY.b, 0.16)
+	style.shadow_size = 12
+	style.shadow_offset = Vector2(0, 5)
 	return style
 
 static func create_input_style(radius: int = 14) -> StyleBoxFlat:
 	var style := StyleBoxFlat.new()
-	style.bg_color = Color(0.098, 0.067, 0.196, 0.96)
-	style.border_color = Color(0.420, 0.247, 0.627, 0.8)
+	style.bg_color = Colors.PANEL_DARK
+	style.border_color = Color(0.48, 0.30, 0.74, 0.8)
 	style.set_border_width_all(1)
 	style.corner_radius_top_left = radius
 	style.corner_radius_top_right = radius
@@ -196,23 +196,23 @@ static func pulse(node: Node, scale_factor: float = 1.05, duration: float = Anim
 ## 通用暗色半透明卡片面板
 static func modern_glass_card(corner: int = 20, bg_alpha: float = 0.92) -> StyleBoxFlat:
 	var s := StyleBoxFlat.new()
-	s.bg_color = Color(0.14, 0.10, 0.28, bg_alpha * 0.80)
-	s.border_color = Color(0.52, 0.35, 0.78, 0.45)
+	s.bg_color = Color(Colors.PANEL_DARK.r, Colors.PANEL_DARK.g, Colors.PANEL_DARK.b, bg_alpha * 0.84)
+	s.border_color = Color(Colors.PRIMARY.r, Colors.PRIMARY.g, Colors.PRIMARY.b, 0.42)
 	s.set_border_width_all(1)
 	s.corner_radius_top_left = corner
 	s.corner_radius_top_right = corner
 	s.corner_radius_bottom_left = corner
 	s.corner_radius_bottom_right = corner
-	s.shadow_color = Color(0.0, 0.0, 0.0, 0.18)
-	s.shadow_size = 14
-	s.shadow_offset = Vector2(0, 6)
+	s.shadow_color = Color(0.0, 0.0, 0.0, 0.20)
+	s.shadow_size = 12
+	s.shadow_offset = Vector2(0, 5)
 	return s
 
 
 static func modern_line_edit_normal(corner: int = 14) -> StyleBoxFlat:
 	var s := StyleBoxFlat.new()
-	s.bg_color = Color(0.098, 0.067, 0.196, 0.96)
-	s.border_color = Color(0.420, 0.247, 0.627, 0.7)
+	s.bg_color = Colors.PANEL_MID
+	s.border_color = Color(0.48, 0.30, 0.74, 0.72)
 	s.set_border_width_all(1)
 	s.corner_radius_top_left = corner
 	s.corner_radius_top_right = corner
@@ -227,17 +227,17 @@ static func modern_line_edit_normal(corner: int = 14) -> StyleBoxFlat:
 
 static func modern_line_edit_focus(corner: int = 14) -> StyleBoxFlat:
 	var s := modern_line_edit_normal(corner)
-	s.border_color = Color(1.0, 0.420, 0.616, 1.0)
+	s.border_color = Colors.ACCENT_PINK
 	s.set_border_width_all(2)
-	s.shadow_color = Color(1.0, 0.420, 0.616, 0.25)
-	s.shadow_size = 8
+	s.shadow_color = Color(Colors.ACCENT_PINK.r, Colors.ACCENT_PINK.g, Colors.ACCENT_PINK.b, 0.22)
+	s.shadow_size = 7
 	return s
 
 
 ## 主操作按钮 — 轻盈紫色主题
 static func modern_primary_button_normal(corner: int = 22) -> StyleBoxFlat:
 	var s := StyleBoxFlat.new()
-	s.bg_color = Color(0.38, 0.22, 0.60, 0.88)
+	s.bg_color = Color(0.36, 0.22, 0.62, 0.88)
 	s.corner_radius_top_left = corner
 	s.corner_radius_top_right = corner
 	s.corner_radius_bottom_left = corner
@@ -246,22 +246,22 @@ static func modern_primary_button_normal(corner: int = 22) -> StyleBoxFlat:
 	s.content_margin_top = 14
 	s.content_margin_right = 22
 	s.content_margin_bottom = 14
-	s.shadow_color = Color(0.0, 0.0, 0.0, 0.20)
-	s.shadow_size = 8
+	s.shadow_color = Color(0.0, 0.0, 0.0, 0.18)
+	s.shadow_size = 7
 	s.shadow_offset = Vector2(0, 3)
 	return s
 
 
 static func modern_primary_button_hover(corner: int = 22) -> StyleBoxFlat:
 	var s := modern_primary_button_normal(corner)
-	s.bg_color = Color(0.52, 0.34, 0.78, 0.94)
-	s.shadow_size = 14
+	s.bg_color = Color(0.50, 0.34, 0.80, 0.94)
+	s.shadow_size = 10
 	return s
 
 
 static func modern_primary_button_pressed(corner: int = 22) -> StyleBoxFlat:
 	var s := modern_primary_button_normal(corner)
-	s.bg_color = Color(0.26, 0.14, 0.44, 1.0)
+	s.bg_color = Color(0.24, 0.14, 0.42, 1.0)
 	s.shadow_size = 4
 	return s
 
@@ -269,40 +269,40 @@ static func modern_primary_button_pressed(corner: int = 22) -> StyleBoxFlat:
 ## 对话底栏（从屏幕底部上拉）
 static func modern_dialog_sheet() -> StyleBoxFlat:
 	var s := StyleBoxFlat.new()
-	s.bg_color = Color(0.118, 0.082, 0.251, 0.96)
-	s.border_color = Color(0.616, 0.306, 0.867, 0.5)
+	s.bg_color = Color(0.094, 0.070, 0.200, 0.96)
+	s.border_color = Color(Colors.PRIMARY.r, Colors.PRIMARY.g, Colors.PRIMARY.b, 0.50)
 	s.set_border_width_all(1)
 	s.corner_radius_top_left = 28
 	s.corner_radius_top_right = 28
 	s.corner_radius_bottom_left = 0
 	s.corner_radius_bottom_right = 0
-	s.shadow_color = Color(0.616, 0.306, 0.867, 0.28)
-	s.shadow_size = 32
-	s.shadow_offset = Vector2(0, -8)
+	s.shadow_color = Color(Colors.PRIMARY.r, Colors.PRIMARY.g, Colors.PRIMARY.b, 0.24)
+	s.shadow_size = 28
+	s.shadow_offset = Vector2(0, -6)
 	return s
 
 
 ## 世界 HUD 顶栏（底部圆角）
 static func modern_hud_bar_bottom_round() -> StyleBoxFlat:
 	var s := StyleBoxFlat.new()
-	s.bg_color = Color(0.06, 0.04, 0.14, 0.82)
-	s.border_color = Color(0.52, 0.35, 0.78, 0.25)
+	s.bg_color = Color(0.05, 0.04, 0.12, 0.82)
+	s.border_color = Color(Colors.PRIMARY.r, Colors.PRIMARY.g, Colors.PRIMARY.b, 0.24)
 	s.border_width_bottom = 1
 	s.corner_radius_top_left = 0
 	s.corner_radius_top_right = 0
 	s.corner_radius_bottom_left = 14
 	s.corner_radius_bottom_right = 14
-	s.shadow_color = Color(0.0, 0.0, 0.0, 0.22)
-	s.shadow_size = 10
-	s.shadow_offset = Vector2(0, 5)
+	s.shadow_color = Color(0.0, 0.0, 0.0, 0.20)
+	s.shadow_size = 9
+	s.shadow_offset = Vector2(0, 4)
 	return s
 
 
 ## HSlider 轨道
 static func modern_slider_track() -> StyleBoxFlat:
 	var s := StyleBoxFlat.new()
-	s.bg_color = Color(0.2, 0.14, 0.38, 0.7)
-	s.border_color = Color(0.42, 0.25, 0.63, 0.5)
+	s.bg_color = Color(0.16, 0.12, 0.30, 0.7)
+	s.border_color = Color(0.48, 0.30, 0.74, 0.5)
 	s.set_border_width_all(1)
 	var r := 10
 	s.corner_radius_top_left = r
@@ -316,16 +316,16 @@ static func modern_slider_track() -> StyleBoxFlat:
 
 static func modern_slider_grabber_area() -> StyleBoxFlat:
 	var s := StyleBoxFlat.new()
-	s.bg_color = Color(0.616, 0.306, 0.867, 1.0)
-	s.border_color = Color(0.729, 0.451, 0.941, 0.6)
+	s.bg_color = Colors.PRIMARY
+	s.border_color = Colors.PRIMARY_LIGHT
 	s.set_border_width_all(1)
 	var r := 10
 	s.corner_radius_top_left = r
 	s.corner_radius_top_right = r
 	s.corner_radius_bottom_left = r
 	s.corner_radius_bottom_right = r
-	s.shadow_color = Color(0.616, 0.306, 0.867, 0.35)
-	s.shadow_size = 10
+	s.shadow_color = Color(Colors.PRIMARY.r, Colors.PRIMARY.g, Colors.PRIMARY.b, 0.30)
+	s.shadow_size = 8
 	s.shadow_offset = Vector2(0, 2)
 	return s
 

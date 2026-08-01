@@ -29,6 +29,8 @@ const _DECO_FLOWER: Texture2D = preload("res://Assets/characters/floor_decoratio
 const _DECO_GRASS_PIT: Texture2D = preload("res://Assets/characters/floor_decorations/草坑.png")
 const _DECO_GRASS: Texture2D = preload("res://Assets/characters/floor_decorations/草从.png")
 const _TOPBAR_ICON_SIZE := 32
+const _ICON_BACK_PATH := "res://Assets/ui/icons/topbar_back.svg"
+const _ICON_EXIT_PATH := "res://Assets/ui/icons/topbar_exit.svg"
 const _ICON_GROWTH_PATH := "res://Assets/ui/icons/topbar_growth.svg"
 const _ICON_BACKPACK_PATH := "res://Assets/ui/backpack.png"
 const _ICON_SHOP_PATH := "res://Assets/ui/icons/topbar_shop.svg"
@@ -2414,7 +2416,12 @@ func _spawn_npcs() -> void:
 		guide_spawn,
 		"向导露露",
 		"靠近 NPC 后点右下角「对话」或键盘 E。云端联机时头顶会显示各自身份昵称。",
-		PackedVector2Array(),
+		PackedVector2Array([
+			guide_spawn + Vector2(-68.0, -18.0),
+			guide_spawn + Vector2(72.0, -20.0),
+			guide_spawn + Vector2(86.0, 58.0),
+			guide_spawn + Vector2(-38.0, 70.0)
+		]),
 		{
 			"key": "guide_lulu",
 			"personality": "耐心教学",
@@ -2713,14 +2720,18 @@ func _apply_theme_to_ui() -> void:
 	_style_header_action_btn(backpack_btn)
 	_style_header_action_btn(shop_btn)
 	_style_header_action_btn(map_btn)
+	_style_header_action_btn(back_btn)
+	_style_header_action_btn(exit_game_btn)
+	_apply_header_icon_button(back_btn, _ICON_BACK_PATH, "返回大厅")
+	_apply_header_icon_button(exit_game_btn, _ICON_EXIT_PATH, "退出游戏")
 	_apply_header_icon_button(growth_btn, _ICON_GROWTH_PATH, "成长")
 	_apply_header_icon_button(backpack_btn, _ICON_BACKPACK_PATH, "背包")
 	_apply_header_icon_button(shop_btn, _ICON_SHOP_PATH, "商店")
 	_apply_header_icon_button(map_btn, _ICON_MAP_PATH, "地图")
 	if _wn.is_cloud():
-		hint_label.text = "云端房间「%s」· 头顶显示昵称 · 与好友约定同一房间名" % _wn.cloud_room
+		hint_label.text = "云端房间「%s」 · 与好友使用同名房间进入" % _wn.cloud_room
 	else:
-		hint_label.text = "WASD/摇杆 · 攻击随职业（剑/弓/法/牧）·「成长」切职业与锁定 · Q 职业技能（随职业变化）· M 地图"
+		hint_label.text = "WASD/摇杆 · 攻击/技能 · M 地图"
 		_default_offline_hint = hint_label.text
 		_refresh_objective_hint()
 
@@ -2770,13 +2781,26 @@ func _layout_world_top_bar() -> void:
 	var W: float = vp.x
 	if W < 8.0:
 		return
-	var bar_h: float = clampf(56.0 + W * 0.014, 52.0, 86.0)
+	var bar_h: float = clampf(52.0 + W * 0.011, 50.0, 78.0)
 	top_bar.offset_bottom = bar_h
 	var pad: float = clampf(8.0 + W * 0.008, 6.0, 22.0)
 	var g: float = maxf(4.0, W * 0.004)
-	var btn_h: float = clampf(bar_h - 16.0, 40.0, 66.0)
+	var btn_h: float = clampf(bar_h - 16.0, 38.0, 60.0)
 	var y0: float = (bar_h - btn_h) * 0.5
-	var btn_w: float = clampf(124.0 * minf(W / 1280.0, 1.2), 86.0, 152.0)
+	var btn_w: float = clampf(114.0 * minf(W / 1280.0, 1.0), 82.0, 140.0)
+	var tool_w: float = clampf(46.0 + W * 0.010, 44.0, 66.0)
+	var compact := W < 1080.0
+	var ultra_compact := W < 820.0
+	if is_instance_valid(exit_game_btn):
+		exit_game_btn.visible = W >= 860.0 or not _wn.is_cloud()
+	if is_instance_valid(online_label):
+		online_label.visible = W >= 760.0
+	if is_instance_valid(nickname_label):
+		nickname_label.visible = W >= 900.0
+	if is_instance_valid(hint_label):
+		hint_label.visible = W >= 1160.0 and not ultra_compact
+	if is_instance_valid(_map_region_label):
+		_map_region_label.visible = W >= 1040.0
 	var x: float = pad
 	if back_btn.visible:
 		_world_bar_place(back_btn, x, y0, btn_w, btn_h)
@@ -2784,7 +2808,7 @@ func _layout_world_top_bar() -> void:
 	if exit_game_btn.visible:
 		_world_bar_place(exit_game_btn, x, y0, btn_w, btn_h)
 		x = exit_game_btn.offset_right + g
-	var bag_w: float = clampf(52.0 + W * 0.028, 46.0, 76.0)
+	var bag_w: float = tool_w
 	if growth_btn.visible:
 		_world_bar_place(growth_btn, x, y0, bag_w, btn_h)
 		x = growth_btn.offset_right + g
@@ -2802,13 +2826,13 @@ func _layout_world_top_bar() -> void:
 		if _codex_btn.visible:
 			_world_bar_place(_codex_btn, x, y0, bag_w, btn_h)
 			x = _codex_btn.offset_right + g
-	var nick_w: float = clampf(92.0 + W * 0.055, 70.0, 200.0)
+	var nick_w: float = clampf(88.0 + W * 0.045, 70.0, 180.0)
 	nickname_label.offset_top = y0 + 2.0
 	nickname_label.offset_bottom = bar_h - (y0 + 2.0)
 	nickname_label.offset_right = W - pad
 	nickname_label.offset_left = nickname_label.offset_right - nick_w
 	var mid_end: float = nickname_label.offset_left - g
-	var combat_w: float = clampf(W * 0.12, 96.0, 220.0)
+	var combat_w: float = clampf(W * 0.11, 92.0, 180.0)
 	combat_label.offset_left = x
 	combat_label.offset_right = x + combat_w
 	combat_label.offset_top = y0 + 2.0
@@ -2819,14 +2843,14 @@ func _layout_world_top_bar() -> void:
 		_combat_hp_bar.offset_top = combat_label.offset_bottom - 10.0
 		_combat_hp_bar.offset_bottom = combat_label.offset_bottom - 2.0
 	x = combat_label.offset_right + g
-	var on_w: float = clampf(W * 0.095, 80.0, 158.0)
+	var on_w: float = clampf(W * 0.085, 72.0, 132.0)
 	online_label.offset_left = x
 	online_label.offset_right = x + on_w
 	online_label.offset_top = y0 + 2.0
 	online_label.offset_bottom = bar_h - (y0 + 2.0)
 	x = online_label.offset_right + g
 	if is_instance_valid(_map_region_label):
-		var region_w: float = clampf(W * 0.12, 96.0, 200.0)
+		var region_w: float = clampf(W * 0.10, 92.0, 160.0)
 		_map_region_label.offset_left = x
 		_map_region_label.offset_right = x + region_w
 		_map_region_label.offset_top = y0 + 2.0
@@ -2836,14 +2860,14 @@ func _layout_world_top_bar() -> void:
 	hint_label.offset_right = maxf(x + 48.0, mid_end)
 	hint_label.offset_top = y0 + 4.0
 	hint_label.offset_bottom = bar_h - (y0 + 4.0)
-	hint_label.visible = hint_label.offset_right - hint_label.offset_left >= 56.0
+	hint_label.visible = hint_label.visible and hint_label.offset_right - hint_label.offset_left >= 56.0
 	var fs: float = UiTheme.responsive_ui_font_scale(vp)
 	combat_label.add_theme_font_size_override("font_size", int(17 * fs))
 	online_label.add_theme_font_size_override("font_size", int(16 * fs))
 	if is_instance_valid(_map_region_label):
 		_map_region_label.add_theme_font_size_override("font_size", int(14 * fs))
 	hint_label.add_theme_font_size_override("font_size", int(12 * fs))
-	nickname_label.add_theme_font_size_override("font_size", int(18 * fs))
+	nickname_label.add_theme_font_size_override("font_size", int((17 if compact else 18) * fs))
 	back_btn.add_theme_font_size_override("font_size", int(16 * fs))
 	exit_game_btn.add_theme_font_size_override("font_size", int(16 * fs))
 	growth_btn.add_theme_font_size_override("font_size", int(14 * fs))

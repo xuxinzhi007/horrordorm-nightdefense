@@ -3,6 +3,7 @@ extends Control
 ## 世界地图覆盖层：示意分区与玩家位置。M / 地图按钮 / Esc 关闭。
 
 const UiTheme := preload("res://Scripts/meta/ui_theme.gd")
+const CLOSE_ICON := preload("res://Assets/ui/icons/topbar_close.svg")
 
 signal map_opened()
 signal map_closed()
@@ -24,6 +25,7 @@ func _ready() -> void:
 	visible = false
 	mouse_filter = Control.MOUSE_FILTER_STOP
 	if is_instance_valid(_close_btn):
+		_close_btn.icon = CLOSE_ICON
 		_close_btn.pressed.connect(close_map)
 	if is_instance_valid(_dim):
 		_dim.mouse_filter = Control.MOUSE_FILTER_STOP

@@ -2,6 +2,7 @@ extends PanelContainer
 
 signal bubble_finished
 
+const UiTheme := preload("res://Scripts/meta/ui_theme.gd")
 const FADE_DURATION = 0.8
 const DISPLAY_DURATION = 4.0
 
@@ -19,8 +20,8 @@ func _ready() -> void:
 
 func _apply_theme() -> void:
 	var bubble_style := StyleBoxFlat.new()
-	bubble_style.bg_color = Color(1, 0.95, 0.98, 0.95)
-	bubble_style.border_color = Color8(255, 150, 180)
+	bubble_style.bg_color = Color(0.09, 0.07, 0.18, 0.95)
+	bubble_style.border_color = UiTheme.Colors.ACCENT_PINK
 	bubble_style.set_content_margin_all(12)
 	bubble_style.content_margin_top = 10
 	bubble_style.set_border_width_all(2)
@@ -28,16 +29,16 @@ func _apply_theme() -> void:
 	bubble_style.corner_radius_top_right = 20
 	bubble_style.corner_radius_bottom_left = 20
 	bubble_style.corner_radius_bottom_right = 8
-	bubble_style.shadow_color = Color(0, 0, 0, 0.15)
+	bubble_style.shadow_color = Color(0, 0, 0, 0.20)
 	bubble_style.shadow_size = 8
 	bubble_style.shadow_offset = Vector2(0, 4)
 	
 	add_theme_stylebox_override("panel", bubble_style)
 	
-	player_name_label.add_theme_color_override("font_color", Color8(255, 100, 150))
+	player_name_label.add_theme_color_override("font_color", UiTheme.Colors.ACCENT_PINK)
 	player_name_label.add_theme_font_size_override("font_size", 14)
 	
-	message_label.add_theme_color_override("default_color", Color8(75, 50, 62))
+	message_label.add_theme_color_override("default_color", UiTheme.Colors.TEXT_MAIN)
 	message_label.add_theme_font_size_override("normal_font_size", 16)
 
 

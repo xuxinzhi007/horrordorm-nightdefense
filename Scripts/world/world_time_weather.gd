@@ -24,6 +24,7 @@ var _hud_clock: Label
 
 
 func _ready() -> void:
+	add_to_group("world_time_weather")
 	_minute_of_day = start_minute_of_day
 	_playfield = get_node_or_null("../Playfield") as Node2D
 	_camera = get_node_or_null("../Playfield/MainCamera") as Camera2D
@@ -57,6 +58,14 @@ func _ready() -> void:
 
 func bind_hud_clock(label: Label) -> void:
 	_hud_clock = label
+
+
+func get_minute_of_day() -> float:
+	return _minute_of_day
+
+
+func get_day_index() -> int:
+	return _day_index
 
 
 func _roll_random_weather() -> void:

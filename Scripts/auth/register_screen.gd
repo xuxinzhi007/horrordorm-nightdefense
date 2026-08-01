@@ -323,7 +323,7 @@ func _apply_theme() -> void:
 	confirm_wrapper.add_theme_stylebox_override("panel", wrapper_panel.duplicate())
 	if has_node("BgColor"):
 		($BgColor as ColorRect).color = UiTheme.Colors.BG_DEEP
-	_set_gradient(Color(0.059, 0.039, 0.118), Color(0.051, 0.122, 0.239))
+	_set_gradient(UiTheme.Colors.BG_GRAD_A, UiTheme.Colors.BG_GRAD_B)
 
 
 func _set_gradient(col_top: Color, col_bottom: Color) -> void:

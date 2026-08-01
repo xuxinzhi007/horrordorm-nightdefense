@@ -15,6 +15,20 @@ Use this skill as the default guardrail when changing this repository.
 - Prefer `.tscn` for layout and node structure; use GDScript for behavior and orchestration.
 - Prefer `Resource`, `ConfigFile`, or dedicated config scripts for static data.
 
+## UI Standard
+
+- Treat `UiTheme` as the source of truth for shared colors, radii, shadows, and button/input styles.
+- Use `1280` as the desktop composition baseline and `390` as the mobile baseline when checking layout density.
+- Keep modal overlays consistent: dim layer, centered panel, clear title, obvious close action, and scrollable content when needed.
+- Prefer compact HUDs that surface the primary action first and hide secondary text on smaller widths.
+- Avoid introducing new hardcoded palette values in scenes and scripts unless they are being promoted into `UiTheme`.
+
+## Godot 4.6 Guardrails
+
+- Use Godot `4.6` GDScript syntax only.
+- When a parser error appears, fix the root indentation or block structure before polishing UI or behavior.
+- Prefer explicit `Control` layout and responsive recalculation over fixed offsets for new UI work.
+
 ## Restricted Expansion Files
 
 Treat these files as constrained:
@@ -74,6 +88,7 @@ Prefer these refactors when a task opens the relevant area:
 - When implementing, favor low-risk incremental extraction over broad rewrites.
 - Preserve existing scene paths unless the task explicitly includes migration work.
 - If a change must break a rule for compatibility or hotfix reasons, state that explicitly in the output.
+- After edits, check the changed scripts and scenes for syntax-sensitive regressions and run a diff sanity pass.
 
 ## References
 

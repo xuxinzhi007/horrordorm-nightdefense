@@ -1,6 +1,7 @@
 extends Control
 
 const UiTheme := preload("res://Scripts/meta/ui_theme.gd")
+const CLOSE_ICON := preload("res://Assets/ui/icons/topbar_close.svg")
 
 @onready var dim: ColorRect = $Dim
 @onready var panel: PanelContainer = $CenterPanel
@@ -60,6 +61,7 @@ func _ready() -> void:
 	panel.clip_contents = true
 	build_detail_label.clip_text = true
 	build_detail_label.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+	close_btn.icon = CLOSE_ICON
 	_setup_panel_styles()
 	_reflow_upgrade_section()
 	dim.gui_input.connect(_on_dim_gui)
@@ -86,29 +88,29 @@ func _setup_panel_styles() -> void:
 	
 	var header_panel: PanelContainer = $CenterPanel/Margin/MainVBox/HeaderPanel
 	if header_panel:
-		header_panel.add_theme_stylebox_override("panel", _create_subpanel_style(Color(0.16, 0.1, 0.22, 0.92), 20, Color(0.62, 0.42, 0.92, 0.22)))
+		header_panel.add_theme_stylebox_override("panel", _create_subpanel_style(Color(0.10, 0.07, 0.18, 0.92), 20, Color(UiTheme.Colors.PRIMARY.r, UiTheme.Colors.PRIMARY.g, UiTheme.Colors.PRIMARY.b, 0.22)))
 	
 	if points_container:
-		points_container.add_theme_stylebox_override("panel", _create_subpanel_style(Color(0.25, 0.16, 0.09, 0.94), 18, Color(1.0, 0.72, 0.28, 0.18)))
+		points_container.add_theme_stylebox_override("panel", _create_subpanel_style(Color(0.16, 0.12, 0.08, 0.94), 18, Color(UiTheme.Colors.GOLD.r, UiTheme.Colors.GOLD.g, UiTheme.Colors.GOLD.b, 0.18)))
 	
 	var avatar_container: PanelContainer = $CenterPanel/Margin/MainVBox/HeaderPanel/HeaderMargin/HeaderHBox/AvatarContainer
 	if avatar_container:
-		avatar_container.add_theme_stylebox_override("panel", _create_subpanel_style(Color(0.10, 0.07, 0.14, 1.0), 18, Color(0.9, 0.78, 1.0, 0.12)))
+		avatar_container.add_theme_stylebox_override("panel", _create_subpanel_style(Color(0.08, 0.06, 0.12, 1.0), 18, Color(UiTheme.Colors.PRIMARY_LIGHT.r, UiTheme.Colors.PRIMARY_LIGHT.g, UiTheme.Colors.PRIMARY_LIGHT.b, 0.12)))
 	
 	var class_badge: PanelContainer = $CenterPanel/Margin/MainVBox/HeaderPanel/HeaderMargin/HeaderHBox/PlayerInfoVBox/ClassBadge
 	if class_badge:
-		class_badge.add_theme_stylebox_override("panel", _create_subpanel_style(Color(0.31, 0.18, 0.45, 1.0), 10, Color(0.82, 0.55, 1.0, 0.2)))
+		class_badge.add_theme_stylebox_override("panel", _create_subpanel_style(Color(0.20, 0.12, 0.32, 1.0), 10, Color(UiTheme.Colors.PRIMARY_LIGHT.r, UiTheme.Colors.PRIMARY_LIGHT.g, UiTheme.Colors.PRIMARY_LIGHT.b, 0.2)))
 	
 	var stats_panel: PanelContainer = $CenterPanel/Margin/MainVBox/ContentHBox/RightVBox/StatsPanel
 	if stats_panel:
-		stats_panel.add_theme_stylebox_override("panel", _create_subpanel_style(Color(0.08, 0.06, 0.13, 0.94), 20, Color(0.58, 0.42, 0.9, 0.16)))
+		stats_panel.add_theme_stylebox_override("panel", _create_subpanel_style(Color(0.07, 0.06, 0.12, 0.94), 20, Color(UiTheme.Colors.PRIMARY.r, UiTheme.Colors.PRIMARY.g, UiTheme.Colors.PRIMARY.b, 0.16)))
 	
 	var skill_panel: PanelContainer = $CenterPanel/Margin/MainVBox/ContentHBox/RightVBox/SkillPanel
 	if skill_panel:
-		skill_panel.add_theme_stylebox_override("panel", _create_subpanel_style(Color(0.06, 0.16, 0.22, 0.94), 20, Color(0.2, 0.75, 0.92, 0.2)))
+		skill_panel.add_theme_stylebox_override("panel", _create_subpanel_style(Color(0.06, 0.12, 0.18, 0.94), 20, Color(UiTheme.Colors.ACCENT_CYAN.r, UiTheme.Colors.ACCENT_CYAN.g, UiTheme.Colors.ACCENT_CYAN.b, 0.2)))
 	
 	if upgrade_panel:
-		upgrade_panel.add_theme_stylebox_override("panel", _create_subpanel_style(Color(0.12, 0.09, 0.07, 0.94), 18, Color(1.0, 0.58, 0.32, 0.14)))
+		upgrade_panel.add_theme_stylebox_override("panel", _create_subpanel_style(Color(0.11, 0.08, 0.07, 0.94), 18, Color(UiTheme.Colors.GOLD.r, UiTheme.Colors.GOLD.g, UiTheme.Colors.GOLD.b, 0.14)))
 
 
 func _reflow_upgrade_section() -> void:
@@ -126,7 +128,7 @@ func _reflow_upgrade_section() -> void:
 
 func _create_panel_shell_style() -> StyleBoxFlat:
 	var sb := UiTheme.modern_glass_card(26, 0.96)
-	sb.border_color = Color(0.55, 0.36, 0.92, 0.5)
+	sb.border_color = Color(UiTheme.Colors.PRIMARY.r, UiTheme.Colors.PRIMARY.g, UiTheme.Colors.PRIMARY.b, 0.42)
 	sb.set_border_width_all(1)
 	sb.shadow_color = Color(0.0, 0.0, 0.0, 0.42)
 	sb.shadow_size = 18
@@ -148,10 +150,10 @@ func _create_subpanel_style(color: Color, radius: float = 16, border: Color = Co
 
 func _setup_class_colors() -> void:
 	_class_colors = {
-		CharacterBuild.CLASS_WARRIOR: Color(1.0, 0.4, 0.4, 1.0),
-		CharacterBuild.CLASS_ARCHER: Color(0.4, 0.8, 0.4, 1.0),
-		CharacterBuild.CLASS_MAGE: Color(0.4, 0.6, 1.0, 1.0),
-		CharacterBuild.CLASS_PRIEST: Color(0.9, 0.8, 0.4, 1.0),
+		CharacterBuild.CLASS_WARRIOR: UiTheme.Colors.ERROR,
+		CharacterBuild.CLASS_ARCHER: UiTheme.Colors.SUCCESS,
+		CharacterBuild.CLASS_MAGE: UiTheme.Colors.INFO,
+		CharacterBuild.CLASS_PRIEST: UiTheme.Colors.GOLD,
 	}
 
 func _build_survivor_trial_footer() -> void:
@@ -175,7 +177,7 @@ func _build_survivor_trial_footer() -> void:
 	_trial_done_hint.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_trial_done_hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_trial_done_hint.add_theme_font_size_override("font_size", 12)
-	_trial_done_hint.add_theme_color_override("font_color", Color(0.85, 0.8, 0.9, 1.0))
+	_trial_done_hint.add_theme_color_override("font_color", UiTheme.Colors.TEXT_MUTED)
 	_trial_done_hint.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	vbox.add_child(_trial_footer)
 	vbox.move_child(_trial_footer, close_btn.get_index())
@@ -204,7 +206,7 @@ func _build_material_upgrade_ui() -> void:
 	_mat_upgrade_hint.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 	_mat_upgrade_hint.custom_minimum_size = Vector2(0, 32)
 	_mat_upgrade_hint.add_theme_font_size_override("font_size", 11)
-	_mat_upgrade_hint.add_theme_color_override("font_color", Color(0.84, 0.79, 0.92, 1.0))
+	_mat_upgrade_hint.add_theme_color_override("font_color", UiTheme.Colors.TEXT_MUTED)
 	stats_vb.add_child(_mat_upgrade_hint)
 
 func _style_class_buttons() -> void:
@@ -220,28 +222,28 @@ func _style_class_buttons() -> void:
 
 func _apply_button_style(button: Button) -> void:
 	var sb_normal := StyleBoxFlat.new()
-	sb_normal.bg_color = Color(0.23, 0.2, 0.3, 1.0)
+	sb_normal.bg_color = Color(0.15, 0.11, 0.22, 1.0)
 	sb_normal.corner_radius_top_left = 12
 	sb_normal.corner_radius_top_right = 12
 	sb_normal.corner_radius_bottom_left = 12
 	sb_normal.corner_radius_bottom_right = 12
 	
 	var sb_pressed := StyleBoxFlat.new()
-	sb_pressed.bg_color = Color(0.35, 0.29, 0.47, 1.0)
+	sb_pressed.bg_color = Color(0.28, 0.20, 0.38, 1.0)
 	sb_pressed.corner_radius_top_left = 12
 	sb_pressed.corner_radius_top_right = 12
 	sb_pressed.corner_radius_bottom_left = 12
 	sb_pressed.corner_radius_bottom_right = 12
 	
 	var sb_hover := StyleBoxFlat.new()
-	sb_hover.bg_color = Color(0.29, 0.25, 0.39, 1.0)
+	sb_hover.bg_color = Color(0.22, 0.16, 0.30, 1.0)
 	sb_hover.corner_radius_top_left = 12
 	sb_hover.corner_radius_top_right = 12
 	sb_hover.corner_radius_bottom_left = 12
 	sb_hover.corner_radius_bottom_right = 12
 	
 	var sb_disabled := StyleBoxFlat.new()
-	sb_disabled.bg_color = Color(0.16, 0.14, 0.22, 1.0)
+	sb_disabled.bg_color = Color(0.11, 0.10, 0.16, 1.0)
 	sb_disabled.corner_radius_top_left = 12
 	sb_disabled.corner_radius_top_right = 12
 	sb_disabled.corner_radius_bottom_left = 12
@@ -251,10 +253,10 @@ func _apply_button_style(button: Button) -> void:
 	button.add_theme_stylebox_override("pressed", sb_pressed)
 	button.add_theme_stylebox_override("hover", sb_hover)
 	button.add_theme_stylebox_override("disabled", sb_disabled)
-	button.add_theme_color_override("font_color", Color(0.94, 0.9, 0.98, 1.0))
+	button.add_theme_color_override("font_color", UiTheme.Colors.TEXT_MAIN)
 	button.add_theme_color_override("font_color_pressed", Color(1.0, 1.0, 1.0, 1.0))
-	button.add_theme_color_override("font_color_hover", Color(0.98, 0.94, 1.0, 1.0))
-	button.add_theme_color_override("font_color_disabled", Color(0.47, 0.43, 0.55, 1.0))
+	button.add_theme_color_override("font_color_hover", UiTheme.Colors.TEXT_MAIN)
+	button.add_theme_color_override("font_color_disabled", UiTheme.Colors.TEXT_MUTED)
 	button.add_theme_font_size_override("font_size", 15)
 
 func _on_screen_size_changed() -> void:

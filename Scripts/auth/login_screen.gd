@@ -113,8 +113,8 @@ func _process(delta: float) -> void:
 		gradient_offset = 0.0
 	var t := gradient_offset
 	## 深紫 ↔ 深蓝 暗色游戏风背景
-	var col1 := _lerp_color(Color(0.059, 0.039, 0.118), Color(0.051, 0.122, 0.239), t)
-	var col2 := _lerp_color(Color(0.051, 0.122, 0.239), Color(0.059, 0.039, 0.118), t)
+	var col1 := _lerp_color(UiTheme.Colors.BG_GRAD_A, UiTheme.Colors.BG_GRAD_B, t)
+	var col2 := _lerp_color(UiTheme.Colors.BG_GRAD_B, UiTheme.Colors.BG_GRAD_A, t)
 	_set_gradient(col1, col2)
 
 
