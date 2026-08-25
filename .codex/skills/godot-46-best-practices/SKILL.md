@@ -7,6 +7,12 @@ description: General Godot 4.6 GDScript, scene, resource, signal, UI, and gamepl
 
 Use this skill before writing or reviewing Godot 4.6 code.
 
+## Authority and Version
+
+- Treat the installed Godot `4.6` editor and matching official class/reference documentation as the API authority.
+- Do not introduce APIs, syntax, or project settings from Godot `4.4` or `4.5` without verifying their `4.6` equivalent.
+- When documentation and an existing script disagree, preserve compatibility only when necessary and record the migration reason.
+
 ## Primary Goal
 
 Reduce avoidable Godot errors by enforcing consistent GDScript syntax, scene boundaries, node usage, resource loading, signal wiring, and runtime logic structure.
@@ -55,6 +61,9 @@ Reduce avoidable Godot errors by enforcing consistent GDScript syntax, scene bou
 - Gate cooldowns, attack state, and target validity before spawning effects or applying damage.
 - Keep combat math in shared helpers or controllers when used by multiple scenes.
 - Prefer deterministic state transitions over ad hoc boolean sprawl.
+- Use explicit signal signatures and typed parameters for new cross-module contracts.
+- Prefer enums and small state objects over repeated string comparisons for finite states.
+- Do not use `ProjectSettings` as a gameplay or player-state store; reserve it for project configuration.
 
 ## UI Rules
 
@@ -76,6 +85,16 @@ Before finishing a Godot code change, check:
 7. Is persistent data stored in the right place?
 8. Has new logic been placed in the right scene or module boundary?
 
+## Validation Workflow
+
+Before handoff, use the narrowest available validation first:
+
+1. Inspect the diff and confirm only intended files changed.
+2. Run the Godot `4.6` project parser/editor import check when the executable is available.
+3. Launch the changed scene or main scene and check for parser, null-node, signal, and resource-load errors.
+4. Exercise affected desktop and mobile input paths when both are supported.
+5. If the editor is unavailable, report that limitation instead of claiming a runtime check.
+
 ## Review Focus
 
 When reviewing Godot code, prioritize:
@@ -86,6 +105,10 @@ When reviewing Godot code, prioritize:
 4. Invalid lifetime assumptions around instantiated nodes
 5. Resource-loading mistakes
 6. Architecture drift toward giant scripts
+
+## Change Intake
+
+For every change, identify the target scene, script responsibility, data owner, signal boundary, and validation path before editing. If a second consumer needs the same state, move that state behind a typed controller, signal, or `Resource` rather than duplicating writes.
 
 ## References
 

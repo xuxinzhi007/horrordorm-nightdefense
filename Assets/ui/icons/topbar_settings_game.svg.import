@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://cgboej40swxpi"
-path="res://.godot/imported/大厅设计分析与重构 (6).png-d9ed47f17ee174622b52b96b9a65a23a.ctex"
+uid="uid://bylv154cdf0l"
+path="res://.godot/imported/topbar_settings_game.svg-1b56abaad7421f8f8f651dc8bff65074.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://Assets/大厅设计分析与重构 (6).png"
-dest_files=["res://.godot/imported/大厅设计分析与重构 (6).png-d9ed47f17ee174622b52b96b9a65a23a.ctex"]
+source_file="res://Assets/ui/icons/topbar_settings_game.svg"
+dest_files=["res://.godot/imported/topbar_settings_game.svg-1b56abaad7421f8f8f651dc8bff65074.ctex"]
 
 [params]
 
@@ -38,3 +38,6 @@ process/hdr_as_srgb=false
 process/hdr_clamp_exposure=false
 process/size_limit=0
 detect_3d/compress_to=1
+svg/scale=1.0
+editor/scale_with_editor_scale=false
+editor/convert_colors_with_editor_theme=false

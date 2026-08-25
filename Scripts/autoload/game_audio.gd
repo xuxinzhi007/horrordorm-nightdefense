@@ -61,6 +61,23 @@ func _apply_saved_master_volume() -> void:
 		AudioServer.set_bus_volume_db(bus_idx, linear_to_db(linear))
 
 
+func get_master_volume_percent() -> float:
+	var bus_idx: int = AudioServer.get_bus_index("Master")
+	if bus_idx < 0:
+		return 80.0
+	return clampf(db_to_linear(AudioServer.get_bus_volume_db(bus_idx)) * 100.0, 0.0, 100.0)
+
+
+func set_master_volume_percent(value: float) -> void:
+	var percent := clampf(value, 0.0, 100.0)
+	var bus_idx: int = AudioServer.get_bus_index("Master")
+	if bus_idx >= 0:
+		AudioServer.set_bus_volume_db(bus_idx, linear_to_db(maxf(percent / 100.0, 0.0001)))
+	var cf := ConfigFile.new()
+	cf.set_value("audio", "master_percent", percent)
+	cf.save(_UI_SETTINGS_PATH)
+
+
 func ui_click() -> void:
 	_play(_ui_click, -10.0, randf_range(0.96, 1.08))
 

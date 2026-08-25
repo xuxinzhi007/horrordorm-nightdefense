@@ -84,6 +84,7 @@ const REGION_NEIGHBORS := WorldSceneConfig.REGION_NEIGHBORS
 const REGION_FALLBACK_EXITS := WorldSceneConfig.REGION_FALLBACK_EXITS
 const REGION_STRICT_SINGLE_ACTIVE := WorldSceneConfig.REGION_STRICT_SINGLE_ACTIVE
 const REGION_EDGE_PRELOAD_MARGIN := WorldSceneConfig.REGION_EDGE_PRELOAD_MARGIN
+const ENABLE_LEGACY_REGION_EXITS := WorldSceneConfig.ENABLE_LEGACY_REGION_EXITS
 const REGION_MAP_SIZES := WorldSceneConfig.REGION_MAP_SIZES
 const REGION_MAP_TITLES := WorldSceneConfig.REGION_MAP_TITLES
 const REGION_MAP_COLORS := WorldSceneConfig.REGION_MAP_COLORS
@@ -350,7 +351,7 @@ func _bind_deco_textures() -> void:
 
 
 func _setup_manual_world_triggers() -> void:
-	if not USE_SINGLE_WORLD_MODE:
+	if not USE_SINGLE_WORLD_MODE or not ENABLE_LEGACY_REGION_EXITS:
 		return
 	if not is_instance_valid(regions_root):
 		return
@@ -3160,41 +3161,51 @@ func _show_world_defeat_panel() -> void:
 	add_child(_world_defeat_layer)
 	var dim := ColorRect.new()
 	dim.set_anchors_preset(Control.PRESET_FULL_RECT)
-	dim.color = Color(0.0, 0.0, 0.0, 0.64)
+	dim.color = Color(0.035, 0.043, 0.051, 0.74)
 	dim.mouse_filter = Control.MOUSE_FILTER_STOP
 	_world_defeat_layer.add_child(dim)
 	var panel := PanelContainer.new()
-	panel.set_anchors_preset(Control.PRESET_CENTER)
-	panel.custom_minimum_size = Vector2(420.0, 0.0)
-	panel.add_theme_stylebox_override("panel", UiTheme.modern_glass_card(20, 0.95))
+	var viewport_width := get_viewport_rect().size.x
+	panel.custom_minimum_size = Vector2(clampf(viewport_width * 0.86, 320.0, 460.0), 0.0)
+	panel.set_anchors_and_offsets_preset(Control.PRESET_CENTER, Control.PRESET_MODE_MINSIZE)
+	panel.add_theme_stylebox_override("panel", UiTheme.defeat_modal_card())
 	_world_defeat_layer.add_child(panel)
 	var vb := VBoxContainer.new()
-	vb.add_theme_constant_override("separation", 14)
+	vb.add_theme_constant_override("separation", 16)
 	panel.add_child(vb)
 	var title := Label.new()
 	title.text = "你倒下了"
 	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	title.add_theme_font_size_override("font_size", 24)
+	title.add_theme_font_size_override("font_size", 26)
+	title.add_theme_color_override("font_color", Color8(244, 240, 232, 255))
 	vb.add_child(title)
 	var desc := Label.new()
-	desc.text = "本次探索中断，请选择恢复方式。"
+	desc.text = "本次探索已中断，选择接下来的行动。"
 	desc.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	desc.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	desc.add_theme_font_size_override("font_size", 16)
+	desc.add_theme_color_override("font_color", Color8(170, 179, 186, 255))
 	vb.add_child(desc)
 	var hb := HBoxContainer.new()
-	hb.add_theme_constant_override("separation", 14)
+	hb.add_theme_constant_override("separation", 10)
 	hb.alignment = BoxContainer.ALIGNMENT_CENTER
 	vb.add_child(hb)
 	var recover_btn := Button.new()
 	recover_btn.text = "原地恢复"
-	recover_btn.custom_minimum_size = Vector2(140.0, 44.0)
+	recover_btn.custom_minimum_size = Vector2(136.0, 44.0)
 	recover_btn.focus_mode = Control.FOCUS_NONE
+	recover_btn.add_theme_stylebox_override("normal", UiTheme.defeat_primary_button())
+	recover_btn.add_theme_stylebox_override("hover", UiTheme.defeat_primary_button(8))
+	recover_btn.add_theme_color_override("font_color", Color8(244, 248, 246, 255))
 	recover_btn.pressed.connect(_recover_from_world_defeat, CONNECT_ONE_SHOT)
 	hb.add_child(recover_btn)
 	var hall_btn := Button.new()
 	hall_btn.text = "返回大厅"
-	hall_btn.custom_minimum_size = Vector2(140.0, 44.0)
+	hall_btn.custom_minimum_size = Vector2(136.0, 44.0)
 	hall_btn.focus_mode = Control.FOCUS_NONE
+	hall_btn.add_theme_stylebox_override("normal", UiTheme.defeat_secondary_button())
+	hall_btn.add_theme_stylebox_override("hover", UiTheme.defeat_secondary_button(8))
+	hall_btn.add_theme_color_override("font_color", Color8(225, 230, 233, 255))
 	hall_btn.pressed.connect(_return_to_hall_from_world_defeat, CONNECT_ONE_SHOT)
 	hb.add_child(hall_btn)
 

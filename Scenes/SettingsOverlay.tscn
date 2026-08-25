@@ -1,5 +1,7 @@
 [gd_scene format=3 uid="uid://c6t57qa2mgkte"]
 
+[ext_resource type="Script" path="res://Scripts/ui/settings_overlay.gd" id="1_settings"]
+
 [node name="SettingsOverlay" type="Control"]
 visible = false
 z_index = 50
@@ -10,6 +12,7 @@ anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
+script = ExtResource("1_settings")
 
 [node name="DimRect" type="ColorRect" parent="."]
 layout_mode = 1
@@ -70,7 +73,17 @@ vertical_alignment = 1
 [node name="HSlider" type="HSlider" parent="DimRect/CenterPanel/Margin/VBox/MasterRow"]
 layout_mode = 2
 size_flags_horizontal = 3
+min_value = 0.0
+max_value = 100.0
+step = 1.0
 value = 80.0
+
+[node name="VolumeValue" type="Label" parent="DimRect/CenterPanel/Margin/VBox/MasterRow"]
+custom_minimum_size = Vector2(56, 0)
+layout_mode = 2
+text = "80%"
+horizontal_alignment = 2
+vertical_alignment = 1
 
 [node name="HintLabel" type="Label" parent="DimRect/CenterPanel/Margin/VBox"]
 layout_mode = 2

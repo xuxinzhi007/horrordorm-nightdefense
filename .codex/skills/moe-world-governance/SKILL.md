@@ -7,6 +7,13 @@ description: Governance and architecture guardrails for the Moe World Godot 4.6 
 
 Use this skill as the default guardrail when changing this repository.
 
+## Current Project Baseline
+
+- Engine target is Godot `4.6`; `project.godot` declares the `4.6` feature set and uses `Scenes/ui/HallScene.tscn` as the main scene.
+- The project is in an incremental migration: formal scene categories exist under `Scenes/`, while older root scenes and scripts under `Scripts/world`, `Scripts/meta`, and related folders remain in use.
+- Do not perform a broad rename or move as part of an unrelated feature. Migrate one scene/module at a time and update every reference in the same change.
+- Current high-risk scripts are `Scripts/world/world_scene.gd`, `Scripts/survivor/survivor_arena.gd`, `Scripts/meta/hall_scene.gd`, `Scripts/player/player.gd`, and `Scripts/ui/character_build_panel.gd`; new behavior needs an extraction point.
+
 ## Core Rules
 
 - Treat this repo as a Godot `4.6` project.
@@ -14,6 +21,7 @@ Use this skill as the default guardrail when changing this repository.
 - Do not add new responsibilities into giant scripts if a controller, component, subscene, or shared module can hold them.
 - Prefer `.tscn` for layout and node structure; use GDScript for behavior and orchestration.
 - Prefer `Resource`, `ConfigFile`, or dedicated config scripts for static data.
+- Use the Godot `4.6` editor and official `4.6` API reference as the final authority when existing project code conflicts with a rule.
 
 ## UI Standard
 
@@ -48,10 +56,8 @@ When a task touches one of them:
 ## Placement Rules
 
 - Put stable global services in `Scripts/autoload/`.
-- Put gameplay flows and scene controllers in `Scripts/features/`.
-- Put actor behavior in `Scripts/entities/`.
-- Put reusable UI, FX, and helpers in `Scripts/shared/`.
-- Put config resources and loaders in `Scripts/data/`.
+- For new code, prefer `Scripts/features/` for gameplay flows, `Scripts/entities/` for actor behavior, `Scripts/shared/` for reusable UI/FX/components, and `Scripts/data/` for config resources and loaders.
+- Existing `Scripts/world`, `Scripts/meta`, `Scripts/player`, `Scripts/combat`, `Scripts/ui`, and `Scripts/survivor` are compatibility areas. Do not create a new unrelated responsibility there; place extracted code in the new target category and leave a small adapter where needed.
 
 If the target folder does not exist yet, create the smallest reasonable structure instead of extending a mismatched folder.
 
@@ -60,6 +66,7 @@ If the target folder does not exist yet, create the smallest reasonable structur
 - Keep `Scenes/ui/`, `Scenes/maps/`, `Scenes/actors/`, `Scenes/fx/`, `Scenes/projectiles/`, and `Scenes/decor/` as the formal entry categories.
 - Do not introduce new business scenes directly under `Scenes/` root unless preserving legacy compatibility.
 - Let root scene scripts coordinate submodules instead of owning every subsystem directly.
+- Existing root-level scenes such as `Scenes/WorldScene.tscn` are compatibility entry points. New formal entry scenes belong in the matching category, and migration must preserve `res://` paths until references are updated.
 
 ## UI Rules
 
@@ -89,6 +96,18 @@ Prefer these refactors when a task opens the relevant area:
 - Preserve existing scene paths unless the task explicitly includes migration work.
 - If a change must break a rule for compatibility or hotfix reasons, state that explicitly in the output.
 - After edits, check the changed scripts and scenes for syntax-sensitive regressions and run a diff sanity pass.
+
+## Required Review Gate
+
+Before implementation, record:
+
+1. Target category: `autoload`, `feature`, `entity`, `shared`, `data`, or `scene`.
+2. Existing owner and whether the change crosses gameplay, network, persistence, or UI state boundaries.
+3. Extraction point if a constrained script is touched.
+4. Scene/resource/signal references that must remain valid.
+5. Godot `4.6` parser/runtime validation to run.
+
+After implementation, verify the changed scene opens, signals are connected once, dynamic nodes are guarded, and no stale `4.4`/`4.5` version claim was added.
 
 ## References
 

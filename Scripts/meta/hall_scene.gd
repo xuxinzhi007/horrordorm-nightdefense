@@ -11,9 +11,11 @@ const WORLD_SCENE_3D := "res://Scenes/maps/world3d/World3D_Main.tscn"
 @onready var vip_badge: Label = get_node_or_null("MainContainer/MainShell/Sidebar/LobbyNote/NoteMargin/NoteVBox/AvatarBtn/VIPBadge") as Label
 @onready var recent_btn: Button = $MainContainer/MainShell/Sidebar/LobbyNote/NoteMargin/NoteVBox/QuickAccess/RecentBtn
 @onready var friends_btn: Button = $MainContainer/MainShell/Sidebar/LobbyNote/NoteMargin/NoteVBox/QuickAccess/FriendsBtn
+@onready var settings_btn: Button = $MainContainer/TopBar/TopBarMargin/TopBarHBox/TopActions/SettingsBtn
+@onready var settings_overlay: Control = $SettingsOverlay
 @onready var notice_btn: Button = get_node_or_null("MainContainer/MainShell/Sidebar/PlayerInfoBar/PlayerInfoContent/QuickAccess/NoticeBtn") as Button
-@onready var brand_title: Label = $MainContainer/TopBar/TopBarMargin/TopBarHBox/TopBrand/TopBrandName
-@onready var brand_subtitle: Label = $MainContainer/TopBar/TopBarMargin/TopBarHBox/TopBrand/TopBrandName2
+@onready var brand_title: Label = $MainContainer/TopBar/TopBarMargin/TopBarHBox/TopBrand/BrandCopy/TopBrandName
+@onready var brand_subtitle: Label = $MainContainer/TopBar/TopBarMargin/TopBarHBox/TopBrand/BrandCopy/TopBrandName2
 @onready var hero_badge: PanelContainer = get_node_or_null("MainContainer/MainShell/Sidebar/HeroStrip/HeroBadge") as PanelContainer
 @onready var hero_badge_label: Label = get_node_or_null("MainContainer/MainShell/Sidebar/HeroStrip/HeroBadge/HeroBadgeLabel") as Label
 @onready var section_title: Label = get_node_or_null("MainContainer/MainShell/ContentStage/GameModesSection/SectionHeader/SectionTitle") as Label
@@ -140,6 +142,7 @@ func _apply_touch_friendly_buttons() -> void:
 		recent_btn,
 		friends_btn,
 		avatar_btn,
+		settings_btn,
 	]:
 		if is_instance_valid(b):
 			b.focus_mode = Control.FOCUS_NONE
@@ -156,6 +159,7 @@ func _setup_button_connections() -> void:
 	logout_btn.pressed.connect(_on_logout_clicked)
 	recent_btn.pressed.connect(_on_recent_clicked)
 	friends_btn.pressed.connect(_on_friends_clicked)
+	settings_btn.pressed.connect(_on_settings_clicked)
 	if is_instance_valid(notice_btn):
 		notice_btn.pressed.connect(_on_notice_clicked)
 	
@@ -168,6 +172,7 @@ func _setup_button_connections() -> void:
 	_setup_button_hover_effect(logout_btn)
 	_setup_button_hover_effect(recent_btn)
 	_setup_button_hover_effect(friends_btn)
+	_setup_button_hover_effect(settings_btn)
 	if is_instance_valid(notice_btn):
 		_setup_button_hover_effect(notice_btn)
 
@@ -837,6 +842,13 @@ func _on_friends_clicked() -> void:
 		"好友与组队",
 		"邀请码：%s\n和好友输入同一个联机房间名即可会合。\n示例：输入 party_%s 后一起进入云端世界。" % [invite, invite],
 	)
+
+
+func _on_settings_clicked() -> void:
+	UiTheme.pulse(settings_btn)
+	GameAudio.ui_click()
+	if is_instance_valid(settings_overlay) and settings_overlay.has_method("open_panel"):
+		settings_overlay.call("open_panel")
 
 
 func _on_notice_clicked() -> void:

@@ -21,19 +21,14 @@ const REGION_ACTIVATE_DISTANCE := 360.0
 const REGION_UNLOAD_DISTANCE := 920.0
 const REGION_STRICT_SINGLE_ACTIVE := true
 const REGION_EDGE_PRELOAD_MARGIN := 26.0
+const ENABLE_LEGACY_REGION_EXITS := false
 
 const REGION_NEIGHBORS := {
-	"world_main": ["east_market", "south_trail", "coming_soon"],
-	"east_market": ["world_main"],
-	"south_trail": ["world_main"],
-	"coming_soon": ["world_main"],
+	"world_main": [],
 }
 
 const REGION_FALLBACK_EXITS := {
-	"world_main": {"right": "east_market", "bottom": "south_trail", "top": "coming_soon"},
-	"east_market": {"left": "world_main"},
-	"south_trail": {"top": "world_main"},
-	"coming_soon": {"bottom": "world_main"},
+	"world_main": {},
 }
 
 const REGION_MAP_SIZES := {

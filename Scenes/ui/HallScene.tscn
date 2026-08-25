@@ -1,18 +1,12 @@
 [gd_scene format=3 uid="uid://ch44firyual82"]
 
 [ext_resource type="Script" uid="uid://dxgfm0juqu686" path="res://Scripts/meta/hall_scene.gd" id="1_hall"]
-[ext_resource type="Script" uid="uid://cdtrei8vkghvx" path="res://Scripts/meta/sakura_particles.gd" id="3_sakura"]
 [ext_resource type="Shader" uid="uid://0vfu2h3dq0vo" path="res://Shaders/gradient_bg.gdshader" id="4_shader"]
-[ext_resource type="Script" uid="uid://drw8rho0kh6sa" path="res://Scripts/meta/bubble_particles.gd" id="6_bubble"]
 [ext_resource type="PackedScene" uid="uid://bg5qdsyflvfec" path="res://Scenes/ui/CharacterBuildPanel.tscn" id="7_build"]
-[ext_resource type="Texture2D" uid="uid://d2n2mcpq1nte3" path="res://Assets/大厅设计分析与重构.png" id="8_f4bf2"]
+[ext_resource type="PackedScene" path="res://Scenes/SettingsOverlay.tscn" id="13_settings"]
 [ext_resource type="Texture2D" uid="uid://dpf6akotjwih4" path="res://Assets/ui/icons/topbar_map.svg" id="8_mode_offline"]
 [ext_resource type="Texture2D" uid="uid://cj74jh5ny3mme" path="res://Assets/ui/icons/topbar_growth.svg" id="9_mode_cloud"]
-[ext_resource type="Texture2D" uid="uid://ee6ivy5ywwcm" path="res://Assets/大厅底图背景.png" id="9_nnd7f"]
-[ext_resource type="Texture2D" uid="uid://cea8gsybda2np" path="res://Assets/加入房间.png" id="10_ealsv"]
-[ext_resource type="Texture2D" uid="uid://ceiu25ipalu16" path="res://Assets/联机大厅图标.png" id="11_ky3fl"]
-[ext_resource type="Texture2D" uid="uid://h22qu117a5" path="res://Assets/ui/icons/topbar_settings.svg" id="12_topbar_settings"]
-[ext_resource type="Texture2D" uid="uid://cjg5pin0001wi" path="res://Assets/ui/icons/topbar_chat.svg" id="13_topbar_chat"]
+[ext_resource type="Texture2D" path="res://Assets/ui/icons/topbar_settings_game.svg" id="12_topbar_settings"]
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_gradient"]
 shader = ExtResource("4_shader")
@@ -82,6 +76,22 @@ corner_radius_top_right = 14
 corner_radius_bottom_right = 14
 corner_radius_bottom_left = 14
 
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_title_chip"]
+content_margin_left = 24.0
+content_margin_top = 8.0
+content_margin_right = 24.0
+content_margin_bottom = 8.0
+bg_color = Color(0.10, 0.08, 0.17, 0.52)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 2
+border_color = Color(0.78, 0.66, 0.42, 0.56)
+corner_radius_top_left = 12
+corner_radius_top_right = 12
+corner_radius_bottom_right = 12
+corner_radius_bottom_left = 12
+
 [node name="HallScene" type="Control" unique_id=1078253347]
 layout_mode = 3
 anchors_preset = 15
@@ -143,7 +153,7 @@ theme_override_constants/separation = 18
 
 [node name="TopBrand" type="HBoxContainer" parent="MainContainer/TopBar/TopBarMargin/TopBarHBox" unique_id=201600014]
 layout_mode = 2
-theme_override_constants/separation = 12
+theme_override_constants/separation = 14
 
 [node name="TopBrandIcon" type="TextureRect" parent="MainContainer/TopBar/TopBarMargin/TopBarHBox/TopBrand" unique_id=201600015]
 custom_minimum_size = Vector2(34, 34)
@@ -152,31 +162,53 @@ texture = ExtResource("9_mode_cloud")
 expand_mode = 1
 stretch_mode = 5
 
-[node name="TopBrandName" type="Label" parent="MainContainer/TopBar/TopBarMargin/TopBarHBox/TopBrand" unique_id=1602061965]
+[node name="BrandCopy" type="VBoxContainer" parent="MainContainer/TopBar/TopBarMargin/TopBarHBox/TopBrand" unique_id=1602061964]
+layout_mode = 2
+theme_override_constants/separation = 0
+
+[node name="TopBrandName" type="Label" parent="MainContainer/TopBar/TopBarMargin/TopBarHBox/TopBrand/BrandCopy" unique_id=1602061965]
 layout_mode = 2
 theme_override_colors/font_color = Color(0.99, 0.95, 1, 1)
 theme_override_font_sizes/font_size = 26
 text = "萌社区"
 
-[node name="TopBrandName2" type="Label" parent="MainContainer/TopBar/TopBarMargin/TopBarHBox/TopBrand" unique_id=454782906]
+[node name="TopBrandName2" type="Label" parent="MainContainer/TopBar/TopBarMargin/TopBarHBox/TopBrand/BrandCopy" unique_id=454782906]
 layout_mode = 2
 theme_override_colors/font_color = Color(0.99, 0.95, 1, 1)
-theme_override_font_sizes/font_size = 26
+theme_override_font_sizes/font_size = 13
 text = "世界大厅"
 
 [node name="TopLeftSpacer" type="Control" parent="MainContainer/TopBar/TopBarMargin/TopBarHBox" unique_id=201600019]
 layout_mode = 2
 size_flags_horizontal = 3
 
-[node name="TopTitle" type="Label" parent="MainContainer/TopBar/TopBarMargin/TopBarHBox" unique_id=201600020]
+[node name="TopTitle" type="PanelContainer" parent="MainContainer/TopBar/TopBarMargin/TopBarHBox" unique_id=201600020]
+custom_minimum_size = Vector2(320, 64)
 layout_mode = 2
 size_flags_horizontal = 4
+theme_override_styles/panel = SubResource("StyleBoxFlat_title_chip")
+
+[node name="TitleMargin" type="MarginContainer" parent="MainContainer/TopBar/TopBarMargin/TopBarHBox/TopTitle"]
+layout_mode = 2
+
+[node name="TitleStack" type="VBoxContainer" parent="MainContainer/TopBar/TopBarMargin/TopBarHBox/TopTitle/TitleMargin"]
+layout_mode = 2
+theme_override_constants/separation = 0
+
+[node name="TitleKicker" type="Label" parent="MainContainer/TopBar/TopBarMargin/TopBarHBox/TopTitle/TitleMargin/TitleStack"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.78, 0.66, 0.42, 1)
+theme_override_font_sizes/font_size = 11
+text = "MOE WORLD  /  HUB"
+horizontal_alignment = 1
+
+[node name="TitleMain" type="Label" parent="MainContainer/TopBar/TopBarMargin/TopBarHBox/TopTitle/TitleMargin/TitleStack"]
+layout_mode = 2
 theme_override_colors/font_color = Color(0.99, 0.97, 1, 1)
-theme_override_font_sizes/font_size = 36
+theme_override_font_sizes/font_size = 30
 text = "选择游玩方式"
 horizontal_alignment = 1
 vertical_alignment = 1
-uppercase = true
 
 [node name="TopRightSpacer" type="Control" parent="MainContainer/TopBar/TopBarMargin/TopBarHBox" unique_id=201600021]
 layout_mode = 2
@@ -188,7 +220,7 @@ size_flags_horizontal = 0
 theme_override_constants/separation = 12
 
 [node name="SettingsBtn" type="Button" parent="MainContainer/TopBar/TopBarMargin/TopBarHBox/TopActions" unique_id=201600023]
-custom_minimum_size = Vector2(124, 44)
+custom_minimum_size = Vector2(116, 52)
 layout_mode = 2
 theme_override_styles/normal = SubResource("StyleBoxFlat_topbar_action")
 theme_override_styles/pressed = SubResource("StyleBoxFlat_topbar_action_pressed")
@@ -196,14 +228,8 @@ theme_override_styles/hover = SubResource("StyleBoxFlat_topbar_action_hover")
 text = "设置"
 icon = ExtResource("12_topbar_settings")
 
-[node name="MessageBtn" type="Button" parent="MainContainer/TopBar/TopBarMargin/TopBarHBox/TopActions" unique_id=201600024]
-custom_minimum_size = Vector2(124, 44)
-layout_mode = 2
-theme_override_styles/normal = SubResource("StyleBoxFlat_topbar_action")
-theme_override_styles/pressed = SubResource("StyleBoxFlat_topbar_action_pressed")
-theme_override_styles/hover = SubResource("StyleBoxFlat_topbar_action_hover")
-text = "消息"
-icon = ExtResource("13_topbar_chat")
+[node name="SettingsOverlay" parent="." instance=ExtResource("13_settings")]
+layout_mode = 1
 
 [node name="MainShell" type="HBoxContainer" parent="MainContainer" unique_id=1366565364]
 layout_mode = 2
@@ -466,28 +492,3 @@ horizontal_alignment = 1
 [node name="CharacterBuildOverlay" parent="." unique_id=974144202 instance=ExtResource("7_build")]
 z_index = 95
 layout_mode = 1
-
-[node name="大厅设计分析与重构" type="Sprite2D" parent="." unique_id=531770311]
-position = Vector2(-1584, -707)
-texture = ExtResource("8_f4bf2")
-
-[node name="BubbleParticles" type="Node2D" parent="大厅设计分析与重构" unique_id=1318947418]
-script = ExtResource("6_bubble")
-
-[node name="SakuraParticles" type="Node2D" parent="大厅设计分析与重构" unique_id=1936295217]
-script = ExtResource("3_sakura")
-
-[node name="大厅设计分析与重构(1)" type="Sprite2D" parent="." unique_id=253207162]
-position = Vector2(-1450.0001, 909)
-scale = Vector2(1.1586914, 0.6228028)
-texture = ExtResource("9_nnd7f")
-
-[node name="大厅设计分析与重构11" type="Sprite2D" parent="." unique_id=874298215]
-position = Vector2(-886.0001, 1164.9999)
-scale = Vector2(0.2397461, 0.2397461)
-texture = ExtResource("10_ealsv")
-
-[node name="大厅设计分析与重构(3)" type="Sprite2D" parent="." unique_id=1789153418]
-position = Vector2(-862, 558)
-scale = Vector2(0.23095703, 0.23095703)
-texture = ExtResource("11_ky3fl")

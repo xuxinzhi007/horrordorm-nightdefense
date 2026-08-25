@@ -209,6 +209,48 @@ static func modern_glass_card(corner: int = 20, bg_alpha: float = 0.92) -> Style
 	return s
 
 
+static func defeat_modal_card(corner: int = 14) -> StyleBoxFlat:
+	var s := StyleBoxFlat.new()
+	s.bg_color = Color8(21, 26, 31, 248)
+	s.border_color = Color8(83, 96, 107, 220)
+	s.set_border_width_all(1)
+	s.corner_radius_top_left = corner
+	s.corner_radius_top_right = corner
+	s.corner_radius_bottom_left = corner
+	s.corner_radius_bottom_right = corner
+	s.content_margin_left = 28
+	s.content_margin_top = 26
+	s.content_margin_right = 28
+	s.content_margin_bottom = 26
+	s.shadow_color = Color(0.0, 0.0, 0.0, 0.42)
+	s.shadow_size = 24
+	s.shadow_offset = Vector2(0, 10)
+	return s
+
+
+static func defeat_primary_button(corner: int = 8) -> StyleBoxFlat:
+	var s := StyleBoxFlat.new()
+	s.bg_color = Color8(65, 126, 112, 255)
+	s.border_color = Color8(126, 185, 166, 255)
+	s.set_border_width_all(1)
+	s.corner_radius_top_left = corner
+	s.corner_radius_top_right = corner
+	s.corner_radius_bottom_left = corner
+	s.corner_radius_bottom_right = corner
+	s.content_margin_left = 18
+	s.content_margin_top = 11
+	s.content_margin_right = 18
+	s.content_margin_bottom = 11
+	return s
+
+
+static func defeat_secondary_button(corner: int = 8) -> StyleBoxFlat:
+	var s := defeat_primary_button(corner)
+	s.bg_color = Color8(43, 51, 58, 255)
+	s.border_color = Color8(83, 96, 107, 255)
+	return s
+
+
 static func modern_line_edit_normal(corner: int = 14) -> StyleBoxFlat:
 	var s := StyleBoxFlat.new()
 	s.bg_color = Colors.PANEL_MID
