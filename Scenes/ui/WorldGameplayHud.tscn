@@ -68,6 +68,7 @@ offset_top = 14.0
 offset_right = 156.0
 offset_bottom = 62.0
 text = "返回大厅"
+tooltip_text = "返回大厅"
 
 [node name="ExitGameBtn" type="Button" parent="TopBar"]
 layout_mode = 0
@@ -76,6 +77,7 @@ offset_top = 14.0
 offset_right = 308.0
 offset_bottom = 62.0
 text = "退出游戏"
+tooltip_text = "退出当前游戏"
 
 [node name="GrowthBtn" type="Button" parent="TopBar"]
 layout_mode = 0
@@ -84,6 +86,7 @@ offset_top = 14.0
 offset_right = 388.0
 offset_bottom = 62.0
 text = "成长"
+tooltip_text = "打开角色成长"
 
 [node name="BackpackBtn" type="Button" parent="TopBar"]
 layout_mode = 0
@@ -92,6 +95,7 @@ offset_top = 14.0
 offset_right = 470.0
 offset_bottom = 62.0
 text = "背包"
+tooltip_text = "打开背包"
 
 [node name="ShopBtn" type="Button" parent="TopBar"]
 layout_mode = 0
@@ -100,6 +104,7 @@ offset_top = 14.0
 offset_right = 550.0
 offset_bottom = 62.0
 text = "商店"
+tooltip_text = "打开商店"
 
 [node name="MapBtn" type="Button" parent="TopBar"]
 layout_mode = 0
@@ -108,6 +113,7 @@ offset_top = 14.0
 offset_right = 630.0
 offset_bottom = 62.0
 text = "地图"
+tooltip_text = "打开世界地图"
 
 [node name="CombatLabel" type="Label" parent="TopBar"]
 layout_mode = 0
@@ -115,7 +121,7 @@ offset_left = 324.0
 offset_top = 18.0
 offset_right = 560.0
 offset_bottom = 58.0
-text = "HP 88/88"
+text = "生命 88 / 88"
 vertical_alignment = 1
 
 [node name="OnlineLabel" type="Label" parent="TopBar"]
@@ -124,7 +130,7 @@ offset_left = 572.0
 offset_top = 18.0
 offset_right = 712.0
 offset_bottom = 58.0
-text = "在线: 1"
+text = "在线 1"
 vertical_alignment = 1
 
 [node name="HintLabel" type="Label" parent="TopBar"]
@@ -133,7 +139,7 @@ offset_left = 795.0
 offset_top = 20.0
 offset_right = 1159.0
 offset_bottom = 52.0
-text = "WASD / 摇杆 · 攻击/技能 · M 地图"
+text = "目标与操作提示"
 horizontal_alignment = 1
 vertical_alignment = 1
 justification_flags = 160
@@ -144,7 +150,7 @@ offset_left = 1100.0
 offset_top = 16.0
 offset_right = 1264.0
 offset_bottom = 56.0
-text = "萌酱"
+text = "旅者"
 horizontal_alignment = 1
 vertical_alignment = 1
 justification_flags = 160

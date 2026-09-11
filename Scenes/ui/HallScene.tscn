@@ -376,6 +376,18 @@ layout_mode = 2
 size_flags_vertical = 0
 theme_override_constants/separation = 4
 
+[node name="SectionTitle" type="Label" parent="MainContainer/MainShell/ContentStage/GameModesSection/SectionHeader"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 24
+text = "选择你的下一段冒险"
+
+[node name="SectionHint" type="Label" parent="MainContainer/MainShell/ContentStage/GameModesSection/SectionHeader"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.72, 0.67, 0.82, 1)
+theme_override_font_sizes/font_size = 14
+text = "单人探索随时开始；联机模式可与使用同一房间名的好友同行。"
+autowrap_mode = 2
+
 [node name="GameModesGrid" type="GridContainer" parent="MainContainer/MainShell/ContentStage/GameModesSection" unique_id=1646058291]
 layout_mode = 2
 size_flags_vertical = 3
@@ -416,18 +428,28 @@ stretch_mode = 5
 [node name="ModeTitle" type="Label" parent="MainContainer/MainShell/ContentStage/GameModesSection/GameModesGrid/OfflineModeCard/InnerVBox/OfflineCardContent" unique_id=1349629777]
 layout_mode = 2
 theme_override_font_sizes/font_size = 34
-text = "单机模式"
+text = "单人探索"
+horizontal_alignment = 1
+
+[node name="ModeDesc" type="Label" parent="MainContainer/MainShell/ContentStage/GameModesSection/GameModesGrid/OfflineModeCard/InnerVBox/OfflineCardContent"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.78, 0.72, 0.86, 1)
+theme_override_font_sizes/font_size = 15
+text = "独自进入萌域，推进主线、战斗与采集。"
+autowrap_mode = 2
 horizontal_alignment = 1
 
 [node name="EnterBtn" type="Button" parent="MainContainer/MainShell/ContentStage/GameModesSection/GameModesGrid/OfflineModeCard/InnerVBox/OfflineCardContent" unique_id=196795157]
 custom_minimum_size = Vector2(0, 56)
 layout_mode = 2
-text = "进入世界"
+text = "开始主线"
+tooltip_text = "进入单人大世界"
 
 [node name="Enter3DBtn" type="Button" parent="MainContainer/MainShell/ContentStage/GameModesSection/GameModesGrid/OfflineModeCard/InnerVBox/OfflineCardContent" unique_id=1223125727]
 custom_minimum_size = Vector2(0, 56)
 layout_mode = 2
-text = "进入 3D 世界（实验）"
+text = "体验 3D 世界（实验）"
+tooltip_text = "进入实验性 3D 场景"
 
 [node name="CloudModeCard" type="PanelContainer" parent="MainContainer/MainShell/ContentStage/GameModesSection/GameModesGrid" unique_id=1298441666]
 custom_minimum_size = Vector2(0, 500)
@@ -463,19 +485,28 @@ stretch_mode = 5
 [node name="ModeTitle" type="Label" parent="MainContainer/MainShell/ContentStage/GameModesSection/GameModesGrid/CloudModeCard/InnerVBox/CloudCardContent" unique_id=1870135605]
 layout_mode = 2
 theme_override_font_sizes/font_size = 34
-text = "联机模式"
+text = "好友联机"
+horizontal_alignment = 1
+
+[node name="ModeDesc" type="Label" parent="MainContainer/MainShell/ContentStage/GameModesSection/GameModesGrid/CloudModeCard/InnerVBox/CloudCardContent"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.70, 0.84, 0.98, 1)
+theme_override_font_sizes/font_size = 15
+text = "输入同一个房间名，即可与好友进入同一片世界。"
+autowrap_mode = 2
 horizontal_alignment = 1
 
 [node name="RoomEdit" type="LineEdit" parent="MainContainer/MainShell/ContentStage/GameModesSection/GameModesGrid/CloudModeCard/InnerVBox/CloudCardContent" unique_id=531885056]
 custom_minimum_size = Vector2(0, 52)
 layout_mode = 2
 text = "default"
-placeholder_text = "房间名（字母数字下划线）"
+placeholder_text = "输入房间名（字母、数字或下划线）"
 
 [node name="CloudBtn" type="Button" parent="MainContainer/MainShell/ContentStage/GameModesSection/GameModesGrid/CloudModeCard/InnerVBox/CloudCardContent" unique_id=1108712414]
 custom_minimum_size = Vector2(0, 56)
 layout_mode = 2
-text = "加入房间"
+text = "和好友一起进入"
+tooltip_text = "连接联机房间"
 
 [node name="FooterSection" type="HBoxContainer" parent="MainContainer/MainShell/ContentStage" unique_id=455757920]
 visible = false
