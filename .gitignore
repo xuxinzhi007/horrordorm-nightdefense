@@ -5,4 +5,11 @@ debug.log
 Assets/external
 .idea/
 addons/
-Assets/characters/coin
+
+# local asset archives: kept out of the game and out of git
+_attic/
+_sources/
+
+# build outputs
+apk/
+Assets/characters/
