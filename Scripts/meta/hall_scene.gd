@@ -936,6 +936,18 @@ func _refresh_hall_avatar(raw_url: String) -> void:
 
 
 func _show_hall_default_avatar() -> void:
+	## 与个人中心一致：无云端头像时显示当前职业立绘（取上半身做圆形头像）
+	var tex: Texture2D = load(CharacterBuild.class_portrait_path())
+	if tex != null and is_instance_valid(_avatar_texture_rect):
+		var at := AtlasTexture.new()
+		at.atlas = tex
+		var side: float = minf(tex.get_width(), tex.get_height() * 0.62)
+		at.region = Rect2(tex.get_width() * 0.5 - side * 0.5, 0, side, side)
+		if is_instance_valid(avatar_initial):
+			avatar_initial.visible = false
+		_avatar_texture_rect.texture = at
+		_avatar_texture_rect.visible = true
+		return
 	if is_instance_valid(avatar_initial):
 		avatar_initial.visible = true
 	if is_instance_valid(_avatar_texture_rect):

@@ -331,7 +331,7 @@ func _apply_responsive_layout(viewport_size: Vector2) -> void:
 	avatar_margin.add_theme_constant_override("margin_top", 4)
 	avatar_margin.add_theme_constant_override("margin_right", 4)
 	avatar_margin.add_theme_constant_override("margin_bottom", 4)
-	avatar.stretch_mode = TextureRect.STRETCH_SCALE
+	avatar.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 	player_info.add_theme_constant_override("separation", 2)
 	player_name_label.custom_minimum_size = Vector2(0, 22)
 	level_label.custom_minimum_size = Vector2(0, 18)
@@ -506,6 +506,9 @@ func _refresh() -> void:
 	points_value.text = str(CharacterBuild.unspent_points)
 	
 	class_label.text = CharacterBuild.class_display_name()
+	var portrait: Texture2D = load(CharacterBuild.class_portrait_path())
+	if portrait != null and is_instance_valid(avatar):
+		avatar.texture = portrait
 	level_label.text = "Lv. " + str(lv)
 	
 	hp_label.text = "生命：%d / %d" % [CharacterBuild.get_player_hp(), CharacterBuild.get_max_hp()]

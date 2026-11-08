@@ -218,6 +218,19 @@ func set_ranged_auto_lock(enabled: bool) -> void:
 	build_changed.emit()
 
 
+## 当前职业的立绘（ComfyUI 生成，个人中心/成长面板共用）
+func class_portrait_path() -> String:
+	match combat_class:
+		CLASS_ARCHER:
+			return "res://Assets/characters/portraits/archer.webp"
+		CLASS_MAGE:
+			return "res://Assets/characters/portraits/mage.webp"
+		CLASS_PRIEST:
+			return "res://Assets/characters/portraits/priest.webp"
+		_:
+			return "res://Assets/characters/portraits/warrior.webp"
+
+
 func class_display_name() -> String:
 	match combat_class:
 		CLASS_ARCHER:

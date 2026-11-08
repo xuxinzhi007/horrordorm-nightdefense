@@ -447,6 +447,18 @@ func _refresh_avatar_display() -> void:
 	_request_avatar(final_url)
 
 func _show_default_avatar() -> void:
+	## 没有云端头像时显示当前职业立绘（取上半身做圆形头像），而不是干巴巴的首字母
+	var tex: Texture2D = load(CharacterBuild.class_portrait_path())
+	if tex != null and is_instance_valid(_avatar_texture_rect):
+		var at := AtlasTexture.new()
+		at.atlas = tex
+		## 立绘是竖版（约 480x768），圆形头像取上部接近方形的区域（头部+肩）
+		var side: float = minf(tex.get_width(), tex.get_height() * 0.62)
+		at.region = Rect2(tex.get_width() * 0.5 - side * 0.5, 0, side, side)
+		avatar_initial.visible = false
+		_avatar_texture_rect.texture = at
+		_avatar_texture_rect.visible = true
+		return
 	avatar_initial.visible = true
 	if is_instance_valid(_avatar_texture_rect):
 		_avatar_texture_rect.visible = false
