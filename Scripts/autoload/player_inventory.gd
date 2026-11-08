@@ -18,17 +18,17 @@ const ITEM_DEFS: Dictionary = {
 	},
 	"forest_resin": {
 		"name": "林地树脂",
-		"icon_path": "res://Assets/characters/floor_decorations/草从.png",
+		"icon_path": "res://Assets/decorations/grass.webp",
 		"kind": "material"
 	},
 	"ancient_bone": {
 		"name": "古旧骨片",
-		"icon_path": "res://Assets/characters/floor_decorations/石头.png",
+		"icon_path": "res://Assets/decorations/rock.webp",
 		"kind": "material"
 	},
 	"coin": {
 		"name": "金币",
-		"icon_path": "res://Assets/ui/coin.png",
+		"icon_path": "res://Assets/ui/coin.webp",
 		"kind": "currency"
 	}
 }

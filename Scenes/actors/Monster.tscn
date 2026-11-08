@@ -1,7 +1,7 @@
 [gd_scene load_steps=5 format=3 uid="uid://c6kicar2fptxw"]
 
 [ext_resource type="Script" uid="uid://bcdwhf6pf11qn" path="res://Scripts/world/world_monster.gd" id="1_mon"]
-[ext_resource type="Texture2D" uid="uid://y2vlv7ibpq4g" path="res://Assets/characters/素材图.png" id="2_brqr3"]
+[ext_resource type="Texture2D" uid="uid://y2vlv7ibpq4g" path="res://Assets/characters/actor_sheet.png" id="2_brqr3"]
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_wqfq0"]
 atlas = ExtResource("2_brqr3")

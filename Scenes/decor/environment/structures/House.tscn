@@ -1,6 +1,6 @@
 [gd_scene load_steps=2 format=3 uid="uid://gmtfqjehhg8m"]
 
-[ext_resource type="Texture2D" uid="uid://b6g2y4f1bx74y" path="res://Assets/characters/npc房屋.png" id="1_house_tex"]
+[ext_resource type="Texture2D" uid="uid://b6g2y4f1bx74y" path="res://Assets/decorations/house.webp" id="1_house_tex"]
 
 [node name="HouseDecor" type="Node2D"]
 

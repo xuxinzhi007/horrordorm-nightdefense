@@ -5,7 +5,7 @@
 [ext_resource type="PackedScene" uid="uid://bre4q6rb67va0" path="res://Scenes/decor/environment/ground/GrassPit.tscn" id="3_grass_pit_scene"]
 [ext_resource type="PackedScene" uid="uid://dtm3s16wlb6m4" path="res://Scenes/decor/environment/ground/Rock.tscn" id="4_rock_scene"]
 [ext_resource type="PackedScene" uid="uid://e80qnht3636c" path="res://Scenes/decor/environment/water/Pond.tscn" id="5_pond_scene"]
-[ext_resource type="Texture2D" uid="uid://goc0wevltede" path="res://Assets/characters/floor_decorations/地皮.png" id="6_ground_tex"]
+[ext_resource type="Texture2D" uid="uid://goc0wevltede" path="res://Assets/decorations/ground_base.webp" id="6_ground_tex"]
 [ext_resource type="Script" uid="uid://dl77ai3yuvh5i" path="res://Scripts/world/map_meta.gd" id="7_map_meta"]
 [ext_resource type="Script" uid="uid://dm3htbndhxy5q" path="res://Scripts/world/map_gate.gd" id="8_map_gate"]
 

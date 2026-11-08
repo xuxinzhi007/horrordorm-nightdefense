@@ -74,7 +74,7 @@ region_enabled = true
 region_rect = Rect2(687, 307.5, 444, 435)
 
 [node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="Sprite2D"]
-scale = Vector2(0.442273, 0.442273)
+scale = Vector2(7.0178, 7.0178)
 sprite_frames = SubResource("SpriteFrames_hy4mo")
 autoplay = "default"
 frame_progress = 0.959663

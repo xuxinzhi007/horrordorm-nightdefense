@@ -1,6 +1,6 @@
 extends CharacterBody2D
 
-const _FALLBACK_CHARACTER_PATH := "res://Assets/characters/拿刀武夫.png"
+const _FALLBACK_CHARACTER_PATH := "res://Assets/characters/swordsman.webp"
 const _NAME_TO_HP_GAP := 3.0
 const _HP_TO_EXP_GAP := 2.0
 const _DEPTH_FOOT_OFFSET := 30.0

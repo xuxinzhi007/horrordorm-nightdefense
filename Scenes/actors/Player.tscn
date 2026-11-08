@@ -1,7 +1,7 @@
 [gd_scene load_steps=6 format=3 uid="uid://vcsrw0f8msx4"]
 
 [ext_resource type="Script" uid="uid://tvurlgvd2655" path="res://Scripts/player/player.gd" id="1_player"]
-[ext_resource type="Texture2D" uid="uid://b6e24puylyky2" path="res://Assets/characters/拿刀武夫.png" id="2_tex"]
+[ext_resource type="Texture2D" uid="uid://b6e24puylyky2" path="res://Assets/characters/swordsman.webp" id="2_tex"]
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_kyqiw"]
 atlas = ExtResource("2_tex")

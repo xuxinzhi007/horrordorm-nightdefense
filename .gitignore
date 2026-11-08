@@ -2,7 +2,6 @@
 .godot/
 /android/
 debug.log
-Assets/external
 .idea/
 addons/
 
@@ -12,4 +11,6 @@ _sources/
 
 # build outputs
 apk/
-Assets/characters/
+
+# generated coin frames, not source art
+Assets/characters/coin

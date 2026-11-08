@@ -1,10 +1,10 @@
 [gd_scene load_steps=13 format=4 uid="uid://worldscene"]
 
 [ext_resource type="Script" uid="uid://sp25v6etrg1i" path="res://Scripts/world/world_scene.gd" id="1_world"]
-[ext_resource type="Texture2D" uid="uid://dusukoclrnq2k" path="res://Assets/characters/floor_decorations/地皮1.png" id="4_wtwo3"]
+[ext_resource type="Texture2D" uid="uid://dusukoclrnq2k" path="res://Assets/decorations/ground_base_2.webp" id="4_wtwo3"]
 [ext_resource type="Script" uid="uid://bgtf6bdo8pgqx" path="res://Scripts/world/ground_tile_sprite.gd" id="10_ground_sprite"]
-[ext_resource type="Texture2D" uid="uid://8sj2ck3mb6eo" path="res://Assets/characters/传送门旋涡.png" id="11_xcq7c"]
-[ext_resource type="Texture2D" uid="uid://ceigqdxyxl0t5" path="res://Assets/characters/传送门门框.png" id="12_wqvqd"]
+[ext_resource type="Texture2D" uid="uid://8sj2ck3mb6eo" path="res://Assets/decorations/portal_vortex.webp" id="11_xcq7c"]
+[ext_resource type="Texture2D" uid="uid://ceigqdxyxl0t5" path="res://Assets/decorations/portal_frame.webp" id="12_wqvqd"]
 [ext_resource type="Script" uid="uid://c3mowtwth1qx0" path="res://Scripts/world/world_time_weather.gd" id="13_time_weather"]
 [ext_resource type="Script" uid="uid://bxasurvport01" path="res://Scripts/world/survivor_portal.gd" id="17_portal"]
 [ext_resource type="PackedScene" uid="uid://b63ef5sf5i3dr" path="res://Scenes/ui/WorldGameplayHud.tscn" id="18_world_hud"]

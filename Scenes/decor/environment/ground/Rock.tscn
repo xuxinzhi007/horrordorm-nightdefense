@@ -1,6 +1,6 @@
 [gd_scene load_steps=2 format=3 uid="uid://dtm3s16wlb6m4"]
 
-[ext_resource type="Texture2D" uid="uid://bkj0ypew4opai" path="res://Assets/characters/floor_decorations/石头.png" id="1_rock_tex"]
+[ext_resource type="Texture2D" uid="uid://bkj0ypew4opai" path="res://Assets/decorations/rock.webp" id="1_rock_tex"]
 
 [node name="RockDecor" type="Node2D"]
 

@@ -1,0 +1,49 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://Scripts/world/world_monster.gd" id="1_bas7t"]
+[ext_resource type="Texture2D" path="res://Assets/characters/actor_sheet.png" id="2_ch3gs"]
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_3famn"]
+atlas = ExtResource("2_ch3gs")
+region = Rect2(32, 128, 16, 16)
+
+[sub_resource type="SpriteFrames" id="SpriteFrames_1qdn4"]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_3famn")
+}],
+"loop": true,
+"name": &"default",
+"speed": 5.0
+}]
+
+[node name="SlimeBlue" type="Node2D" unique_id=593160891]
+script = ExtResource("1_bas7t")
+max_hp = 160
+reward_xp = 65
+move_speed = 74.0
+aggro_range = 380.0
+monster_display_name = "蓝史莱姆·精英"
+monster_level = 8
+
+[node name="SlimeRoot" type="Node2D" parent="." unique_id=447221121]
+
+[node name="BodySprite" type="Sprite2D" parent="SlimeRoot" unique_id=542821465]
+modulate = Color(1.25, 0.72, 0.72, 1)
+texture_filter = 1
+scale = Vector2(0.78, 0.78)
+offset = Vector2(0, -10)
+
+[node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="SlimeRoot/BodySprite" unique_id=815017031]
+scale = Vector2(8, 8)
+sprite_frames = SubResource("SpriteFrames_1qdn4")
+
+[node name="HpBar" type="ProgressBar" parent="." unique_id=1714165765]
+offset_left = -44.0
+offset_top = -64.0
+offset_right = 44.0
+offset_bottom = -46.0
+max_value = 40.0
+value = 40.0
+show_percentage = false

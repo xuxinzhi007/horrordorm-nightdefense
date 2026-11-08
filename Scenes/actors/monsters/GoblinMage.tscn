@@ -1,7 +1,7 @@
 [gd_scene load_steps=5 format=3 uid="uid://jyslq74e68q0"]
 
 [ext_resource type="Script" uid="uid://cxw7pjht85x3g" path="res://Scripts/world/spitter_monster.gd" id="1_script"]
-[ext_resource type="Texture2D" uid="uid://y2vlv7ibpq4g" path="res://Assets/characters/素材图.png" id="2_qe2ww"]
+[ext_resource type="Texture2D" uid="uid://y2vlv7ibpq4g" path="res://Assets/characters/actor_sheet.png" id="2_qe2ww"]
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_qc414"]
 atlas = ExtResource("2_qe2ww")

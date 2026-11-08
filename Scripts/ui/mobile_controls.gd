@@ -12,9 +12,9 @@ signal menu_pressed()
 const UiTheme := preload("res://Scripts/meta/ui_theme.gd")
 const _UI_ICON_TARGET_SIZE := 48
 const _DEFAULT_ICON_FALLBACK_PATH := "res://Assets/ui/icons/attack_warrior.svg"
-const _ATTACK_ICON_WARRIOR_PATH := "res://Assets/ui/upg_sword.png"
-const _ATTACK_ICON_ARCHER_PATH := "res://Assets/ui/bow.png"
-const _ATTACK_ICON_MAGE_PATH := "res://Assets/ui/upg_wand.png"
+const _ATTACK_ICON_WARRIOR_PATH := "res://Assets/ui/upg_sword.webp"
+const _ATTACK_ICON_ARCHER_PATH := "res://Assets/ui/bow.webp"
+const _ATTACK_ICON_MAGE_PATH := "res://Assets/ui/upg_wand.webp"
 const _ATTACK_ICON_PRIEST_PATH := "res://Assets/ui/icons/attack_priest.svg"
 const _SKILL1_ICON_WARRIOR_PATH := "res://Assets/ui/icons/skill_lance.svg"
 const _SKILL1_ICON_ARCHER_PATH := "res://Assets/ui/icons/skill_arc.svg"
