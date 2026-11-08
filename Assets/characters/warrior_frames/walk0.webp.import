@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://bipualuk8or7q"
-path="res://.godot/imported/mode_cloud.svg-707b29430bfed9c7b49b9830ef43bd82.ctex"
+uid="uid://d2ofvodjj54vn"
+path="res://.godot/imported/walk0.webp-cbed1b44903dc46a77d1e5166e35143d.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://Assets/ui/icons/mode_cloud.svg"
-dest_files=["res://.godot/imported/mode_cloud.svg-707b29430bfed9c7b49b9830ef43bd82.ctex"]
+source_file="res://Assets/characters/warrior_frames/walk0.webp"
+dest_files=["res://.godot/imported/walk0.webp-cbed1b44903dc46a77d1e5166e35143d.ctex"]
 
 [params]
 
@@ -38,6 +38,3 @@ process/hdr_as_srgb=false
 process/hdr_clamp_exposure=false
 process/size_limit=0
 detect_3d/compress_to=1
-svg/scale=2.0
-editor/scale_with_editor_scale=false
-editor/convert_colors_with_editor_theme=false

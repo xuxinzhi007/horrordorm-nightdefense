@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://d1tkla7yflu8b"
-path="res://.godot/imported/icon_axe.svg-a276e767f1c0889c81f09c6f23b26f9c.ctex"
+uid="uid://dif7v4iagbl8l"
+path="res://.godot/imported/icon_sword.webp-a8da00a953263b9788492587e70a5085.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://Assets/ui/icons/icon_axe.svg"
-dest_files=["res://.godot/imported/icon_axe.svg-a276e767f1c0889c81f09c6f23b26f9c.ctex"]
+source_file="res://Assets/ui/icons/icon_sword.webp"
+dest_files=["res://.godot/imported/icon_sword.webp-a8da00a953263b9788492587e70a5085.ctex"]
 
 [params]
 
@@ -38,6 +38,3 @@ process/hdr_as_srgb=false
 process/hdr_clamp_exposure=false
 process/size_limit=0
 detect_3d/compress_to=1
-svg/scale=1.0
-editor/scale_with_editor_scale=false
-editor/convert_colors_with_editor_theme=false

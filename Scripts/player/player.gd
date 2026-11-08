@@ -289,7 +289,19 @@ func _setup_visuals() -> void:
 ## 之前所有职业都用场景里的 swordsman 单帧，进世界看不出职业区别。
 ## scale 按贴图实际高度对齐 character_target_height；_base_scale/_initial_scale
 ## 在 _ready 里于本函数之后记录，攻击 squash/头顶 UI 都会自动跟随。
+const _ANIM_IDLE := &"idle"
+const _ANIM_WALK := &"walk"
+const _ANIM_ATTACK := &"attack"
+const _WARRIOR_FRAMES_DIR := "res://Assets/characters/warrior_frames/"
+
+var _frame_anim_attack_playing: bool = false
+
+
 func _apply_class_visual(anim_spr: AnimatedSprite2D) -> void:
+	## 战士：序列帧（idle/walk/attack，ControlNet+IPAdapter 生成）；其它职业：立绘单帧
+	if CharacterBuild.combat_class == CharacterBuild.CLASS_WARRIOR \
+			and _setup_warrior_frame_anims(anim_spr):
+		return
 	var tex: Texture2D = load(CharacterBuild.class_portrait_path())
 	if tex == null:
 		return  # 加载失败保持场景里的 swordsman
@@ -304,6 +316,65 @@ func _apply_class_visual(anim_spr: AnimatedSprite2D) -> void:
 	var h: float = maxf(1.0, float(tex.get_height()))
 	var s: float = clampf(character_target_height / h, 0.08, 3.0)
 	anim_spr.scale = Vector2.ONE * s
+
+
+## 战士序列帧：idle 1 帧 / walk 4 帧（往返循环）/ attack 3 帧（不循环）。
+## 帧画布统一 512x768 且脚底对齐，播放不会跳动。
+func _setup_warrior_frame_anims(anim_spr: AnimatedSprite2D) -> bool:
+	var idle: Texture2D = load(_WARRIOR_FRAMES_DIR + "idle.webp")
+	if idle == null:
+		return false
+	var sf := SpriteFrames.new()
+	sf.add_animation(_ANIM_IDLE)
+	sf.add_frame(_ANIM_IDLE, idle)
+	sf.set_animation_speed(_ANIM_IDLE, 2.0)
+	sf.set_animation_loop(_ANIM_IDLE, true)
+
+	sf.add_animation(_ANIM_WALK)
+	for f in ["walk0", "walk1", "walk2", "walk1"]:
+		var t: Texture2D = load(_WARRIOR_FRAMES_DIR + f + ".webp")
+		if t == null:
+			return false
+		sf.add_frame(_ANIM_WALK, t)
+	sf.set_animation_speed(_ANIM_WALK, 8.0)
+	sf.set_animation_loop(_ANIM_WALK, true)
+
+	sf.add_animation(_ANIM_ATTACK)
+	for f in ["atk0", "atk1", "atk2"]:
+		var t: Texture2D = load(_WARRIOR_FRAMES_DIR + f + ".webp")
+		if t == null:
+			return false
+		sf.add_frame(_ANIM_ATTACK, t)
+	sf.set_animation_speed(_ANIM_ATTACK, 14.0)
+	sf.set_animation_loop(_ANIM_ATTACK, false)
+
+	anim_spr.sprite_frames = sf
+	anim_spr.animation = _ANIM_IDLE
+	anim_spr.play()
+	anim_spr.centered = true
+	var s: float = clampf(character_target_height / maxf(1.0, float(idle.get_height())), 0.08, 3.0)
+	anim_spr.scale = Vector2.ONE * s
+	if not anim_spr.animation_finished.is_connected(_on_attack_frames_finished):
+		anim_spr.animation_finished.connect(_on_attack_frames_finished)
+	return true
+
+
+func _on_attack_frames_finished() -> void:
+	_frame_anim_attack_playing = false
+
+
+## 移动时切 walk，停下切 idle（攻击帧播放中不打断）
+func _update_locomotion_anim() -> void:
+	if _frame_anim_attack_playing:
+		return
+	var anim := get_node_or_null("AnimatedSprite2D") as AnimatedSprite2D
+	if anim == null or anim.sprite_frames == null:
+		return
+	if not anim.sprite_frames.has_animation(_ANIM_WALK):
+		return
+	var want: StringName = _ANIM_WALK if velocity.length_squared() > 400.0 else _ANIM_IDLE
+	if anim.animation != want or not anim.is_playing():
+		anim.play(want)
 
 
 func _refresh_overhead_layout() -> void:
@@ -425,6 +496,7 @@ func _physics_process(_delta: float) -> void:
 	velocity = input_dir * move_speed * CharacterBuild.move_speed_multiplier()
 	move_and_slide()
 	_update_facing(velocity.x)
+	_update_locomotion_anim()
 
 	if WorldNetwork.is_cloud() and str(name) == WorldNetwork.cloud_my_user_id:
 		WorldNetwork.send_cloud_move(global_position)
@@ -501,6 +573,12 @@ func play_attack_animation(attack_dir: Vector2 = Vector2.ZERO) -> void:
 	var spr := _get_visual_node()
 	if not is_instance_valid(spr):
 		return
+	## 战士序列帧：播 attack 动画（animation_finished 后自动回 idle/walk）
+	if spr is AnimatedSprite2D:
+		var aspr := spr as AnimatedSprite2D
+		if aspr.sprite_frames != null and aspr.sprite_frames.has_animation(_ANIM_ATTACK):
+			_frame_anim_attack_playing = true
+			aspr.play(_ANIM_ATTACK)
 	var lunge_dir := attack_dir.normalized() if attack_dir.length_squared() > 0.01 else Vector2(1.0, 0.0)
 	var lunge := lunge_dir * 14.0
 	if is_instance_valid(_anim_tween):

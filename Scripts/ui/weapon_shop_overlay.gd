@@ -7,7 +7,7 @@ const SHOP_WEAPONS: Array[Dictionary] = [
 	{
 		"id": "weapon:轻剑",
 		"name": "轻剑",
-		"path": "res://Assets/ui/icons/icon_sword.svg",
+		"path": "res://Assets/ui/icons/icon_sword.webp",
 		"class": CharacterBuild.CLASS_WARRIOR,
 		"costs": [
 			{"id": "slime_gel", "name": "史莱姆凝胶", "count": 10}
@@ -16,7 +16,7 @@ const SHOP_WEAPONS: Array[Dictionary] = [
 	{
 		"id": "weapon:武器战斧",
 		"name": "武器战斧",
-		"path": "res://Assets/ui/icons/icon_axe.svg",
+		"path": "res://Assets/ui/icons/icon_axe.webp",
 		"class": CharacterBuild.CLASS_WARRIOR,
 		"costs": [
 			{"id": "slime_gel", "name": "史莱姆凝胶", "count": 16},
@@ -26,7 +26,7 @@ const SHOP_WEAPONS: Array[Dictionary] = [
 	{
 		"id": "weapon:法杖",
 		"name": "法杖",
-		"path": "res://Assets/ui/icons/icon_staff.svg",
+		"path": "res://Assets/ui/icons/icon_staff.webp",
 		"class": CharacterBuild.CLASS_MAGE,
 		"costs": [
 			{"id": "slime_gel", "name": "史莱姆凝胶", "count": 12},
