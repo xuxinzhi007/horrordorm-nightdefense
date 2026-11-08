@@ -245,6 +245,7 @@ func _setup_visuals() -> void:
 	if anim_spr != null:
 		anim_spr.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 		anim_spr.z_index = 1
+		_apply_class_visual(anim_spr)
 		var tint_anim := Color.WHITE.lerp(player_color, character_color_tint_strength)
 		anim_spr.modulate = tint_anim
 	else:
@@ -282,6 +283,27 @@ func _setup_visuals() -> void:
 
 
 ## 头顶 UI 使用稳定锚点：基于静态贴图尺寸 + 初始缩放，避免攻击动画的 offset/scale 抖动传导到 UI。
+
+
+## 按当前职业换玩家立绘（ComfyUI 生成的四职业图，Assets/characters/portraits/）。
+## 之前所有职业都用场景里的 swordsman 单帧，进世界看不出职业区别。
+## scale 按贴图实际高度对齐 character_target_height；_base_scale/_initial_scale
+## 在 _ready 里于本函数之后记录，攻击 squash/头顶 UI 都会自动跟随。
+func _apply_class_visual(anim_spr: AnimatedSprite2D) -> void:
+	var tex: Texture2D = load(CharacterBuild.class_portrait_path())
+	if tex == null:
+		return  # 加载失败保持场景里的 swordsman
+	var sf := SpriteFrames.new()
+	sf.add_animation(&"default")
+	sf.add_frame(&"default", tex)
+	anim_spr.sprite_frames = sf
+	anim_spr.animation = &"default"
+	anim_spr.frame = 0
+	anim_spr.play()
+	anim_spr.centered = true
+	var h: float = maxf(1.0, float(tex.get_height()))
+	var s: float = clampf(character_target_height / h, 0.08, 3.0)
+	anim_spr.scale = Vector2.ONE * s
 
 
 func _refresh_overhead_layout() -> void:
