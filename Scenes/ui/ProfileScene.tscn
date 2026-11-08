@@ -1,4 +1,4 @@
-[gd_scene load_steps=4 format=3 uid="uid://crtxdrhtfmjyn"]
+[gd_scene load_steps=20 format=3 uid="uid://crtxdrhtfmjyn"]
 
 [ext_resource type="Script" path="res://Scripts/meta/profile_scene.gd" id="1_profile"]
 [ext_resource type="Shader" path="res://Shaders/gradient_bg.gdshader" id="2_shader"]
@@ -6,7 +6,285 @@
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_gradient"]
 shader = ExtResource("2_shader")
 shader_parameter/color_top = Color(0.048, 0.034, 0.102, 1)
-shader_parameter/color_bottom = Color(0.053, 0.120, 0.224, 1)
+shader_parameter/color_bottom = Color(0.053, 0.12, 0.224, 1)
+
+[sub_resource type="StyleBoxFlat" id="SBF_header"]
+content_margin_left = 18.0
+content_margin_top = 12.0
+content_margin_right = 18.0
+content_margin_bottom = 12.0
+bg_color = Color(0.07, 0.055, 0.145, 0.72)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.56, 0.4, 0.84, 0.2)
+corner_radius_top_left = 18
+corner_radius_top_right = 18
+corner_radius_bottom_right = 18
+corner_radius_bottom_left = 18
+shadow_color = Color(0, 0, 0, 0.28)
+shadow_size = 14
+shadow_offset = Vector2(0, 6)
+
+[sub_resource type="StyleBoxFlat" id="SBF_card"]
+content_margin_left = 0.0
+content_margin_top = 0.0
+content_margin_right = 0.0
+content_margin_bottom = 0.0
+bg_color = Color(0.078, 0.062, 0.148, 0.82)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.62, 0.5, 0.92, 0.18)
+corner_radius_top_left = 20
+corner_radius_top_right = 20
+corner_radius_bottom_right = 20
+corner_radius_bottom_left = 20
+shadow_color = Color(0.24, 0.12, 0.44, 0.22)
+shadow_size = 18
+shadow_offset = Vector2(0, 8)
+
+[sub_resource type="StyleBoxFlat" id="SBF_inner"]
+content_margin_left = 0.0
+content_margin_top = 0.0
+content_margin_right = 0.0
+content_margin_bottom = 0.0
+bg_color = Color(0.118, 0.094, 0.208, 0.72)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.7, 0.58, 0.98, 0.12)
+corner_radius_top_left = 14
+corner_radius_top_right = 14
+corner_radius_bottom_right = 14
+corner_radius_bottom_left = 14
+
+[sub_resource type="StyleBoxFlat" id="SBF_stat"]
+content_margin_left = 0.0
+content_margin_top = 0.0
+content_margin_right = 0.0
+content_margin_bottom = 0.0
+bg_color = Color(0.135, 0.11, 0.235, 0.62)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.34, 0.82, 1, 0.16)
+corner_radius_top_left = 14
+corner_radius_top_right = 14
+corner_radius_bottom_right = 14
+corner_radius_bottom_left = 14
+
+[sub_resource type="StyleBoxFlat" id="SBF_primary_normal"]
+content_margin_left = 18.0
+content_margin_top = 12.0
+content_margin_right = 18.0
+content_margin_bottom = 12.0
+bg_color = Color(0.478, 0.318, 0.776, 1)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.73, 0.58, 0.94, 0.55)
+corner_radius_top_left = 14
+corner_radius_top_right = 14
+corner_radius_bottom_right = 14
+corner_radius_bottom_left = 14
+shadow_color = Color(0.48, 0.28, 0.86, 0.4)
+shadow_size = 12
+shadow_offset = Vector2(0, 4)
+
+[sub_resource type="StyleBoxFlat" id="SBF_primary_hover"]
+content_margin_left = 18.0
+content_margin_top = 12.0
+content_margin_right = 18.0
+content_margin_bottom = 12.0
+bg_color = Color(0.56, 0.4, 0.86, 1)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.98, 0.58, 0.74, 0.6)
+corner_radius_top_left = 14
+corner_radius_top_right = 14
+corner_radius_bottom_right = 14
+corner_radius_bottom_left = 14
+shadow_color = Color(0.56, 0.34, 0.94, 0.5)
+shadow_size = 16
+shadow_offset = Vector2(0, 5)
+
+[sub_resource type="StyleBoxFlat" id="SBF_primary_pressed"]
+content_margin_left = 18.0
+content_margin_top = 12.0
+content_margin_right = 18.0
+content_margin_bottom = 12.0
+bg_color = Color(0.36, 0.22, 0.6, 1)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.73, 0.58, 0.94, 0.4)
+corner_radius_top_left = 14
+corner_radius_top_right = 14
+corner_radius_bottom_right = 14
+corner_radius_bottom_left = 14
+
+[sub_resource type="StyleBoxFlat" id="SBF_ghost_normal"]
+content_margin_left = 16.0
+content_margin_top = 11.0
+content_margin_right = 16.0
+content_margin_bottom = 11.0
+bg_color = Color(0.16, 0.13, 0.26, 0.68)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.65, 0.61, 0.78, 0.22)
+corner_radius_top_left = 14
+corner_radius_top_right = 14
+corner_radius_bottom_right = 14
+corner_radius_bottom_left = 14
+
+[sub_resource type="StyleBoxFlat" id="SBF_ghost_hover"]
+content_margin_left = 16.0
+content_margin_top = 11.0
+content_margin_right = 16.0
+content_margin_bottom = 11.0
+bg_color = Color(0.24, 0.19, 0.38, 0.86)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.73, 0.58, 0.94, 0.45)
+corner_radius_top_left = 14
+corner_radius_top_right = 14
+corner_radius_bottom_right = 14
+corner_radius_bottom_left = 14
+
+[sub_resource type="StyleBoxFlat" id="SBF_ghost_pressed"]
+content_margin_left = 16.0
+content_margin_top = 11.0
+content_margin_right = 16.0
+content_margin_bottom = 11.0
+bg_color = Color(0.12, 0.1, 0.2, 0.9)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.56, 0.4, 0.84, 0.4)
+corner_radius_top_left = 14
+corner_radius_top_right = 14
+corner_radius_bottom_right = 14
+corner_radius_bottom_left = 14
+
+[sub_resource type="StyleBoxFlat" id="SBF_icon_normal"]
+content_margin_left = 10.0
+content_margin_top = 10.0
+content_margin_right = 10.0
+content_margin_bottom = 10.0
+bg_color = Color(0.16, 0.13, 0.26, 0.66)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.65, 0.61, 0.78, 0.22)
+corner_radius_top_left = 14
+corner_radius_top_right = 14
+corner_radius_bottom_right = 14
+corner_radius_bottom_left = 14
+
+[sub_resource type="StyleBoxFlat" id="SBF_icon_hover"]
+content_margin_left = 10.0
+content_margin_top = 10.0
+content_margin_right = 10.0
+content_margin_bottom = 10.0
+bg_color = Color(0.26, 0.2, 0.42, 0.9)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.98, 0.58, 0.74, 0.45)
+corner_radius_top_left = 14
+corner_radius_top_right = 14
+corner_radius_bottom_right = 14
+corner_radius_bottom_left = 14
+
+[sub_resource type="StyleBoxFlat" id="SBF_tab_normal"]
+content_margin_left = 14.0
+content_margin_top = 10.0
+content_margin_right = 14.0
+content_margin_bottom = 10.0
+bg_color = Color(0.13, 0.11, 0.22, 0.55)
+corner_radius_top_left = 12
+corner_radius_top_right = 12
+corner_radius_bottom_right = 12
+corner_radius_bottom_left = 12
+
+[sub_resource type="StyleBoxFlat" id="SBF_tab_hover"]
+content_margin_left = 14.0
+content_margin_top = 10.0
+content_margin_right = 14.0
+content_margin_bottom = 10.0
+bg_color = Color(0.2, 0.16, 0.32, 0.78)
+corner_radius_top_left = 12
+corner_radius_top_right = 12
+corner_radius_bottom_right = 12
+corner_radius_bottom_left = 12
+
+[sub_resource type="StyleBoxFlat" id="SBF_tab_active"]
+content_margin_left = 14.0
+content_margin_top = 10.0
+content_margin_right = 14.0
+content_margin_bottom = 10.0
+bg_color = Color(0.478, 0.318, 0.776, 1)
+border_width_bottom = 2
+border_color = Color(0.34, 0.82, 1, 0.85)
+corner_radius_top_left = 12
+corner_radius_top_right = 12
+corner_radius_bottom_right = 12
+corner_radius_bottom_left = 12
+shadow_color = Color(0.48, 0.28, 0.86, 0.35)
+shadow_size = 10
+shadow_offset = Vector2(0, 3)
+
+[sub_resource type="StyleBoxFlat" id="SBF_avatar"]
+bg_color = Color(0.42, 0.26, 0.7, 1)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.73, 0.58, 0.94, 0.6)
+corner_radius_top_left = 78
+corner_radius_top_right = 78
+corner_radius_bottom_right = 78
+corner_radius_bottom_left = 78
+shadow_color = Color(0.56, 0.34, 0.94, 0.45)
+shadow_size = 20
+shadow_offset = Vector2(0, 8)
+
+[sub_resource type="StyleBoxFlat" id="SBF_progress_bg"]
+bg_color = Color(0.1, 0.08, 0.18, 0.9)
+corner_radius_top_left = 8
+corner_radius_top_right = 8
+corner_radius_bottom_right = 8
+corner_radius_bottom_left = 8
+
+[sub_resource type="StyleBoxFlat" id="SBF_progress_fill"]
+bg_color = Color(0.34, 0.82, 1, 1)
+corner_radius_top_left = 8
+corner_radius_top_right = 8
+corner_radius_bottom_right = 8
+corner_radius_bottom_left = 8
+shadow_color = Color(0.34, 0.82, 1, 0.45)
+shadow_size = 8
+shadow_offset = Vector2(0, 0)
+
+[sub_resource type="StyleBoxLine" id="SBL_divider"]
+color = Color(0.65, 0.61, 0.78, 0.16)
+thickness = 1
 
 [node name="ProfileScene" type="Control"]
 layout_mode = 3
@@ -42,25 +320,34 @@ layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
-offset_left = 28.0
-offset_top = 28.0
-offset_right = -28.0
-offset_bottom = -28.0
+offset_left = 32.0
+offset_top = 26.0
+offset_right = -32.0
+offset_bottom = -22.0
 grow_horizontal = 2
 grow_vertical = 2
-theme_override_constants/separation = 18
+theme_override_constants/separation = 14
 
 [node name="HeaderBar" type="PanelContainer" parent="MainContainer"]
+custom_minimum_size = Vector2(0, 84)
 layout_mode = 2
+theme_override_styles/panel = SubResource("SBF_header")
 
 [node name="HeaderContent" type="HBoxContainer" parent="MainContainer/HeaderBar"]
 layout_mode = 2
 theme_override_constants/separation = 16
 
 [node name="BackBtn" type="Button" parent="MainContainer/HeaderBar/HeaderContent"]
-custom_minimum_size = Vector2(52, 52)
+custom_minimum_size = Vector2(48, 48)
 layout_mode = 2
-text = "返回"
+size_flags_vertical = 4
+focus_mode = 0
+theme_override_colors/font_color = Color(0.96, 0.94, 1, 1)
+theme_override_constants/icon_max_width = 22
+theme_override_styles/normal = SubResource("SBF_icon_normal")
+theme_override_styles/hover = SubResource("SBF_icon_hover")
+theme_override_styles/pressed = SubResource("SBF_ghost_pressed")
+tooltip_text = "返回大厅 (Esc)"
 
 [node name="TitleBlock" type="VBoxContainer" parent="MainContainer/HeaderBar/HeaderContent"]
 layout_mode = 2
@@ -69,257 +356,344 @@ theme_override_constants/separation = 2
 
 [node name="TitleEyebrow" type="Label" parent="MainContainer/HeaderBar/HeaderContent/TitleBlock"]
 layout_mode = 2
+theme_override_colors/font_color = Color(0.73, 0.58, 0.94, 1)
+theme_override_font_sizes/font_size = 11
 text = "PROFILE OVERVIEW"
 
 [node name="TitleLabel" type="Label" parent="MainContainer/HeaderBar/HeaderContent/TitleBlock"]
 layout_mode = 2
+theme_override_colors/font_color = Color(0.96, 0.94, 1, 1)
+theme_override_font_sizes/font_size = 28
 text = "个人中心"
 
 [node name="TitleHint" type="Label" parent="MainContainer/HeaderBar/HeaderContent/TitleBlock"]
 layout_mode = 2
-text = "统一展示账号、成长状态与常用设置。"
+theme_override_colors/font_color = Color(0.65, 0.61, 0.78, 1)
+theme_override_font_sizes/font_size = 13
+text = "账号、成长状态与常用设置集中在这里。"
+autowrap_mode = 3
 
 [node name="HeaderStatus" type="Label" parent="MainContainer/HeaderBar/HeaderContent"]
 layout_mode = 2
+size_flags_vertical = 4
+theme_override_colors/font_color = Color(0.34, 0.82, 1, 1)
+theme_override_font_sizes/font_size = 12
 text = "在线"
 horizontal_alignment = 2
-vertical_alignment = 1
 
 [node name="BodyShell" type="BoxContainer" parent="MainContainer"]
 layout_mode = 2
-size_flags_horizontal = 3
 size_flags_vertical = 3
 theme_override_constants/separation = 18
 
 [node name="IdentityCard" type="PanelContainer" parent="MainContainer/BodyShell"]
-custom_minimum_size = Vector2(420, 0)
+custom_minimum_size = Vector2(384, 0)
 layout_mode = 2
-size_flags_vertical = 3
+theme_override_styles/panel = SubResource("SBF_card")
 
 [node name="IdentityMargin" type="MarginContainer" parent="MainContainer/BodyShell/IdentityCard"]
 layout_mode = 2
-theme_override_constants/margin_left = 22
-theme_override_constants/margin_top = 22
-theme_override_constants/margin_right = 22
-theme_override_constants/margin_bottom = 22
+theme_override_constants/margin_left = 20
+theme_override_constants/margin_top = 18
+theme_override_constants/margin_right = 18
+theme_override_constants/margin_bottom = 18
 
 [node name="IdentityContent" type="VBoxContainer" parent="MainContainer/BodyShell/IdentityCard/IdentityMargin"]
 layout_mode = 2
-theme_override_constants/separation = 18
+theme_override_constants/separation = 16
 
 [node name="IdentityTop" type="HBoxContainer" parent="MainContainer/BodyShell/IdentityCard/IdentityMargin/IdentityContent"]
 layout_mode = 2
 theme_override_constants/separation = 16
 
 [node name="AvatarStack" type="Control" parent="MainContainer/BodyShell/IdentityCard/IdentityMargin/IdentityContent/IdentityTop"]
-custom_minimum_size = Vector2(112, 112)
+custom_minimum_size = Vector2(132, 132)
 layout_mode = 2
+size_flags_vertical = 4
 
 [node name="AvatarCircle" type="Panel" parent="MainContainer/BodyShell/IdentityCard/IdentityMargin/IdentityContent/IdentityTop/AvatarStack"]
 layout_mode = 1
-anchors_preset = 8
-anchor_left = 0.5
-anchor_top = 0.5
-anchor_right = 0.5
-anchor_bottom = 0.5
-offset_left = -44.0
-offset_top = -44.0
-offset_right = 44.0
-offset_bottom = 44.0
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
+theme_override_styles/panel = SubResource("SBF_avatar")
 
 [node name="AvatarInitial" type="Label" parent="MainContainer/BodyShell/IdentityCard/IdentityMargin/IdentityContent/IdentityTop/AvatarStack/AvatarCircle"]
 layout_mode = 1
-anchors_preset = 8
-anchor_left = 0.5
-anchor_top = 0.5
-anchor_right = 0.5
-anchor_bottom = 0.5
-offset_left = -20.0
-offset_top = -24.0
-offset_right = 20.0
-offset_bottom = 24.0
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_font_sizes/font_size = 52
 text = "M"
 horizontal_alignment = 1
 vertical_alignment = 1
 
 [node name="VIPBadge" type="Label" parent="MainContainer/BodyShell/IdentityCard/IdentityMargin/IdentityContent/IdentityTop/AvatarStack"]
-layout_mode = 0
-offset_left = 56.0
-offset_top = 72.0
-offset_right = 110.0
-offset_bottom = 98.0
+layout_mode = 1
+anchors_preset = 3
+anchor_left = 1.0
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = -52.0
+offset_top = -22.0
+offset_right = 4.0
+offset_bottom = 4.0
+grow_horizontal = 0
+grow_vertical = 0
+theme_override_colors/font_color = Color(0.05, 0.04, 0.1, 1)
+theme_override_font_sizes/font_size = 11
 text = "VIP"
+horizontal_alignment = 1
+vertical_alignment = 1
 
 [node name="IdentityMeta" type="VBoxContainer" parent="MainContainer/BodyShell/IdentityCard/IdentityMargin/IdentityContent/IdentityTop"]
 layout_mode = 2
 size_flags_horizontal = 3
-theme_override_constants/separation = 4
+size_flags_vertical = 4
+theme_override_constants/separation = 6
 
 [node name="PlayerName" type="Label" parent="MainContainer/BodyShell/IdentityCard/IdentityMargin/IdentityContent/IdentityTop/IdentityMeta"]
 layout_mode = 2
+theme_override_colors/font_color = Color(0.96, 0.94, 1, 1)
+theme_override_font_sizes/font_size = 26
 text = "萌星旅人"
+autowrap_mode = 3
 
 [node name="PlayerUID" type="Label" parent="MainContainer/BodyShell/IdentityCard/IdentityMargin/IdentityContent/IdentityTop/IdentityMeta"]
 layout_mode = 2
+mouse_filter = 0
+theme_override_colors/font_color = Color(0.34, 0.82, 1, 1)
+theme_override_font_sizes/font_size = 13
 text = "账号 #10001"
+tooltip_text = "点击复制账号编号"
 
 [node name="ProfileTagline" type="Label" parent="MainContainer/BodyShell/IdentityCard/IdentityMargin/IdentityContent/IdentityTop/IdentityMeta"]
 layout_mode = 2
+theme_override_colors/font_color = Color(0.65, 0.61, 0.78, 1)
+theme_override_font_sizes/font_size = 13
 text = "签名会显示在这里"
 autowrap_mode = 3
 
+[node name="Divider" type="HSeparator" parent="MainContainer/BodyShell/IdentityCard/IdentityMargin/IdentityContent"]
+layout_mode = 2
+theme_override_styles/separator = SubResource("SBL_divider")
+
 [node name="ContactCard" type="PanelContainer" parent="MainContainer/BodyShell/IdentityCard/IdentityMargin/IdentityContent"]
 layout_mode = 2
+theme_override_styles/panel = SubResource("SBF_inner")
 
 [node name="ContactMargin" type="MarginContainer" parent="MainContainer/BodyShell/IdentityCard/IdentityMargin/IdentityContent/ContactCard"]
 layout_mode = 2
-theme_override_constants/margin_left = 16
-theme_override_constants/margin_top = 16
-theme_override_constants/margin_right = 16
-theme_override_constants/margin_bottom = 16
+theme_override_constants/margin_left = 14
+theme_override_constants/margin_top = 12
+theme_override_constants/margin_right = 14
+theme_override_constants/margin_bottom = 12
 
 [node name="ContactContent" type="VBoxContainer" parent="MainContainer/BodyShell/IdentityCard/IdentityMargin/IdentityContent/ContactCard/ContactMargin"]
 layout_mode = 2
-theme_override_constants/separation = 10
+theme_override_constants/separation = 2
 
 [node name="EmailLabel" type="Label" parent="MainContainer/BodyShell/IdentityCard/IdentityMargin/IdentityContent/ContactCard/ContactMargin/ContactContent"]
 layout_mode = 2
+theme_override_colors/font_color = Color(0.65, 0.61, 0.78, 1)
+theme_override_font_sizes/font_size = 11
 text = "邮箱"
 
 [node name="EmailValue" type="Label" parent="MainContainer/BodyShell/IdentityCard/IdentityMargin/IdentityContent/ContactCard/ContactMargin/ContactContent"]
 layout_mode = 2
+theme_override_colors/font_color = Color(0.96, 0.94, 1, 1)
+theme_override_font_sizes/font_size = 14
 text = "-"
 autowrap_mode = 3
 
+[node name="ContactGap" type="Control" parent="MainContainer/BodyShell/IdentityCard/IdentityMargin/IdentityContent/ContactCard/ContactMargin/ContactContent"]
+custom_minimum_size = Vector2(0, 8)
+layout_mode = 2
+mouse_filter = 2
+
 [node name="JoinLabel" type="Label" parent="MainContainer/BodyShell/IdentityCard/IdentityMargin/IdentityContent/ContactCard/ContactMargin/ContactContent"]
 layout_mode = 2
+theme_override_colors/font_color = Color(0.65, 0.61, 0.78, 1)
+theme_override_font_sizes/font_size = 11
 text = "注册时间"
 
 [node name="JoinValue" type="Label" parent="MainContainer/BodyShell/IdentityCard/IdentityMargin/IdentityContent/ContactCard/ContactMargin/ContactContent"]
 layout_mode = 2
+theme_override_colors/font_color = Color(0.96, 0.94, 1, 1)
+theme_override_font_sizes/font_size = 14
 text = "-"
+autowrap_mode = 3
+
 [node name="QuickStats" type="GridContainer" parent="MainContainer/BodyShell/IdentityCard/IdentityMargin/IdentityContent"]
 layout_mode = 2
-size_flags_horizontal = 3
-theme_override_constants/h_separation = 10
-theme_override_constants/v_separation = 10
+theme_override_constants/h_separation = 12
+theme_override_constants/v_separation = 12
 columns = 2
 
 [node name="CoinsCard" type="PanelContainer" parent="MainContainer/BodyShell/IdentityCard/IdentityMargin/IdentityContent/QuickStats"]
-custom_minimum_size = Vector2(132, 82)
+custom_minimum_size = Vector2(0, 76)
 layout_mode = 2
 size_flags_horizontal = 3
+theme_override_styles/panel = SubResource("SBF_stat")
 
 [node name="CoinsBox" type="VBoxContainer" parent="MainContainer/BodyShell/IdentityCard/IdentityMargin/IdentityContent/QuickStats/CoinsCard"]
 layout_mode = 2
-size_flags_horizontal = 3
+theme_override_constants/separation = 2
 alignment = 1
 
 [node name="CoinsTitle" type="Label" parent="MainContainer/BodyShell/IdentityCard/IdentityMargin/IdentityContent/QuickStats/CoinsCard/CoinsBox"]
 layout_mode = 2
+theme_override_colors/font_color = Color(0.65, 0.61, 0.78, 1)
+theme_override_font_sizes/font_size = 11
 text = "资产"
 horizontal_alignment = 1
 
 [node name="CoinsValue" type="Label" parent="MainContainer/BodyShell/IdentityCard/IdentityMargin/IdentityContent/QuickStats/CoinsCard/CoinsBox"]
 layout_mode = 2
+theme_override_colors/font_color = Color(1, 0.84, 0.44, 1)
+theme_override_font_sizes/font_size = 22
 text = "0"
 horizontal_alignment = 1
 
 [node name="SignInCard" type="PanelContainer" parent="MainContainer/BodyShell/IdentityCard/IdentityMargin/IdentityContent/QuickStats"]
-custom_minimum_size = Vector2(132, 82)
+custom_minimum_size = Vector2(0, 76)
 layout_mode = 2
 size_flags_horizontal = 3
+theme_override_styles/panel = SubResource("SBF_stat")
 
 [node name="SignInBox" type="VBoxContainer" parent="MainContainer/BodyShell/IdentityCard/IdentityMargin/IdentityContent/QuickStats/SignInCard"]
 layout_mode = 2
-size_flags_horizontal = 3
+theme_override_constants/separation = 2
 alignment = 1
 
 [node name="SignInTitle" type="Label" parent="MainContainer/BodyShell/IdentityCard/IdentityMargin/IdentityContent/QuickStats/SignInCard/SignInBox"]
 layout_mode = 2
+theme_override_colors/font_color = Color(0.65, 0.61, 0.78, 1)
+theme_override_font_sizes/font_size = 11
 text = "签到"
 horizontal_alignment = 1
 
 [node name="SignInValue" type="Label" parent="MainContainer/BodyShell/IdentityCard/IdentityMargin/IdentityContent/QuickStats/SignInCard/SignInBox"]
 layout_mode = 2
+theme_override_colors/font_color = Color(0.2, 0.8, 0.44, 1)
+theme_override_font_sizes/font_size = 22
 text = "未同步"
 horizontal_alignment = 1
 
 [node name="FriendsCard" type="PanelContainer" parent="MainContainer/BodyShell/IdentityCard/IdentityMargin/IdentityContent/QuickStats"]
-custom_minimum_size = Vector2(132, 82)
+custom_minimum_size = Vector2(0, 76)
 layout_mode = 2
 size_flags_horizontal = 3
+theme_override_styles/panel = SubResource("SBF_stat")
 
 [node name="FriendsBox" type="VBoxContainer" parent="MainContainer/BodyShell/IdentityCard/IdentityMargin/IdentityContent/QuickStats/FriendsCard"]
 layout_mode = 2
-size_flags_horizontal = 3
+theme_override_constants/separation = 2
 alignment = 1
 
 [node name="FriendsTitle" type="Label" parent="MainContainer/BodyShell/IdentityCard/IdentityMargin/IdentityContent/QuickStats/FriendsCard/FriendsBox"]
 layout_mode = 2
+theme_override_colors/font_color = Color(0.65, 0.61, 0.78, 1)
+theme_override_font_sizes/font_size = 11
 text = "社交"
 horizontal_alignment = 1
 
 [node name="FriendsValue" type="Label" parent="MainContainer/BodyShell/IdentityCard/IdentityMargin/IdentityContent/QuickStats/FriendsCard/FriendsBox"]
 layout_mode = 2
+theme_override_colors/font_color = Color(0.34, 0.82, 1, 1)
+theme_override_font_sizes/font_size = 22
 text = "0"
 horizontal_alignment = 1
 
 [node name="VipStateCard" type="PanelContainer" parent="MainContainer/BodyShell/IdentityCard/IdentityMargin/IdentityContent/QuickStats"]
-custom_minimum_size = Vector2(132, 82)
+custom_minimum_size = Vector2(0, 76)
 layout_mode = 2
 size_flags_horizontal = 3
+theme_override_styles/panel = SubResource("SBF_stat")
 
 [node name="VipStateBox" type="VBoxContainer" parent="MainContainer/BodyShell/IdentityCard/IdentityMargin/IdentityContent/QuickStats/VipStateCard"]
 layout_mode = 2
-size_flags_horizontal = 3
+theme_override_constants/separation = 2
 alignment = 1
 
 [node name="VipStateTitle" type="Label" parent="MainContainer/BodyShell/IdentityCard/IdentityMargin/IdentityContent/QuickStats/VipStateCard/VipStateBox"]
 layout_mode = 2
+theme_override_colors/font_color = Color(0.65, 0.61, 0.78, 1)
+theme_override_font_sizes/font_size = 11
 text = "会员"
 horizontal_alignment = 1
 
 [node name="VipStateValue" type="Label" parent="MainContainer/BodyShell/IdentityCard/IdentityMargin/IdentityContent/QuickStats/VipStateCard/VipStateBox"]
 layout_mode = 2
+theme_override_colors/font_color = Color(0.98, 0.58, 0.74, 1)
+theme_override_font_sizes/font_size = 22
 text = "标准"
 horizontal_alignment = 1
 
-[node name="ActionButtons" type="VBoxContainer" parent="MainContainer/BodyShell/IdentityCard/IdentityMargin/IdentityContent"]
+[node name="ActionButtons" type="HBoxContainer" parent="MainContainer/BodyShell/IdentityCard/IdentityMargin/IdentityContent"]
 layout_mode = 2
 theme_override_constants/separation = 10
 
 [node name="EditProfileBtn" type="Button" parent="MainContainer/BodyShell/IdentityCard/IdentityMargin/IdentityContent/ActionButtons"]
+custom_minimum_size = Vector2(0, 46)
 layout_mode = 2
+size_flags_horizontal = 3
+focus_mode = 0
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_constants/icon_max_width = 18
+theme_override_font_sizes/font_size = 15
+theme_override_styles/normal = SubResource("SBF_primary_normal")
+theme_override_styles/hover = SubResource("SBF_primary_hover")
+theme_override_styles/pressed = SubResource("SBF_primary_pressed")
 text = "编辑资料"
 
 [node name="SecurityBtn" type="Button" parent="MainContainer/BodyShell/IdentityCard/IdentityMargin/IdentityContent/ActionButtons"]
+custom_minimum_size = Vector2(0, 46)
 layout_mode = 2
+size_flags_horizontal = 3
+focus_mode = 0
+theme_override_colors/font_color = Color(0.96, 0.94, 1, 1)
+theme_override_constants/icon_max_width = 18
+theme_override_font_sizes/font_size = 14
+theme_override_styles/normal = SubResource("SBF_ghost_normal")
+theme_override_styles/hover = SubResource("SBF_ghost_hover")
+theme_override_styles/pressed = SubResource("SBF_ghost_pressed")
 text = "账号安全"
 
 [node name="BackHallBtn" type="Button" parent="MainContainer/BodyShell/IdentityCard/IdentityMargin/IdentityContent/ActionButtons"]
+custom_minimum_size = Vector2(0, 46)
 layout_mode = 2
+size_flags_horizontal = 3
+focus_mode = 0
+theme_override_colors/font_color = Color(0.65, 0.61, 0.78, 1)
+theme_override_constants/icon_max_width = 18
+theme_override_font_sizes/font_size = 14
+theme_override_styles/normal = SubResource("SBF_ghost_normal")
+theme_override_styles/hover = SubResource("SBF_ghost_hover")
+theme_override_styles/pressed = SubResource("SBF_ghost_pressed")
 text = "返回大厅"
 
 [node name="DetailColumn" type="VBoxContainer" parent="MainContainer/BodyShell"]
 layout_mode = 2
 size_flags_horizontal = 3
-size_flags_vertical = 3
-theme_override_constants/separation = 18
+theme_override_constants/separation = 16
 
 [node name="GrowthCard" type="PanelContainer" parent="MainContainer/BodyShell/DetailColumn"]
 layout_mode = 2
+theme_override_styles/panel = SubResource("SBF_card")
 
 [node name="GrowthMargin" type="MarginContainer" parent="MainContainer/BodyShell/DetailColumn/GrowthCard"]
 layout_mode = 2
-theme_override_constants/margin_left = 22
-theme_override_constants/margin_top = 22
-theme_override_constants/margin_right = 22
-theme_override_constants/margin_bottom = 22
+theme_override_constants/margin_left = 20
+theme_override_constants/margin_top = 18
+theme_override_constants/margin_right = 20
+theme_override_constants/margin_bottom = 18
 
 [node name="GrowthContent" type="VBoxContainer" parent="MainContainer/BodyShell/DetailColumn/GrowthCard/GrowthMargin"]
 layout_mode = 2
@@ -327,6 +701,7 @@ theme_override_constants/separation = 14
 
 [node name="GrowthHeader" type="HBoxContainer" parent="MainContainer/BodyShell/DetailColumn/GrowthCard/GrowthMargin/GrowthContent"]
 layout_mode = 2
+theme_override_constants/separation = 12
 
 [node name="GrowthTitleBlock" type="VBoxContainer" parent="MainContainer/BodyShell/DetailColumn/GrowthCard/GrowthMargin/GrowthContent/GrowthHeader"]
 layout_mode = 2
@@ -335,25 +710,37 @@ theme_override_constants/separation = 2
 
 [node name="GrowthEyebrow" type="Label" parent="MainContainer/BodyShell/DetailColumn/GrowthCard/GrowthMargin/GrowthContent/GrowthHeader/GrowthTitleBlock"]
 layout_mode = 2
+theme_override_colors/font_color = Color(0.73, 0.58, 0.94, 1)
+theme_override_font_sizes/font_size = 11
 text = "GROWTH STATUS"
 
 [node name="GrowthTitle" type="Label" parent="MainContainer/BodyShell/DetailColumn/GrowthCard/GrowthMargin/GrowthContent/GrowthHeader/GrowthTitleBlock"]
 layout_mode = 2
+theme_override_colors/font_color = Color(0.96, 0.94, 1, 1)
+theme_override_font_sizes/font_size = 19
 text = "成长进度"
 
 [node name="GrowthHint" type="Label" parent="MainContainer/BodyShell/DetailColumn/GrowthCard/GrowthMargin/GrowthContent/GrowthHeader/GrowthTitleBlock"]
 layout_mode = 2
-text = "优先读取登录态中的等级与经验字段。"
+theme_override_colors/font_color = Color(0.65, 0.61, 0.78, 1)
+theme_override_font_sizes/font_size = 12
+text = "读取登录态中的等级与经验字段。"
+autowrap_mode = 3
 
 [node name="LevelBadge" type="Label" parent="MainContainer/BodyShell/DetailColumn/GrowthCard/GrowthMargin/GrowthContent/GrowthHeader"]
 layout_mode = 2
+size_flags_vertical = 4
+theme_override_colors/font_color = Color(1, 0.84, 0.44, 1)
+theme_override_font_sizes/font_size = 26
 text = "Lv.1"
 horizontal_alignment = 2
-vertical_alignment = 1
 
 [node name="LevelProgress" type="ProgressBar" parent="MainContainer/BodyShell/DetailColumn/GrowthCard/GrowthMargin/GrowthContent"]
+custom_minimum_size = Vector2(0, 14)
 layout_mode = 2
-value = 12.0
+theme_override_styles/background = SubResource("SBF_progress_bg")
+theme_override_styles/fill = SubResource("SBF_progress_fill")
+value = 25.0
 show_percentage = false
 
 [node name="GrowthMeta" type="HBoxContainer" parent="MainContainer/BodyShell/DetailColumn/GrowthCard/GrowthMargin/GrowthContent"]
@@ -361,96 +748,143 @@ layout_mode = 2
 theme_override_constants/separation = 12
 
 [node name="ExpCard" type="PanelContainer" parent="MainContainer/BodyShell/DetailColumn/GrowthCard/GrowthMargin/GrowthContent/GrowthMeta"]
+custom_minimum_size = Vector2(0, 70)
 layout_mode = 2
 size_flags_horizontal = 3
+theme_override_styles/panel = SubResource("SBF_inner")
 
 [node name="ExpBox" type="VBoxContainer" parent="MainContainer/BodyShell/DetailColumn/GrowthCard/GrowthMargin/GrowthContent/GrowthMeta/ExpCard"]
 layout_mode = 2
+theme_override_constants/separation = 2
 alignment = 1
 
 [node name="ExpTitle" type="Label" parent="MainContainer/BodyShell/DetailColumn/GrowthCard/GrowthMargin/GrowthContent/GrowthMeta/ExpCard/ExpBox"]
 layout_mode = 2
+theme_override_colors/font_color = Color(0.65, 0.61, 0.78, 1)
+theme_override_font_sizes/font_size = 11
 text = "累计经验"
 horizontal_alignment = 1
 
 [node name="ExpValue" type="Label" parent="MainContainer/BodyShell/DetailColumn/GrowthCard/GrowthMargin/GrowthContent/GrowthMeta/ExpCard/ExpBox"]
 layout_mode = 2
+theme_override_colors/font_color = Color(0.96, 0.94, 1, 1)
+theme_override_font_sizes/font_size = 22
 text = "0"
 horizontal_alignment = 1
 
 [node name="NextLevelCard" type="PanelContainer" parent="MainContainer/BodyShell/DetailColumn/GrowthCard/GrowthMargin/GrowthContent/GrowthMeta"]
+custom_minimum_size = Vector2(0, 70)
 layout_mode = 2
 size_flags_horizontal = 3
+theme_override_styles/panel = SubResource("SBF_inner")
 
 [node name="NextLevelBox" type="VBoxContainer" parent="MainContainer/BodyShell/DetailColumn/GrowthCard/GrowthMargin/GrowthContent/GrowthMeta/NextLevelCard"]
 layout_mode = 2
+theme_override_constants/separation = 2
 alignment = 1
 
 [node name="NextLevelTitle" type="Label" parent="MainContainer/BodyShell/DetailColumn/GrowthCard/GrowthMargin/GrowthContent/GrowthMeta/NextLevelCard/NextLevelBox"]
 layout_mode = 2
+theme_override_colors/font_color = Color(0.65, 0.61, 0.78, 1)
+theme_override_font_sizes/font_size = 11
 text = "下级阈值"
 horizontal_alignment = 1
 
 [node name="NextLevelValue" type="Label" parent="MainContainer/BodyShell/DetailColumn/GrowthCard/GrowthMargin/GrowthContent/GrowthMeta/NextLevelCard/NextLevelBox"]
 layout_mode = 2
+theme_override_colors/font_color = Color(0.96, 0.94, 1, 1)
+theme_override_font_sizes/font_size = 22
 text = "-"
 horizontal_alignment = 1
 
 [node name="TabSection" type="PanelContainer" parent="MainContainer/BodyShell/DetailColumn"]
 layout_mode = 2
 size_flags_vertical = 3
+theme_override_styles/panel = SubResource("SBF_card")
 
 [node name="TabSectionMargin" type="MarginContainer" parent="MainContainer/BodyShell/DetailColumn/TabSection"]
 layout_mode = 2
-theme_override_constants/margin_left = 22
-theme_override_constants/margin_top = 22
-theme_override_constants/margin_right = 22
-theme_override_constants/margin_bottom = 22
+theme_override_constants/margin_left = 18
+theme_override_constants/margin_top = 16
+theme_override_constants/margin_right = 18
+theme_override_constants/margin_bottom = 18
 
 [node name="TabSectionContent" type="VBoxContainer" parent="MainContainer/BodyShell/DetailColumn/TabSection/TabSectionMargin"]
 layout_mode = 2
-size_flags_vertical = 3
 theme_override_constants/separation = 14
 
 [node name="TabButtons" type="HBoxContainer" parent="MainContainer/BodyShell/DetailColumn/TabSection/TabSectionMargin/TabSectionContent"]
 layout_mode = 2
-theme_override_constants/separation = 10
+theme_override_constants/separation = 8
 
 [node name="TabProfile" type="Button" parent="MainContainer/BodyShell/DetailColumn/TabSection/TabSectionMargin/TabSectionContent/TabButtons"]
+custom_minimum_size = Vector2(0, 42)
 layout_mode = 2
 size_flags_horizontal = 3
+focus_mode = 0
+theme_override_colors/font_color = Color(0.65, 0.61, 0.78, 1)
+theme_override_font_sizes/font_size = 15
+theme_override_styles/normal = SubResource("SBF_tab_normal")
+theme_override_styles/hover = SubResource("SBF_tab_hover")
+theme_override_styles/pressed = SubResource("SBF_tab_active")
 text = "资料"
 
 [node name="TabAchievements" type="Button" parent="MainContainer/BodyShell/DetailColumn/TabSection/TabSectionMargin/TabSectionContent/TabButtons"]
+custom_minimum_size = Vector2(0, 42)
 layout_mode = 2
 size_flags_horizontal = 3
+focus_mode = 0
+theme_override_colors/font_color = Color(0.65, 0.61, 0.78, 1)
+theme_override_font_sizes/font_size = 15
+theme_override_styles/normal = SubResource("SBF_tab_normal")
+theme_override_styles/hover = SubResource("SBF_tab_hover")
+theme_override_styles/pressed = SubResource("SBF_tab_active")
 text = "成长"
 
 [node name="TabCollections" type="Button" parent="MainContainer/BodyShell/DetailColumn/TabSection/TabSectionMargin/TabSectionContent/TabButtons"]
+custom_minimum_size = Vector2(0, 42)
 layout_mode = 2
 size_flags_horizontal = 3
+focus_mode = 0
+theme_override_colors/font_color = Color(0.65, 0.61, 0.78, 1)
+theme_override_font_sizes/font_size = 15
+theme_override_styles/normal = SubResource("SBF_tab_normal")
+theme_override_styles/hover = SubResource("SBF_tab_hover")
+theme_override_styles/pressed = SubResource("SBF_tab_active")
 text = "收藏"
 
 [node name="TabSettings" type="Button" parent="MainContainer/BodyShell/DetailColumn/TabSection/TabSectionMargin/TabSectionContent/TabButtons"]
+custom_minimum_size = Vector2(0, 42)
 layout_mode = 2
 size_flags_horizontal = 3
+focus_mode = 0
+theme_override_colors/font_color = Color(0.65, 0.61, 0.78, 1)
+theme_override_font_sizes/font_size = 15
+theme_override_styles/normal = SubResource("SBF_tab_normal")
+theme_override_styles/hover = SubResource("SBF_tab_hover")
+theme_override_styles/pressed = SubResource("SBF_tab_active")
 text = "设置"
 
 [node name="TabContent" type="PanelContainer" parent="MainContainer/BodyShell/DetailColumn/TabSection/TabSectionMargin/TabSectionContent"]
+custom_minimum_size = Vector2(0, 180)
 layout_mode = 2
 size_flags_vertical = 3
+theme_override_styles/panel = SubResource("SBF_inner")
 
 [node name="TabContentScroll" type="ScrollContainer" parent="MainContainer/BodyShell/DetailColumn/TabSection/TabSectionMargin/TabSectionContent/TabContent"]
 layout_mode = 2
-size_flags_horizontal = 3
 size_flags_vertical = 3
+horizontal_scroll_mode = 0
+vertical_scroll_mode = 1
 
 [node name="TabContentContainer" type="VBoxContainer" parent="MainContainer/BodyShell/DetailColumn/TabSection/TabSectionMargin/TabSectionContent/TabContent/TabContentScroll"]
 layout_mode = 2
 size_flags_horizontal = 3
-theme_override_constants/separation = 12
+theme_override_constants/separation = 10
 
 [node name="FooterLabel" type="Label" parent="MainContainer"]
 layout_mode = 2
-text = "moe world profile deck"
+theme_override_colors/font_color = Color(0.65, 0.61, 0.78, 0.7)
+theme_override_font_sizes/font_size = 11
+text = "moe world · profile deck"
 horizontal_alignment = 1

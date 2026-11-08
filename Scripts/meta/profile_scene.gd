@@ -47,6 +47,9 @@ var _gradient_phase: float = 0.0
 var _avatar_texture_rect: TextureRect
 var _avatar_request: HTTPRequest
 var _avatar_request_serial: int = 0
+var _main_margin: MarginContainer
+var _tab_content_scroll: ScrollContainer
+var _uid_toast_tween: Tween
 
 func _ready() -> void:
 	_ensure_viewport_scroller()
@@ -56,16 +59,21 @@ func _ready() -> void:
 	_setup_tabs()
 	_load_player_data()
 	_select_tab("profile")
+	_setup_interactions()
 	get_tree().root.size_changed.connect(_on_window_resized)
 	_on_window_resized()
 	_play_intro_animation()
 	SceneTransition.fade_in()
 
+## A ScrollContainer owns its child's rect, so offsets on MainContainer are
+## ignored. Wrapping it in a MarginContainer is what actually gives the layout
+## a gutter on every window size.
 func _ensure_viewport_scroller() -> void:
-	if main_container.get_parent() is ScrollContainer:
+	if main_container.get_parent() is MarginContainer:
 		return
 	var original_index := main_container.get_index()
 	remove_child(main_container)
+
 	var scroller := ScrollContainer.new()
 	scroller.name = "MainScroller"
 	scroller.set_anchors_preset(Control.PRESET_FULL_RECT)
@@ -75,10 +83,18 @@ func _ensure_viewport_scroller() -> void:
 	scroller.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	add_child(scroller)
 	move_child(scroller, original_index)
-	scroller.add_child(main_container)
+
+	var margin := MarginContainer.new()
+	margin.name = "MainMargin"
+	margin.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	scroller.add_child(margin)
+
+	margin.add_child(main_container)
 	main_container.set_anchors_preset(Control.PRESET_FULL_RECT)
 	main_container.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	main_container.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	_main_margin = margin
+
 
 func _process(delta: float) -> void:
 	_gradient_phase = wrapf(_gradient_phase + delta * 0.06, 0.0, 1.0)
@@ -169,7 +185,7 @@ func _setup_buttons() -> void:
 	back_hall_btn.pressed.connect(_go_back_to_hall)
 	edit_profile_btn.pressed.connect(_on_edit_profile)
 	security_btn.pressed.connect(_on_security)
-	_apply_button_icon(back_btn, _ICON_BACK_PATH, "返回")
+	_apply_button_icon(back_btn, _ICON_BACK_PATH, "", true)
 	_apply_button_icon(back_hall_btn, _ICON_EXIT_PATH, "返回大厅")
 	_apply_button_icon(edit_profile_btn, _ICON_EDIT_PATH, "编辑资料")
 	_apply_button_icon(security_btn, _ICON_SECURITY_PATH, "账号安全")
@@ -178,10 +194,10 @@ func _setup_buttons() -> void:
 		btn.mouse_exited.connect(func() -> void: _on_button_hover_exit(btn))
 
 
-func _apply_button_icon(btn: Button, path: String, fallback_text: String) -> void:
+func _apply_button_icon(btn: Button, path: String, fallback_text: String, icon_only: bool = false) -> void:
 	if not is_instance_valid(btn):
 		return
-	btn.text = fallback_text
+	btn.text = "" if icon_only else fallback_text
 	if ResourceLoader.exists(path):
 		var tex: Texture2D = load(path) as Texture2D
 		if tex != null:
@@ -209,23 +225,42 @@ func _select_tab(tab_name: String) -> void:
 		"settings":
 			_mark_active_tab(tab_settings)
 			_show_settings_content()
+	_animate_tab_change()
+
+
+## New content drops in instead of popping; the scroll position also resets so
+## switching tabs never lands mid-list.
+func _animate_tab_change() -> void:
+	if is_instance_valid(_tab_content_scroll):
+		_tab_content_scroll.scroll_vertical = 0
+	var target: Control = tab_content_container
+	if not is_instance_valid(target):
+		return
+	target.modulate.a = 0.0
+	target.position.y = 8.0
+	var tween := create_tween().set_parallel(true).set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_CUBIC)
+	tween.tween_property(target, "modulate:a", 1.0, 0.18)
+	tween.tween_property(target, "position:y", 0.0, 0.22)
+
 
 func _reset_tab_button_styles() -> void:
 	for btn in [tab_profile, tab_achievements, tab_collections, tab_settings]:
-		btn.remove_theme_color_override("font_color")
-		btn.remove_theme_stylebox_override("normal")
-		btn.remove_theme_stylebox_override("hover")
-		btn.remove_theme_stylebox_override("pressed")
-		btn.add_theme_stylebox_override("normal", UiTheme.modern_glass_card(18, 0.68))
-		btn.add_theme_stylebox_override("hover", UiTheme.modern_glass_card(18, 0.78))
-		btn.add_theme_stylebox_override("pressed", UiTheme.modern_glass_card(18, 0.82))
+		btn.add_theme_stylebox_override("normal", UiTheme.modern_glass_card(12, 0.55))
+		btn.add_theme_stylebox_override("hover", UiTheme.modern_glass_card(12, 0.78))
+		btn.add_theme_stylebox_override("pressed", UiTheme.modern_glass_card(12, 0.82))
 		btn.add_theme_color_override("font_color", UiTheme.Colors.TEXT_MUTED)
 
+
 func _mark_active_tab(btn: Button) -> void:
+	var active_style := UiTheme.modern_primary_button_normal(12)
+	active_style.border_width_bottom = 2
+	active_style.border_color = Color(
+		UiTheme.Colors.ACCENT_CYAN.r, UiTheme.Colors.ACCENT_CYAN.g, UiTheme.Colors.ACCENT_CYAN.b, 0.85)
 	btn.add_theme_color_override("font_color", UiTheme.Colors.TEXT_MAIN)
-	btn.add_theme_stylebox_override("normal", UiTheme.modern_primary_button_normal(18))
-	btn.add_theme_stylebox_override("hover", UiTheme.modern_primary_button_hover(18))
-	btn.add_theme_stylebox_override("pressed", UiTheme.modern_primary_button_pressed(18))
+	btn.add_theme_stylebox_override("normal", active_style)
+	btn.add_theme_stylebox_override("hover", UiTheme.modern_primary_button_hover(12))
+	btn.add_theme_stylebox_override("pressed", UiTheme.modern_primary_button_pressed(12))
+
 
 func _clear_tab_content() -> void:
 	for child in tab_content_container.get_children():
@@ -306,12 +341,10 @@ func _add_state_card(title: String, body: String) -> void:
 	card.add_child(margin)
 	tab_content_container.add_child(card)
 
+## Colours only. Every panel and button style comes from ProfileScene.tscn now,
+## so the design lives in one place instead of two competing ones.
 func _apply_theme() -> void:
 	var theme_obj := Theme.new()
-	theme_obj.set_stylebox("normal", "Button", UiTheme.modern_primary_button_normal(20))
-	theme_obj.set_stylebox("hover", "Button", UiTheme.modern_primary_button_hover(20))
-	theme_obj.set_stylebox("pressed", "Button", UiTheme.modern_primary_button_pressed(20))
-	theme_obj.set_stylebox("panel", "PanelContainer", UiTheme.modern_glass_card(24, 0.92))
 	theme_obj.set_color("font_color", "Button", UiTheme.Colors.TEXT_MAIN)
 	theme_obj.set_color("font_color", "Label", UiTheme.Colors.TEXT_MAIN)
 	self.theme = theme_obj
@@ -320,68 +353,63 @@ func _apply_theme() -> void:
 	header_status.add_theme_color_override("font_color", UiTheme.Colors.ACCENT_CYAN)
 	footer_label.add_theme_color_override("font_color", UiTheme.Colors.TEXT_MUTED)
 	profile_tagline.add_theme_color_override("font_color", UiTheme.Colors.TEXT_MUTED)
-	var avatar_style := StyleBoxFlat.new()
-	avatar_style.bg_color = UiTheme.Colors.PRIMARY
-	avatar_style.corner_radius_top_left = 44
-	avatar_style.corner_radius_top_right = 44
-	avatar_style.corner_radius_bottom_left = 44
-	avatar_style.corner_radius_bottom_right = 44
-	avatar_style.shadow_color = Color(UiTheme.Colors.PRIMARY.r, UiTheme.Colors.PRIMARY.g, UiTheme.Colors.PRIMARY.b, 0.28)
-	avatar_style.shadow_size = 16
-	avatar_style.shadow_offset = Vector2(0, 6)
-	avatar_circle.add_theme_stylebox_override("panel", avatar_style)
+	player_uid.add_theme_color_override("font_color", UiTheme.Colors.ACCENT_CYAN)
 	var progress_bg := StyleBoxFlat.new()
 	progress_bg.bg_color = Color(0.10, 0.08, 0.18, 0.9)
-	progress_bg.corner_radius_top_left = 10
-	progress_bg.corner_radius_top_right = 10
-	progress_bg.corner_radius_bottom_left = 10
-	progress_bg.corner_radius_bottom_right = 10
+	progress_bg.set_corner_radius_all(8)
 	level_progress.add_theme_stylebox_override("background", progress_bg)
 	var progress_fill := StyleBoxFlat.new()
 	progress_fill.bg_color = UiTheme.Colors.ACCENT_CYAN
-	progress_fill.corner_radius_top_left = 10
-	progress_fill.corner_radius_top_right = 10
-	progress_fill.corner_radius_bottom_left = 10
-	progress_fill.corner_radius_bottom_right = 10
+	progress_fill.set_corner_radius_all(8)
+	progress_fill.shadow_color = Color(
+		UiTheme.Colors.ACCENT_CYAN.r, UiTheme.Colors.ACCENT_CYAN.g, UiTheme.Colors.ACCENT_CYAN.b, 0.45)
+	progress_fill.shadow_size = 8
 	level_progress.add_theme_stylebox_override("fill", progress_fill)
-	for node_path in ["BodyShell/IdentityCard/IdentityMargin/IdentityContent/ContactCard", "BodyShell/DetailColumn/GrowthCard/GrowthMargin/GrowthContent/GrowthMeta/ExpCard", "BodyShell/DetailColumn/GrowthCard/GrowthMargin/GrowthContent/GrowthMeta/NextLevelCard", "BodyShell/IdentityCard/IdentityMargin/IdentityContent/QuickStats/CoinsCard", "BodyShell/IdentityCard/IdentityMargin/IdentityContent/QuickStats/SignInCard", "BodyShell/IdentityCard/IdentityMargin/IdentityContent/QuickStats/FriendsCard", "BodyShell/IdentityCard/IdentityMargin/IdentityContent/QuickStats/VipStateCard"]:
-		var card := main_container.get_node_or_null(node_path) as PanelContainer
-		if is_instance_valid(card):
-			card.add_theme_stylebox_override("panel", UiTheme.modern_glass_card(18, 0.82))
+
 
 func _on_window_resized() -> void:
 	var screen_size := get_viewport().get_visible_rect().size
 	var margins := UiTheme.responsive_main_column_margins(screen_size)
-	main_container.offset_left = margins["left"]
-	main_container.offset_right = margins["right"]
-	main_container.offset_top = margins["top"]
-	main_container.offset_bottom = margins["bottom"]
-	main_container.custom_minimum_size = Vector2(maxf(320.0, screen_size.x - float(margins["left"]) - absf(float(margins["right"]))), 0.0)
-	var scale_factor := UiTheme.responsive_ui_font_scale(screen_size)
-	title_label.add_theme_font_size_override("font_size", int(26 * scale_factor))
-	player_name.add_theme_font_size_override("font_size", int(24 * scale_factor))
-	player_uid.add_theme_font_size_override("font_size", int(15 * scale_factor))
-	profile_tagline.add_theme_font_size_override("font_size", int(14 * scale_factor))
-	level_badge.add_theme_font_size_override("font_size", int(22 * scale_factor))
-	exp_value.add_theme_font_size_override("font_size", int(22 * scale_factor))
-	next_level_value.add_theme_font_size_override("font_size", int(22 * scale_factor))
-	coins_value.add_theme_font_size_override("font_size", int(20 * scale_factor))
-	signin_value.add_theme_font_size_override("font_size", int(20 * scale_factor))
-	friends_value.add_theme_font_size_override("font_size", int(20 * scale_factor))
-	vip_state_value.add_theme_font_size_override("font_size", int(20 * scale_factor))
+	# responsive_main_column_margins can collapse to zero on a 1280-wide window,
+	# which would let the cards touch the screen edge. Enforce a real gutter.
+	var side := maxf(26.0, absf(float(margins["left"])))
+	var pad_y := maxf(18.0, absf(float(margins["top"])))
+	if is_instance_valid(_main_margin):
+		_main_margin.add_theme_constant_override("margin_left", int(side))
+		_main_margin.add_theme_constant_override("margin_right", int(side))
+		_main_margin.add_theme_constant_override("margin_top", int(pad_y))
+		_main_margin.add_theme_constant_override("margin_bottom", int(pad_y))
+	main_container.offset_left = 0.0
+	main_container.offset_top = 0.0
+	main_container.offset_right = 0.0
+	main_container.offset_bottom = 0.0
+	main_container.custom_minimum_size = Vector2(320.0, 0.0)
+
+	var s := UiTheme.responsive_ui_font_scale(screen_size)
+	title_label.add_theme_font_size_override("font_size", int(28 * s))
+	player_name.add_theme_font_size_override("font_size", int(26 * s))
+	player_uid.add_theme_font_size_override("font_size", int(13 * s))
+	profile_tagline.add_theme_font_size_override("font_size", int(13 * s))
+	level_badge.add_theme_font_size_override("font_size", int(26 * s))
+	exp_value.add_theme_font_size_override("font_size", int(22 * s))
+	next_level_value.add_theme_font_size_override("font_size", int(22 * s))
+	for value_label in [coins_value, signin_value, friends_value, vip_state_value]:
+		value_label.add_theme_font_size_override("font_size", int(22 * s))
+	for tab in [tab_profile, tab_achievements, tab_collections, tab_settings]:
+		tab.add_theme_font_size_override("font_size", int(15 * s))
+
 	var compact_layout := screen_size.x < 1080.0
 	body_shell.vertical = compact_layout
+	body_shell.add_theme_constant_override("separation", 14 if compact_layout else 18)
 	if compact_layout:
 		identity_card.custom_minimum_size = Vector2(0, 0)
 		identity_card.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	else:
-		identity_card.custom_minimum_size = Vector2(420, 0)
-		identity_card.size_flags_horizontal = 0
+		identity_card.custom_minimum_size = Vector2(384, 0)
+		identity_card.size_flags_horizontal = Control.SIZE_FILL
 	detail_column.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	if compact_layout:
-		main_container.add_theme_constant_override("separation", 14)
-	else:
-		main_container.add_theme_constant_override("separation", 18)
+	main_container.add_theme_constant_override("separation", 14 if compact_layout else 16)
+
 
 func _setup_avatar_texture_node() -> void:
 	if is_instance_valid(_avatar_texture_rect):
@@ -498,9 +526,65 @@ func _on_button_hover_enter(btn: Button) -> void:
 func _on_button_hover_exit(btn: Button) -> void:
 	create_tween().set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_QUAD).tween_property(btn, "scale", Vector2.ONE, 0.18)
 
+func _setup_interactions() -> void:
+	_tab_content_scroll = get_node_or_null(
+		"MainContainer/BodyShell/DetailColumn/TabSection/TabSectionMargin/TabSectionContent/TabContent/TabContentScroll"
+	) as ScrollContainer
+	avatar_circle.mouse_filter = Control.MOUSE_FILTER_STOP
+	avatar_circle.mouse_entered.connect(_on_avatar_hover.bind(true))
+	avatar_circle.mouse_exited.connect(_on_avatar_hover.bind(false))
+	avatar_circle.gui_input.connect(_on_avatar_input)
+	player_uid.mouse_filter = Control.MOUSE_FILTER_STOP
+	player_uid.gui_input.connect(_on_uid_input)
+	level_progress.tooltip_text = "经验 %s / %s" % [
+		_format_number(int(level_progress.value)), _format_number(int(level_progress.max_value))
+	]
+
+
+func _on_avatar_hover(hovered: bool) -> void:
+	var target := 1.06 if hovered else 1.0
+	create_tween().set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_QUAD).tween_property(
+		avatar_circle, "scale", Vector2(target, target), 0.16
+	)
+
+
+func _on_avatar_input(event: InputEvent) -> void:
+	if event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT:
+		UiTheme.pulse(avatar_circle, 1.12, UiTheme.AnimationDurations.FAST)
+		_flash_status("头像保存后即可在冒陙中展示")
+
+
+func _on_uid_input(event: InputEvent) -> void:
+	if event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT:
+		DisplayServer.clipboard_set(str(_player_data.get("user_id", "")))
+		_flash_status("已复制账号编号")
+
+
+## Reuses the header status line for transient feedback instead of adding toast
+## nodes to the scene, so the layout never shifts.
+func _flash_status(message: String) -> void:
+	if _uid_toast_tween != null and _uid_toast_tween.is_valid():
+		_uid_toast_tween.kill()
+	header_status.text = message
+	header_status.add_theme_color_override("font_color", UiTheme.Colors.ACCENT_PINK)
+	_uid_toast_tween = create_tween()
+	_uid_toast_tween.tween_interval(1.4)
+	_uid_toast_tween.tween_callback(func() -> void:
+		header_status.text = "在线" if UserStorage.is_logged_in() else "离线"
+		header_status.add_theme_color_override("font_color", UiTheme.Colors.ACCENT_CYAN)
+	)
+
+
+func _unhandled_input(event: InputEvent) -> void:
+	if event.is_action_pressed("ui_cancel"):
+		_go_back_to_hall()
+		get_viewport().set_input_as_handled()
+
+
 func _go_back_to_hall() -> void:
 	GameAudio.ui_click()
 	SceneTransition.transition_to("res://Scenes/ui/HallScene.tscn")
+
 
 func _on_edit_profile() -> void:
 	UiTheme.pulse(edit_profile_btn)
