@@ -5,7 +5,7 @@ extends Node
 ## opening the editor. (ProfileScene wraps MainContainer in a ScrollContainer at
 ## runtime, so nodes are looked up by name instead of by absolute path.)
 
-const TARGET := "res://Scenes/ui/ProfileScene.tscn"
+const TARGET := "res://Scenes/screens/ProfileScene.tscn"
 const OUT := "res://.godot/profile_probe.json"
 const NAMES := [
 	"HeaderBar", "IdentityCard", "DetailColumn", "AvatarStack", "QuickStats",

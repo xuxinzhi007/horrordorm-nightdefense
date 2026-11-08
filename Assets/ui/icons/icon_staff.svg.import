@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://cle5dunsj14ef"
-path="res://.godot/imported/icon_staff.png-228e30e6f74644fe637bb15f93da99e0.ctex"
+uid="uid://dghgtlr8top8x"
+path="res://.godot/imported/icon_staff.svg-053596c0318ada7f481e54711e343621.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://Assets/ui/icons/icon_staff.png"
-dest_files=["res://.godot/imported/icon_staff.png-228e30e6f74644fe637bb15f93da99e0.ctex"]
+source_file="res://Assets/ui/icons/icon_staff.svg"
+dest_files=["res://.godot/imported/icon_staff.svg-053596c0318ada7f481e54711e343621.ctex"]
 
 [params]
 
@@ -38,3 +38,6 @@ process/hdr_as_srgb=false
 process/hdr_clamp_exposure=false
 process/size_limit=0
 detect_3d/compress_to=1
+svg/scale=1.0
+editor/scale_with_editor_scale=false
+editor/convert_colors_with_editor_theme=false

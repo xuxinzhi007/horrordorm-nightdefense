@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://c62fav6o3p5xa"
-path="res://.godot/imported/settings_badge.png-dd05b455d94e1a9f8da8a05434c60ae8.ctex"
+uid="uid://ccvekcmb8kujk"
+path="res://.godot/imported/icon_sword.svg-10c53d2fe99c6b01ad343562bb06c444.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://Assets/ui/icons/settings_badge.png"
-dest_files=["res://.godot/imported/settings_badge.png-dd05b455d94e1a9f8da8a05434c60ae8.ctex"]
+source_file="res://Assets/ui/icons/icon_sword.svg"
+dest_files=["res://.godot/imported/icon_sword.svg-10c53d2fe99c6b01ad343562bb06c444.ctex"]
 
 [params]
 
@@ -38,3 +38,6 @@ process/hdr_as_srgb=false
 process/hdr_clamp_exposure=false
 process/size_limit=0
 detect_3d/compress_to=1
+svg/scale=1.0
+editor/scale_with_editor_scale=false
+editor/convert_colors_with_editor_theme=false

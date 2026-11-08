@@ -1,12 +1,13 @@
 extends Control
 
 const UiTheme := preload("res://Scripts/meta/ui_theme.gd")
+const UiPanelStyle := preload("res://Scripts/meta/ui_panel_style.gd")
 const CLOSE_ICON := preload("res://Assets/ui/icons/topbar_close.svg")
 const SHOP_WEAPONS: Array[Dictionary] = [
 	{
 		"id": "weapon:轻剑",
 		"name": "轻剑",
-		"path": "res://Assets/ui/icons/icon_sword.png",
+		"path": "res://Assets/ui/icons/icon_sword.svg",
 		"class": CharacterBuild.CLASS_WARRIOR,
 		"costs": [
 			{"id": "slime_gel", "name": "史莱姆凝胶", "count": 10}
@@ -15,7 +16,7 @@ const SHOP_WEAPONS: Array[Dictionary] = [
 	{
 		"id": "weapon:武器战斧",
 		"name": "武器战斧",
-		"path": "res://Assets/ui/icons/icon_axe.png",
+		"path": "res://Assets/ui/icons/icon_axe.svg",
 		"class": CharacterBuild.CLASS_WARRIOR,
 		"costs": [
 			{"id": "slime_gel", "name": "史莱姆凝胶", "count": 16},
@@ -25,7 +26,7 @@ const SHOP_WEAPONS: Array[Dictionary] = [
 	{
 		"id": "weapon:法杖",
 		"name": "法杖",
-		"path": "res://Assets/ui/icons/icon_staff.png",
+		"path": "res://Assets/ui/icons/icon_staff.svg",
 		"class": CharacterBuild.CLASS_MAGE,
 		"costs": [
 			{"id": "slime_gel", "name": "史莱姆凝胶", "count": 12},
@@ -48,11 +49,12 @@ func _ready() -> void:
 	visible = false
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	dim.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	panel.add_theme_stylebox_override("panel", UiTheme.modern_glass_card(22, 0.95))
 	close_btn.icon = CLOSE_ICON
 	dim.gui_input.connect(_on_dim_gui)
 	close_btn.pressed.connect(close_panel)
 	CharacterBuild.build_changed.connect(_on_build_changed)
+	UiPanelStyle.apply(self)
+	UiPanelStyle.watch(self)
 
 
 func open_panel() -> void:

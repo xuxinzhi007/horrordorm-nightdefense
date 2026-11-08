@@ -3,6 +3,7 @@ extends Control
 ## 世界地图覆盖层：示意分区与玩家位置。M / 地图按钮 / Esc 关闭。
 
 const UiTheme := preload("res://Scripts/meta/ui_theme.gd")
+const UiPanelStyle := preload("res://Scripts/meta/ui_panel_style.gd")
 const CLOSE_ICON := preload("res://Assets/ui/icons/topbar_close.svg")
 
 signal map_opened()
@@ -35,7 +36,8 @@ func _ready() -> void:
 		_center.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	if is_instance_valid(_card):
 		_card.mouse_filter = Control.MOUSE_FILTER_STOP
-	_apply_card_style()
+	UiPanelStyle.apply(self)
+	UiPanelStyle.watch(self)
 
 
 func _apply_card_style() -> void:

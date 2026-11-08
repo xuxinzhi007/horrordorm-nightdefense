@@ -1,6 +1,7 @@
 extends Control
 
 const UiTheme := preload("res://Scripts/meta/ui_theme.gd")
+const UiPanelStyle := preload("res://Scripts/meta/ui_panel_style.gd")
 const CLOSE_ICON := preload("res://Assets/ui/icons/topbar_close.svg")
 
 @onready var dim: ColorRect = $Dim
@@ -82,6 +83,10 @@ func _ready() -> void:
 	_refresh()
 	get_tree().root.size_changed.connect(_on_screen_size_changed)
 	_on_screen_size_changed()
+
+	# 统一面板视觉与移动端触摸尺寸（样式来源收敛到 UiPanelStyle）
+	UiPanelStyle.apply(self, false)  # 保留成长面板自己的分区配色
+	UiPanelStyle.watch(self)
 
 func _setup_panel_styles() -> void:
 	panel.add_theme_stylebox_override("panel", _create_panel_shell_style())

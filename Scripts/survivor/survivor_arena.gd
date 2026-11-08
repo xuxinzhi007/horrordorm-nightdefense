@@ -2,21 +2,21 @@ extends Node2D
 
 ## 单机「生存试炼」副本：从大世界传送门进入；离开或倒下后回到大世界。战斗与大世界对齐（职业 / 冷却 / 音效）。
 
-const PLAYER_SCENE := preload("res://Scenes/actors/Player.tscn")
-const MONSTER_SCENE := preload("res://Scenes/actors/Monster.tscn")
-const DEMON_MONSTER_SCENE := preload("res://Scenes/actors/DemonMonster.tscn")
-const SPITTER_MONSTER_SCENE := preload("res://Scenes/actors/SpitterMonster.tscn")
-const BRUTE_MONSTER_SCENE := preload("res://Scenes/actors/BruteMonster.tscn")
+const PLAYER_SCENE := preload("res://Scenes/actors/player/Player.tscn")
+const MONSTER_SCENE := preload("res://Scenes/actors/monsters/Monster.tscn")
+const DEMON_MONSTER_SCENE := preload("res://Scenes/actors/monsters/DemonMonster.tscn")
+const SPITTER_MONSTER_SCENE := preload("res://Scenes/actors/monsters/SpitterMonster.tscn")
+const BRUTE_MONSTER_SCENE := preload("res://Scenes/actors/monsters/BruteMonster.tscn")
 const FLOATING_TEXT_SCENE := preload("res://Scenes/fx/FloatingWorldText.tscn")
-const MOBILE_GAMEPLAY_CONTROLS := preload("res://Scenes/ui/MobileGameplayControls.tscn")
+const MOBILE_GAMEPLAY_CONTROLS := preload("res://Scenes/hud/MobileGameplayControls.tscn")
 const MAGE_SPELL_FX_SCENE := preload("res://Scenes/fx/MageSpellFX.tscn")
 const ARCHER_ARROW_SCENE := preload("res://Scenes/projectiles/ArcherArrowProjectile.tscn")
 const PRIEST_HOLY_RAY_FX_SCENE := preload("res://Scenes/fx/PriestHolyRayFX.tscn")
-const CHARACTER_BUILD_PANEL := preload("res://Scenes/ui/CharacterBuildPanel.tscn")
+const CHARACTER_BUILD_PANEL := preload("res://Scenes/overlays/CharacterBuildPanel.tscn")
 const GAMEPLAY_PAUSE_MENU_SCRIPT := preload("res://Scripts/ui/gameplay_pause_menu.gd")
 const UiTheme := preload("res://Scripts/meta/ui_theme.gd")
-const WORLD_SCENE := "res://Scenes/WorldScene.tscn"
-const HALL_SCENE := "res://Scenes/ui/HallScene.tscn"
+const WORLD_SCENE := "res://Scenes/world/WorldScene.tscn"
+const HALL_SCENE := "res://Scenes/screens/HallScene.tscn"
 
 const MELEE_RANGE: float = 78.0
 const BASE_MELEE_DAMAGE: int = 12

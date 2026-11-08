@@ -1,6 +1,7 @@
 extends Control
 
 const UiTheme := preload("res://Scripts/meta/ui_theme.gd")
+const UiPanelStyle := preload("res://Scripts/meta/ui_panel_style.gd")
 
 @onready var dim_rect: ColorRect = $DimRect
 @onready var center_panel: Panel = $DimRect/CenterPanel
@@ -22,6 +23,8 @@ func _ready() -> void:
 	_apply_theme()
 	_refresh_volume()
 	_layout_panel()
+	UiPanelStyle.apply(self)
+	UiPanelStyle.watch(self)
 
 
 func open_panel() -> void:

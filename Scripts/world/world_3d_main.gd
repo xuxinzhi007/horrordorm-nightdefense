@@ -1,7 +1,7 @@
 extends Node3D
 
-const HALL_SCENE := "res://Scenes/ui/HallScene.tscn"
-const WORLD_2D_SCENE := "res://Scenes/WorldScene.tscn"
+const HALL_SCENE := "res://Scenes/screens/HallScene.tscn"
+const WORLD_2D_SCENE := "res://Scenes/world/WorldScene.tscn"
 const SLIME_3D_SCENE := preload("res://Scenes/actors/monsters3d/Slime3D.tscn")
 const WORLD_PICKUP_SCENE := preload("res://Scenes/decor/drops3d/WorldPickup3D.tscn")
 const GAMEPLAY_PAUSE_MENU_SCRIPT := preload("res://Scripts/ui/gameplay_pause_menu.gd")

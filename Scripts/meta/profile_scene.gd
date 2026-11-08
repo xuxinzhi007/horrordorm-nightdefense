@@ -583,7 +583,7 @@ func _unhandled_input(event: InputEvent) -> void:
 
 func _go_back_to_hall() -> void:
 	GameAudio.ui_click()
-	SceneTransition.transition_to("res://Scenes/ui/HallScene.tscn")
+	SceneTransition.transition_to("res://Scenes/screens/HallScene.tscn")
 
 
 func _on_edit_profile() -> void:

@@ -21,43 +21,47 @@ func _ready() -> void:
 	_sync_label_from_payload()
 	if bonus_xp > 0 and item_id.strip_edges().is_empty():
 		var lbl: Label = get_node_or_null("Label") as Label
-		var visual: Polygon2D = get_node_or_null("Visual") as Polygon2D
-		var glow: Polygon2D = get_node_or_null("Glow") as Polygon2D
 		if is_instance_valid(lbl):
 			lbl.text = "+%d" % bonus_xp
 		else:
 			_warn_missing_node_once("Label")
-		if is_instance_valid(visual):
-			visual.color = Color(1.0, 0.88, 0.35, 0.95)
-		else:
-			_warn_missing_node_once("Visual")
-		if is_instance_valid(glow):
-			glow.color = Color(1.0, 0.95, 0.55, 0.45)
-		else:
-			_warn_missing_node_once("Glow")
+		_set_visual_tint(Color(1.0, 0.88, 0.35, 0.95), Color(1.0, 0.95, 0.55, 0.45))
 	_magnet_target = get_tree().get_first_node_in_group("player") as Node2D
 	call_deferred("_arm")
 
 
+## 两种掉落场景的视觉载体不同：
+##   LootPickupMaterial = Polygon2D(Visual/Glow)，直接改 color
+##   LootPickupCurrency = Sprite2D + 金币序列帧，改 modulate（白色 = 保持原样）
+## 都没有时静默返回，不再刷 "缺少节点" 警告。
+func _set_visual_tint(tint: Color, glow_color: Color) -> bool:
+	var visual := get_node_or_null("Visual") as Polygon2D
+	if is_instance_valid(visual):
+		visual.color = tint
+		var glow := get_node_or_null("Glow") as Polygon2D
+		if is_instance_valid(glow):
+			glow.color = glow_color
+		return true
+	var sprite := get_node_or_null("Sprite2D") as Sprite2D
+	if is_instance_valid(sprite):
+		sprite.modulate = tint
+		return true
+	var anim := get_node_or_null("Sprite2D/AnimatedSprite2D") as AnimatedSprite2D
+	if is_instance_valid(anim):
+		anim.modulate = tint
+		return true
+	return false
+
+
 func _apply_kind_visual() -> void:
-	var visual: Polygon2D = get_node_or_null("Visual") as Polygon2D
-	var glow: Polygon2D = get_node_or_null("Glow") as Polygon2D
-	if not is_instance_valid(visual):
-		_warn_missing_node_once("Visual")
-	if not is_instance_valid(glow):
-		_warn_missing_node_once("Glow")
-	if not is_instance_valid(visual) or not is_instance_valid(glow):
-		return
 	var kind: String = drop_kind.strip_edges()
 	if kind == "currency":
-		visual.color = Color(1.0, 0.85, 0.26, 0.95)
-		glow.color = Color(1.0, 0.93, 0.55, 0.45)
+		## 金币素材本身是金色，保持原色只做轻微提亮
+		_set_visual_tint(Color(1.0, 0.98, 0.92, 1.0), Color(1.0, 0.93, 0.55, 0.45))
 	elif kind == "trial":
-		visual.color = Color(0.70, 0.52, 1.0, 0.95)
-		glow.color = Color(0.82, 0.70, 1.0, 0.45)
+		_set_visual_tint(Color(0.70, 0.52, 1.0, 0.95), Color(0.82, 0.70, 1.0, 0.45))
 	else:
-		visual.color = Color(0.55, 0.95, 0.62, 0.92)
-		glow.color = Color(0.75, 1.0, 0.85, 0.5)
+		_set_visual_tint(Color(0.55, 0.95, 0.62, 0.92), Color(0.75, 1.0, 0.85, 0.5))
 
 
 func _sync_label_from_payload() -> void:

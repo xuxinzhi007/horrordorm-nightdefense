@@ -2,11 +2,13 @@
 
 [ext_resource type="Script" path="res://Scripts/meta/hall_scene.gd" id="1_hall"]
 [ext_resource type="Shader" path="res://Shaders/gradient_bg.gdshader" id="4_shader"]
-[ext_resource type="PackedScene" path="res://Scenes/ui/CharacterBuildPanel.tscn" id="7_build"]
-[ext_resource type="Texture2D" path="res://Assets/ui/icons/mode_offline.png" id="8_mode_offline"]
-[ext_resource type="Texture2D" path="res://Assets/ui/icons/mode_cloud.png" id="9_mode_cloud"]
-[ext_resource type="Texture2D" path="res://Assets/ui/icons/settings_badge.png" id="12_topbar_settings"]
-[ext_resource type="PackedScene" path="res://Scenes/SettingsOverlay.tscn" id="13_settings"]
+[ext_resource type="PackedScene" path="res://Scenes/overlays/CharacterBuildPanel.tscn" id="7_build"]
+[ext_resource type="Texture2D" path="res://Assets/ui/icons/topbar_map.svg" id="8_mode_offline"]
+[ext_resource type="Texture2D" path="res://Assets/ui/icons/mode_offline.svg" id="14_mode_icon_offline"]
+[ext_resource type="Texture2D" path="res://Assets/ui/icons/topbar_growth.svg" id="9_mode_cloud"]
+[ext_resource type="Texture2D" path="res://Assets/ui/icons/mode_cloud.svg" id="15_mode_icon_cloud"]
+[ext_resource type="Texture2D" path="res://Assets/ui/icons/settings_badge.svg" id="12_topbar_settings"]
+[ext_resource type="PackedScene" path="res://Scenes/overlays/SettingsOverlay.tscn" id="13_settings"]
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_gradient"]
 shader = ExtResource("4_shader")
@@ -419,7 +421,7 @@ alignment = 1
 custom_minimum_size = Vector2(128, 128)
 layout_mode = 2
 size_flags_vertical = 3
-texture = ExtResource("8_mode_offline")
+texture = ExtResource("14_mode_icon_offline")
 expand_mode = 1
 stretch_mode = 5
 
@@ -476,7 +478,7 @@ alignment = 1
 custom_minimum_size = Vector2(128, 128)
 layout_mode = 2
 size_flags_vertical = 3
-texture = ExtResource("9_mode_cloud")
+texture = ExtResource("15_mode_icon_cloud")
 expand_mode = 1
 stretch_mode = 5
 

@@ -3,7 +3,7 @@ extends SceneTree
 ## End-to-end check: put the hall in the tree (so _ready runs), then verify
 ## that the scripts are attached, the buttons are wired, and the icons resolved.
 
-const HALL := "res://Scenes/ui/HallScene.tscn"
+const HALL := "res://Scenes/screens/HallScene.tscn"
 const BUTTONS := [
 	"MainContainer/MainShell/ContentStage/GameModesSection/GameModesGrid/OfflineModeCard/InnerVBox/OfflineCardContent/EnterBtn",
 	"MainContainer/MainShell/ContentStage/GameModesSection/GameModesGrid/CloudModeCard/InnerVBox/CloudCardContent/CloudBtn",

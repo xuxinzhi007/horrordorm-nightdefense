@@ -1,4 +1,4 @@
-[gd_scene load_steps=6 format=3]
+[gd_scene load_steps=14 format=3]
 
 [ext_resource type="Script" uid="uid://nigww1hj24nj" path="res://Scripts/combat/melee_attack_fx.gd" id="1_fx"]
 [ext_resource type="Texture2D" uid="uid://8untbbrfa4bh" path="res://Assets/sprites/melee_slash.svg" id="2_slash"]
@@ -8,15 +8,73 @@
 atlas = ExtResource("3_rdjyq")
 region = Rect2(32, 459, 32, 27)
 
+[sub_resource type="AtlasTexture" id="AT_light_0"]
+atlas = ExtResource("3_rdjyq")
+region = Rect2(108, 560, 48, 48)
+
+[sub_resource type="AtlasTexture" id="AT_light_1"]
+atlas = ExtResource("3_rdjyq")
+region = Rect2(152, 563, 48, 48)
+
+[sub_resource type="AtlasTexture" id="AT_light_2"]
+atlas = ExtResource("3_rdjyq")
+region = Rect2(196, 568, 48, 48)
+
+[sub_resource type="AtlasTexture" id="AT_light_3"]
+atlas = ExtResource("3_rdjyq")
+region = Rect2(244, 570, 48, 48)
+
+[sub_resource type="AtlasTexture" id="AT_heavy_0"]
+atlas = ExtResource("3_rdjyq")
+region = Rect2(120, 444, 48, 48)
+
+[sub_resource type="AtlasTexture" id="AT_heavy_1"]
+atlas = ExtResource("3_rdjyq")
+region = Rect2(168, 443, 48, 48)
+
+[sub_resource type="AtlasTexture" id="AT_heavy_2"]
+atlas = ExtResource("3_rdjyq")
+region = Rect2(211, 448, 48, 48)
+
+[sub_resource type="AtlasTexture" id="AT_heavy_3"]
+atlas = ExtResource("3_rdjyq")
+region = Rect2(266, 455, 48, 48)
+
 [sub_resource type="SpriteFrames" id="SpriteFrames_slash"]
 animations = [{
 "frames": [{
 "duration": 1.0,
-"texture": SubResource("AtlasTexture_rdjyq")
+"texture": SubResource("AT_light_0")
+}, {
+"duration": 1.0,
+"texture": SubResource("AT_light_1")
+}, {
+"duration": 1.0,
+"texture": SubResource("AT_light_2")
+}, {
+"duration": 1.0,
+"texture": SubResource("AT_light_3")
 }],
 "loop": false,
 "name": &"slash",
-"speed": 1.0
+"speed": 24.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AT_heavy_0")
+}, {
+"duration": 1.0,
+"texture": SubResource("AT_heavy_1")
+}, {
+"duration": 1.0,
+"texture": SubResource("AT_heavy_2")
+}, {
+"duration": 1.0,
+"texture": SubResource("AT_heavy_3")
+}],
+"loop": false,
+"name": &"slash_heavy",
+"speed": 21.0
 }]
 
 [node name="MeleeAttackFX" type="Node2D"]
@@ -34,6 +92,12 @@ offset = Vector2(28, 0)
 z_index = 1
 texture_filter = 1
 offset = Vector2(28, 0)
+
+[node name="Trail" type="Sprite2D" parent="."]
+z_index = 1
+modulate = Color(1, 1, 1, 0.30)
+texture_filter = 1
+scale = Vector2(2.0, 2.0)
 
 [node name="SlashAnim" type="AnimatedSprite2D" parent="."]
 z_index = 2

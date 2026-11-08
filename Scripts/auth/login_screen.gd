@@ -50,6 +50,7 @@ var overlay_mode: bool = false
 
 const AuthService = preload("res://Scripts/auth/auth_service.gd")
 const UiTheme := preload("res://Scripts/meta/ui_theme.gd")
+const UiPanelStyle := preload("res://Scripts/meta/ui_panel_style.gd")
 
 func _ready() -> void:
 	_apply_theme()
@@ -95,6 +96,10 @@ func _ready() -> void:
 		SceneTransition.fade_in()
 
 
+	# 统一面板视觉与移动端触摸尺寸（样式来源收敛到 UiPanelStyle）
+	UiPanelStyle.apply(self)
+	UiPanelStyle.watch(self)
+
 func _update_back_button_text() -> void:
 	back_to_hall_btn.text = "关闭登录" if overlay_mode else "返回大厅"
 
@@ -104,7 +109,7 @@ func _on_back_to_hall_pressed() -> void:
 	if overlay_mode:
 		overlay_closed.emit()
 		return
-	SceneTransition.transition_to("res://Scenes/ui/HallScene.tscn")
+	SceneTransition.transition_to("res://Scenes/screens/HallScene.tscn")
 
 
 func _process(delta: float) -> void:
@@ -488,7 +493,7 @@ func _on_login_clicked() -> void:
 func _on_register_clicked() -> void:
 	if is_processing_request:
 		return
-	SceneTransition.transition_to("res://Scenes/ui/RegisterScreen.tscn")
+	SceneTransition.transition_to("res://Scenes/screens/RegisterScreen.tscn")
 
 func _on_forget_pwd_clicked() -> void:
 	print("🔑 跳转忘记密码界面")
@@ -511,7 +516,7 @@ func _on_login_success(token: String, user_data: Dictionary) -> void:
 	UserStorage.persist_current_session()
 	login_success.emit()
 	if not overlay_mode:
-		SceneTransition.transition_to("res://Scenes/ui/HallScene.tscn")
+		SceneTransition.transition_to("res://Scenes/screens/HallScene.tscn")
 
 func _on_login_failed(error: String) -> void:
 	_set_processing_request(false)

@@ -2,6 +2,7 @@ extends Control
 
 const AuthService = preload("res://Scripts/auth/auth_service.gd")
 const UiTheme := preload("res://Scripts/meta/ui_theme.gd")
+const UiPanelStyle := preload("res://Scripts/meta/ui_panel_style.gd")
 
 @onready var main_card: PanelContainer = $MainCard
 @onready var title_main: Label = $MainCard/CardContent/TitleArea/TitleMain
@@ -40,7 +41,7 @@ var register_btn_hovered: bool = false
 
 func _ready() -> void:
 	_ensure_scroll_layout()
-	_compact_static_spacers()
+	_apply_form_spacing()
 	_apply_theme()
 
 	auth_service.register_success.connect(_on_register_success)
@@ -82,15 +83,22 @@ func _ready() -> void:
 	_play_intro_animation()
 	SceneTransition.fade_in()
 
-func _compact_static_spacers() -> void:
-	for spacer_name in ["SpacerTitle", "Spacer4", "Spacer5"]:
-		var spacer := card_content.get_node_or_null(spacer_name) as Control
-		if spacer:
-			spacer.custom_minimum_size = Vector2.ZERO
-	for spacer_name in ["Spacer1", "Spacer2", "Spacer3"]:
-		var spacer := input_area.get_node_or_null(spacer_name) as Control
-		if spacer:
-			spacer.custom_minimum_size = Vector2.ZERO
+	# 统一面板视觉与移动端触摸尺寸（样式来源收敛到 UiPanelStyle）
+	UiPanelStyle.apply(self)
+	UiPanelStyle.watch(self)
+	## _ready 早期 viewport 还没拿到真实尺寸（间距会按窄屏算成 10），
+	## 等这一帧结束再算一次，宽屏才是 16。
+	call_deferred("_apply_form_spacing")
+
+## 表单间距：宽屏 16，窄屏压到 10。以前用 6 个空 Control 当间距节点，
+## 现在由容器 separation 决定，少 6 个节点且间距只有一处定义。
+func _apply_form_spacing() -> void:
+	var compact: bool = get_viewport_rect().size.x < 900.0
+	var sep: int = 10 if compact else 16
+	if is_instance_valid(card_content):
+		card_content.add_theme_constant_override("separation", sep)
+	if is_instance_valid(input_area):
+		input_area.add_theme_constant_override("separation", sep)
 
 func _ensure_scroll_layout() -> void:
 	if main_card.get_parent() is CenterContainer:
@@ -206,6 +214,8 @@ func _on_window_resized() -> void:
 	safe_area.offset_right = -pad_x
 	safe_area.offset_top = pad_y
 	safe_area.offset_bottom = -pad_y
+	## 间距跟着窗口宽度走：_ready 时窗口尺寸未必已定，必须在这里再算一次。
+	_apply_form_spacing()
 
 	var available_height: float = maxf(360.0, screen_size.y - pad_y * 2.0)
 	var card_width: float = clampf(screen_size.x * 0.62, 340.0, 840.0)
@@ -393,7 +403,7 @@ func _on_confirm_submitted(_new_text: String) -> void:
 func _on_login_link_pressed() -> void:
 	if is_processing_request:
 		return
-	SceneTransition.transition_to("res://Scenes/ui/LoginScreen.tscn")
+	SceneTransition.transition_to("res://Scenes/screens/LoginScreen.tscn")
 
 
 func _submit_register() -> void:
@@ -428,7 +438,7 @@ func _on_register_success(_user_data: Dictionary) -> void:
 	GameAudio.ui_confirm()
 	_show_message("注册成功！请返回登录", false)
 	await get_tree().create_timer(1.2).timeout
-	SceneTransition.transition_to("res://Scenes/ui/LoginScreen.tscn")
+	SceneTransition.transition_to("res://Scenes/screens/LoginScreen.tscn")
 
 
 func _on_register_failed(error: String) -> void:

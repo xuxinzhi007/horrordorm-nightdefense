@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://bkcpsb2jll3pb"
-path="res://.godot/imported/mode_offline.png-6aa40cb485b075aab4f75ead5fc93a5a.ctex"
+uid="uid://d1tkla7yflu8b"
+path="res://.godot/imported/icon_axe.svg-a276e767f1c0889c81f09c6f23b26f9c.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://Assets/ui/icons/mode_offline.png"
-dest_files=["res://.godot/imported/mode_offline.png-6aa40cb485b075aab4f75ead5fc93a5a.ctex"]
+source_file="res://Assets/ui/icons/icon_axe.svg"
+dest_files=["res://.godot/imported/icon_axe.svg-a276e767f1c0889c81f09c6f23b26f9c.ctex"]
 
 [params]
 
@@ -38,3 +38,6 @@ process/hdr_as_srgb=false
 process/hdr_clamp_exposure=false
 process/size_limit=0
 detect_3d/compress_to=1
+svg/scale=1.0
+editor/scale_with_editor_scale=false
+editor/convert_colors_with_editor_theme=false

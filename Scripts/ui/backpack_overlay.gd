@@ -1,6 +1,7 @@
 extends Control
 
 const UiTheme := preload("res://Scripts/meta/ui_theme.gd")
+const UiPanelStyle := preload("res://Scripts/meta/ui_panel_style.gd")
 const CLOSE_ICON := preload("res://Assets/ui/icons/topbar_close.svg")
 
 @onready var dim: ColorRect = $Dim
@@ -15,11 +16,12 @@ func _ready() -> void:
 	visible = false
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	dim.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	panel.add_theme_stylebox_override("panel", UiTheme.modern_glass_card(22, 0.95))
 	close_btn.icon = CLOSE_ICON
 	dim.gui_input.connect(_on_dim_gui)
 	close_btn.pressed.connect(close_panel)
 	PlayerInventory.inventory_changed.connect(_on_inv_changed)
+	UiPanelStyle.apply(self)
+	UiPanelStyle.watch(self)
 
 
 func open_panel() -> void:

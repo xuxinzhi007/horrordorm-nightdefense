@@ -1,8 +1,8 @@
 extends Control
 
 const UiTheme := preload("res://Scripts/meta/ui_theme.gd")
-const LOGIN_SCENE := preload("res://Scenes/ui/LoginScreen.tscn")
-const WORLD_SCENE := "res://Scenes/WorldScene.tscn"
+const LOGIN_SCENE := preload("res://Scenes/screens/LoginScreen.tscn")
+const WORLD_SCENE := "res://Scenes/world/WorldScene.tscn"
 const WORLD_SCENE_3D := "res://Scenes/maps/world3d/World3D_Main.tscn"
 
 @onready var player_name_label: Label = $MainContainer/MainShell/Sidebar/LobbyNote/NoteMargin/NoteVBox/PanelContainer/HBoxContainer/PlayerName
@@ -862,7 +862,7 @@ func _on_notice_clicked() -> void:
 func _on_profile_clicked() -> void:
 	UiTheme.pulse(profile_btn)
 	GameAudio.ui_click()
-	SceneTransition.transition_to("res://Scenes/ui/ProfileScene.tscn")
+	SceneTransition.transition_to("res://Scenes/screens/ProfileScene.tscn")
 
 
 func _on_growth_clicked() -> void:
