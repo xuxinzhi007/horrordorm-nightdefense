@@ -1,4 +1,5 @@
 extends Node2D
+class_name NeutralCreature
 
 signal died(creature_id: String, at_global: Vector2)
 

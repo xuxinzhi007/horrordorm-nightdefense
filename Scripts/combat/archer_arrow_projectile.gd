@@ -66,11 +66,10 @@ func _process(delta: float) -> void:
 		var step: float = minf(travel_remaining, COLLISION_MAX_STEP_PX)
 		var prev: Vector2 = global_position
 		var bow_tip: Vector2 = prev + _dir * step
-		var tgt: Object = _find_hit_along_segment(prev, bow_tip)
-		if tgt != null and (tgt as Object).has_method("take_damage"):
-			(tgt as Object).call("take_damage", _damage)
-			if (tgt as Object).has_method("reveal_hp_bar"):
-				(tgt as Object).call("reveal_hp_bar", 2.4)
+		var tgt: MonsterEntity = _find_hit_along_segment(prev, bow_tip)
+		if tgt != null:
+			tgt.take_damage(_damage)
+			tgt.reveal_hp_bar(2.4)
 			GameAudio.melee_hit()
 			hit_monster.emit(bow_tip)
 			queue_free()
@@ -88,13 +87,13 @@ static func _dist_point_segment(p: Vector2, a: Vector2, b: Vector2) -> float:
 	return p.distance_to(a.lerp(b, t))
 
 
-func _find_hit_along_segment(a: Vector2, b: Vector2) -> Object:
-	var best: Object = null
+func _find_hit_along_segment(a: Vector2, b: Vector2) -> MonsterEntity:
+	var best: MonsterEntity = null
 	var best_d2: float = INF
 	for n in get_tree().get_nodes_in_group("world_monster").duplicate():
-		if not is_instance_valid(n) or not n.has_method("take_damage"):
+		if not n is MonsterEntity:
 			continue
-		var m: Node2D = n as Node2D
+		var m: MonsterEntity = n as MonsterEntity
 		var p: Vector2 = m.global_position
 		var d_seg: float = _dist_point_segment(p, a, b)
 		var d_tip: float = p.distance_to(b)
@@ -104,5 +103,5 @@ func _find_hit_along_segment(a: Vector2, b: Vector2) -> Object:
 		var d2: float = a.distance_squared_to(p)
 		if d2 < best_d2:
 			best_d2 = d2
-			best = n
+			best = n as MonsterEntity
 	return best

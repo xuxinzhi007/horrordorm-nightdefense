@@ -244,19 +244,14 @@ func _try_cast_arc_skill() -> void:
 		return
 	var origin: Vector2 = _local_player.global_position
 	var dmg: int = int(round(float(_melee_damage()) * 1.14))
-	var hit_any: bool = false
 	AttackRangeFx.spawn_mage_hit_ring(_combat_fx, origin, SKILL_ARC_RADIUS, 0.38)
 	_spawn_mage_aoe_fx(origin, SKILL_ARC_RADIUS)
-	for n in _monsters.get_children():
-		if not is_instance_valid(n) or not n is Node2D:
-			continue
-		if not n is MonsterEntity:
-			continue
-		var m: MonsterEntity = n as MonsterEntity
-		if m.global_position.distance_to(origin) <= SKILL_ARC_RADIUS:
-			hit_any = true
-			m.take_damage(maxi(1, dmg))
-			_mark_player_damage_target(m)
+	var monsters: Array[MonsterEntity] = CombatRules.collect_monsters(_monsters.get_children())
+	var targets: Array[MonsterEntity] = CombatRules.circle_targets(origin, SKILL_ARC_RADIUS, monsters)
+	var hit_any: bool = not targets.is_empty()
+	for m in targets:
+		m.take_damage(maxi(1, dmg))
+		_mark_player_damage_target(m)
 	_skill_arc_cd = SKILL_ARC_COOLDOWN
 	GameAudio.ui_confirm()
 	_camera_shake(4.8 if hit_any else 3.2)
@@ -273,25 +268,16 @@ func _try_cast_lance_skill() -> void:
 	var origin: Vector2 = _local_player.global_position
 	var facing: float = _attack_facing_rad()
 	var dir: Vector2 = Vector2.from_angle(facing).normalized()
-	var center: Vector2 = origin + dir * (SKILL_LANCE_LENGTH * 0.5)
 	var dmg: int = int(round(float(_melee_damage()) * 1.48))
-	var hit_any: bool = false
 	_spawn_priest_holy_ray_fx(origin, facing)
 	AttackRangeFx.spawn_mage_hit_ring(_combat_fx, origin + dir * 84.0, 50.0, 0.26)
 	AttackRangeFx.spawn_mage_hit_ring(_combat_fx, origin + dir * 168.0, 58.0, 0.28)
-	for n in _monsters.get_children():
-		if not is_instance_valid(n) or not n is Node2D:
-			continue
-		if not n is MonsterEntity:
-			continue
-		var m: MonsterEntity = n as MonsterEntity
-		var rel: Vector2 = m.global_position - center
-		var proj: float = rel.dot(dir)
-		var side: float = absf(rel.dot(Vector2(-dir.y, dir.x)))
-		if absf(proj) <= SKILL_LANCE_LENGTH * 0.5 and side <= SKILL_LANCE_WIDTH:
-			hit_any = true
-			m.take_damage(maxi(1, dmg))
-			_mark_player_damage_target(m)
+	var monsters: Array[MonsterEntity] = CombatRules.collect_monsters(_monsters.get_children())
+	var targets: Array[MonsterEntity] = CombatRules.lance_targets(origin, dir, SKILL_LANCE_LENGTH, SKILL_LANCE_WIDTH, monsters)
+	var hit_any: bool = not targets.is_empty()
+	for m in targets:
+		m.take_damage(maxi(1, dmg))
+		_mark_player_damage_target(m)
 	_skill_lance_cd = SKILL_LANCE_COOLDOWN
 	GameAudio.ui_confirm()
 	_camera_shake(5.8 if hit_any else 3.6)
@@ -390,6 +376,7 @@ func _spawn_opening_batch() -> void:
 
 
 func _physics_process(delta: float) -> void:
+	MonsterDirector.tick_children(_monsters, delta)
 	if _trial_defeat_handled:
 		return
 	_attack_cd = maxf(0.0, _attack_cd - delta)
@@ -464,43 +451,15 @@ func _spawn_one_monster() -> void:
 	if not is_instance_valid(_local_player):
 		return
 	var pos := _random_spawn_on_ring()
-	var mon_scene: PackedScene
-	var hp_bonus: int
-	var spd: float
-	var reward: int
-	var roll: float = randf()
-	if roll < 0.15:
-		mon_scene = BRUTE_MONSTER_SCENE
-		hp_bonus = 54 + _wave * 16
-		spd = 38.0 + minf(30.0, float(_wave) * 2.4)
-		reward = maxi(7, 9 + _wave * 3)
-	elif roll < 0.36:
-		mon_scene = DEMON_MONSTER_SCENE
-		hp_bonus = 34 + _wave * 12
-		spd = 56.0 + minf(38.0, float(_wave) * 3.2)
-		reward = maxi(5, 6 + _wave * 2)
-	elif roll < 0.58:
-		mon_scene = SPITTER_MONSTER_SCENE
-		hp_bonus = 26 + _wave * 9
-		spd = 50.0 + minf(32.0, float(_wave) * 2.6)
-		reward = maxi(5, 6 + _wave * 2)
-	else:
-		mon_scene = MONSTER_SCENE
-		hp_bonus = 18 + _wave * 10
-		spd = 46.0 + minf(40.0, float(_wave) * 3.5)
-		reward = maxi(3, 4 + _wave * 2)
+	var def: Dictionary = MonsterDefs.trial_spawn(randf(), _wave)
+	var mon_scene: PackedScene = def["scene"] as PackedScene
+	if mon_scene == null:
+		return
 	var mon = mon_scene.instantiate()
-	mon.max_hp = hp_bonus
-	mon.reward_xp = reward
-	mon.move_speed = spd
-	var lv: int = 2 + _wave
-	if mon_scene == BRUTE_MONSTER_SCENE:
-		lv = 8 + _wave
-	elif mon_scene == DEMON_MONSTER_SCENE:
-		lv = 6 + _wave
-	elif mon_scene == SPITTER_MONSTER_SCENE:
-		lv = 5 + _wave
-	mon.set("monster_level", lv)
+	mon.max_hp = int(def["max_hp"])
+	mon.reward_xp = int(def["reward"])
+	mon.move_speed = float(def["speed"])
+	mon.set("monster_level", int(def["level"]))
 	mon.aggro_range = 2000.0
 	mon.damaged.connect(_on_monster_damaged)
 	mon.died.connect(_on_monster_died)
@@ -1141,24 +1100,13 @@ func _camera_shake(px: float) -> void:
 	_camera_shake_tween.tween_property(_camera, "offset", o, 0.07)
 
 
-func _nearest_monster(origin: Vector2, max_dist: float) -> Node2D:
-	var best: Node2D = null
-	var best_d2: float = max_dist * max_dist
-	for n in _monsters.get_children():
-		if not is_instance_valid(n) or not n is Node2D:
-			continue
-		if not n is MonsterEntity:
-			continue
-		var m: MonsterEntity = n as MonsterEntity
-		var d2: float = origin.distance_squared_to(m.global_position)
-		if d2 < best_d2:
-			best_d2 = d2
-			best = m
-	return best
+func _nearest_monster(origin: Vector2, max_dist: float) -> MonsterEntity:
+	var monsters: Array[MonsterEntity] = CombatRules.collect_monsters(_monsters.get_children())
+	return CombatRules.nearest(origin, max_dist, monsters)
 
 
 func _melee_visual_facing_rad(origin: Vector2, fallback_facing: float) -> float:
-	var nm: Node2D = _nearest_monster(origin, MELEE_RANGE * 1.6)
+	var nm: MonsterEntity = _nearest_monster(origin, MELEE_RANGE * 1.6)
 	if nm != null:
 		var to_target: Vector2 = nm.global_position - origin
 		if to_target.length_squared() > 4.0:
@@ -1192,19 +1140,13 @@ func _spawn_mage_aoe_fx(center: Vector2, radius: float) -> void:
 
 func _perform_warrior_melee(origin: Vector2, dmg_mul: float) -> bool:
 	AttackRangeFx.spawn_melee_ring(_combat_fx, origin, MELEE_RANGE)
-	var hit_any := false
-	for n in _monsters.get_children():
-		if not is_instance_valid(n) or not n is Node2D:
-			continue
-		if not n is MonsterEntity:
-			continue
-		var m: MonsterEntity = n as MonsterEntity
-		if m.global_position.distance_to(origin) <= MELEE_RANGE:
-			hit_any = true
-			var dmg: int = int(round(float(_melee_damage()) * dmg_mul))
-			m.take_damage(maxi(1, dmg))
-			_mark_player_damage_target(m)
-	return hit_any
+	var dmg: int = int(round(float(_melee_damage()) * dmg_mul))
+	var monsters: Array[MonsterEntity] = CombatRules.collect_monsters(_monsters.get_children())
+	var targets: Array[MonsterEntity] = CombatRules.circle_targets(origin, MELEE_RANGE, monsters)
+	for m in targets:
+		m.take_damage(maxi(1, dmg))
+		_mark_player_damage_target(m)
+	return not targets.is_empty()
 
 
 func _perform_archer_attack(origin: Vector2, facing_rad: float, dmg_mul: float) -> bool:
@@ -1245,18 +1187,12 @@ func _perform_mage_aoe(origin: Vector2, facing_rad: float, dmg_mul: float) -> bo
 	_spawn_mage_aoe_fx(center, r)
 	AttackRangeFx.spawn_mage_hit_ring(_combat_fx, center, r)
 	var dmg_each: int = int(round(float(_melee_damage()) * dmg_mul * 0.52))
-	var hit_any := false
-	for n in _monsters.get_children():
-		if not is_instance_valid(n) or not n is Node2D:
-			continue
-		if not n is MonsterEntity:
-			continue
-		var m: MonsterEntity = n as MonsterEntity
-		if m.global_position.distance_to(center) <= r:
-			hit_any = true
-			m.take_damage(maxi(1, dmg_each))
-			_mark_player_damage_target(m)
-	return hit_any
+	var monsters: Array[MonsterEntity] = CombatRules.collect_monsters(_monsters.get_children())
+	var targets: Array[MonsterEntity] = CombatRules.circle_targets(center, r, monsters)
+	for m in targets:
+		m.take_damage(maxi(1, dmg_each))
+		_mark_player_damage_target(m)
+	return not targets.is_empty()
 
 
 func _perform_priest_heal(dmg_mul: float) -> void:
@@ -1292,20 +1228,14 @@ func _spawn_priest_holy_ray_fx(origin: Vector2, angle: float) -> void:
 func _perform_priest_attack(origin: Vector2, facing: float, dmg_mul: float) -> bool:
 	_spawn_priest_holy_ray_fx(origin, facing)
 	var dmg: int = int(round(float(_melee_damage()) * dmg_mul * 0.75))
-	var target_pos := origin + Vector2.from_angle(facing) * 85.0
+	var target_pos: Vector2 = origin + Vector2.from_angle(facing) * 85.0
 	AttackRangeFx.spawn_mage_hit_ring(_combat_fx, target_pos, 48.0)
-	var hit_any := false
-	for n in _monsters.get_children():
-		if not is_instance_valid(n) or not n is Node2D:
-			continue
-		if not n is MonsterEntity:
-			continue
-		var m: MonsterEntity = n as MonsterEntity
-		if m.global_position.distance_to(target_pos) <= 48.0:
-			hit_any = true
-			m.take_damage(maxi(1, dmg))
-			_mark_player_damage_target(m)
-	return hit_any
+	var monsters: Array[MonsterEntity] = CombatRules.collect_monsters(_monsters.get_children())
+	var targets: Array[MonsterEntity] = CombatRules.circle_targets(target_pos, 48.0, monsters)
+	for m in targets:
+		m.take_damage(maxi(1, dmg))
+		_mark_player_damage_target(m)
+	return not targets.is_empty()
 
 
 func _mark_player_damage_target(target: MonsterEntity) -> void:

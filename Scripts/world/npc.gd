@@ -135,9 +135,9 @@ func _process_life(delta: float) -> void:
 
 
 func _current_minute_of_day() -> float:
-	var tw: Node = get_tree().get_first_node_in_group("world_time_weather")
-	if tw != null and tw.has_method("get_minute_of_day"):
-		return float(tw.call("get_minute_of_day"))
+	var tw: WorldTimeWeather = get_tree().get_first_node_in_group("world_time_weather") as WorldTimeWeather
+	if tw != null:
+		return tw.get_minute_of_day()
 	return -1.0
 
 

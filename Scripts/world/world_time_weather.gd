@@ -1,4 +1,5 @@
 extends Node
+class_name WorldTimeWeather
 
 ## 世界内游戏时间 + 昼夜色调（作用于 Playfield）与简单天气（雨/雪/雾粒子与雾层）。
 

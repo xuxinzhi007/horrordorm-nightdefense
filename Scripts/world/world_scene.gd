@@ -36,14 +36,6 @@ const _ICON_GROWTH_PATH := "res://Assets/ui/icons/topbar_growth.svg"
 const _ICON_BACKPACK_PATH := "res://Assets/ui/backpack.webp"
 const _ICON_SHOP_PATH := "res://Assets/ui/icons/topbar_shop.svg"
 const _ICON_MAP_PATH := "res://Assets/ui/icons/topbar_map.svg"
-const _NPC_TEX_BLUE_MALE: Texture2D = preload("res://Assets/npc/npc_male_blue.webp")
-const _NPC_TEX_BROWN_MALE: Texture2D = preload("res://Assets/npc/npc_male_brown.webp")
-const _NPC_TEX_RED_MALE: Texture2D = preload("res://Assets/npc/npc_male_red.webp")
-const _NPC_TEX_STUDENT_MALE: Texture2D = preload("res://Assets/npc/npc_male_student.webp")
-const _NPC_TEX_ORANGE_FEMALE: Texture2D = preload("res://Assets/npc/npc_female_orange.webp")
-const _NPC_TEX_SHERIFF_MALE: Texture2D = preload("res://Assets/npc/npc_guard.webp")
-const _NPC_TEX_REDHAIR_FEMALE: Texture2D = preload("res://Assets/npc/npc_female_red.webp")
-const _NPC_TEX_YELLOW_MALE: Texture2D = preload("res://Assets/npc/npc_male_yellow.webp")
 
 const MELEE_RANGE: float = 78.0
 const BASE_MELEE_DAMAGE: int = 12
@@ -91,7 +83,6 @@ const REGION_MAP_TITLES := WorldSceneConfig.REGION_MAP_TITLES
 const REGION_MAP_COLORS := WorldSceneConfig.REGION_MAP_COLORS
 
 @onready var _wn: Node = get_node("/root/WorldNetwork")
-@onready var _scene_router: Node = get_node_or_null("/root/SceneRouter")
 @onready var playfield_root: Node2D = $Playfield
 @onready var ground_node: Node = $Playfield/Ground
 @onready var players_root: Node2D = $Playfield/Players
@@ -128,7 +119,7 @@ const REGION_MAP_COLORS := WorldSceneConfig.REGION_MAP_COLORS
 @onready var map_overlay: Control = $UI/WorldMapOverlay
 @onready var map_btn: Button = $UI/TopBar/MapBtn
 @onready var hud_clock_label: Label = $UI/HudClock
-@onready var time_weather: Node = $TimeWeather
+@onready var time_weather: WorldTimeWeather = $TimeWeather as WorldTimeWeather
 @onready var radar_minimap: Control = $UI/RadarMinimap
 @onready var ui_root: CanvasLayer = $UI
 
@@ -314,7 +305,7 @@ func _ready() -> void:
 		map_btn.pressed.connect(_on_map_btn_pressed)
 		_style_header_action_btn(map_btn)
 	_setup_codex_button()
-	if is_instance_valid(time_weather) and time_weather.has_method("bind_hud_clock"):
+	if is_instance_valid(time_weather):
 		time_weather.bind_hud_clock(hud_clock_label)
 	if is_instance_valid(map_overlay) and map_overlay.has_method("setup"):
 		map_overlay.setup(self)
@@ -436,29 +427,20 @@ func _perform_manual_map_switch(target_map_id: String, entry_dir: String, title:
 	var from_id: String = _current_region_id
 	if from_id.is_empty():
 		from_id = "world_main"
-	if not is_instance_valid(_scene_router):
-		push_warning("SceneRouter 不存在，无法执行地图切换。")
-		_manual_scene_switch_lock = false
-		return
-	if not _scene_router.has_method("begin_map_switch") or not _scene_router.has_method("finish_map_switch"):
-		push_warning("SceneRouter 缺少切换接口，无法执行地图切换。")
-		_manual_scene_switch_lock = false
-		return
-	if not bool(_scene_router.call("begin_map_switch", from_id, target_map_id, entry_dir)):
+	if not SceneRouter.begin_map_switch(from_id, target_map_id, entry_dir):
 		_manual_scene_switch_lock = false
 		return
 	var entry: Dictionary = _find_region_entry_by_id(target_map_id)
 	if entry.is_empty():
 		push_warning("待切换地图未注册: %s" % target_map_id)
-		_scene_router.call("finish_map_switch", from_id, target_map_id, entry_dir)
+		SceneRouter.finish_map_switch(from_id, target_map_id, entry_dir)
 		_manual_scene_switch_lock = false
 		return
 	print("[WorldScene] 切区请求: from=%s to=%s entry=%s" % [from_id, target_map_id, entry_dir])
-	if SceneTransition.has_method("fade_out_only"):
-		await SceneTransition.fade_out_only(0.16)
+	await SceneTransition.fade_out_only(0.16)
 	_activate_pending_zone_map(target_map_id, entry_dir, title)
 	SceneTransition.fade_in(0.18)
-	_scene_router.call("finish_map_switch", from_id, target_map_id, entry_dir)
+	SceneRouter.finish_map_switch(from_id, target_map_id, entry_dir)
 	_manual_scene_switch_lock = false
 
 
@@ -484,14 +466,9 @@ func _request_map_switch_confirmation(title: String, body: String, confirm_callb
 
 
 func _try_bootstrap_pending_map_switch() -> void:
-	if not is_instance_valid(_scene_router):
+	var req: Dictionary = SceneRouter.consume_pending_world_map_switch()
+	if req.is_empty():
 		return
-	if not _scene_router.has_method("consume_pending_world_map_switch"):
-		return
-	var req_any: Variant = _scene_router.call("consume_pending_world_map_switch")
-	if not (req_any is Dictionary):
-		return
-	var req: Dictionary = req_any as Dictionary
 	var to_map_id: String = str(req.get("to_map_id", "")).strip_edges()
 	if to_map_id.is_empty():
 		return
@@ -925,10 +902,9 @@ func _init_region_streaming() -> void:
 		{"id": "east_market", "scene": ZONE_EAST_MARKET_SCENE, "path": ZONE_EAST_MARKET_PATH, "position": Vector2(2200.0, 0.0)},
 		{"id": "south_trail", "scene": ZONE_SOUTH_TRAIL_SCENE, "path": ZONE_SOUTH_TRAIL_PATH, "position": Vector2(-2200.0, 0.0)},
 	]
-	if is_instance_valid(_scene_router):
-		_scene_router.call("register_map_scenes", _region_entries)
-		for entry in _region_entries:
-			_scene_router.call("preload_map_scene", str(entry.get("id", "")))
+	SceneRouter.register_map_scenes(_region_entries)
+	for entry in _region_entries:
+		SceneRouter.preload_map_scene(str(entry.get("id", "")))
 	for c in regions_root.get_children():
 		c.queue_free()
 	_loaded_regions.clear()
@@ -1129,8 +1105,7 @@ func _ensure_manual_zone_entries() -> void:
 		{"id": "south_trail", "scene": ZONE_SOUTH_TRAIL_SCENE, "path": ZONE_SOUTH_TRAIL_PATH, "position": Vector2.ZERO},
 		{"id": "coming_soon", "scene": ZONE_COMING_SOON_SCENE, "path": ZONE_COMING_SOON_PATH, "position": Vector2.ZERO},
 	]
-	if is_instance_valid(_scene_router):
-		_scene_router.call("register_map_scenes", _region_entries)
+	SceneRouter.register_map_scenes(_region_entries)
 
 
 func _bind_region_map_contract(region_id: String, zone_node: Node2D) -> void:
@@ -1348,9 +1323,7 @@ func _on_region_gate_entered(exit_dir: String, body: Node2D, region_id: String) 
 			_map_edge_warn_cd = 0.8
 			MoeDialogBus.show_dialog("前方暂不可通行", "这条路目前还没有开放区域。")
 		return
-	var entry_dir: String = ""
-	if is_instance_valid(_scene_router) and _scene_router.has_method("opposite_dir"):
-		entry_dir = str(_scene_router.call("opposite_dir", exit_dir))
+	var entry_dir: String = SceneRouter.opposite_dir(exit_dir)
 	if entry_dir.is_empty():
 		entry_dir = _opposite_dir(exit_dir)
 	var target_title: String = str(REGION_MAP_TITLES.get(to_id, to_id))
@@ -1366,16 +1339,13 @@ func _on_region_gate_entered(exit_dir: String, body: Node2D, region_id: String) 
 func _switch_to_region(from_id: String, to_id: String, entry_dir: String) -> void:
 	if to_id.is_empty() or to_id == from_id:
 		return
-	if is_instance_valid(_scene_router):
-		_scene_router.call("preload_map_scene", to_id)
-		if not bool(_scene_router.call("begin_map_switch", from_id, to_id, entry_dir)):
-			return
-	if SceneTransition.has_method("fade_out_only"):
-		await SceneTransition.fade_out_only(0.16)
+	SceneRouter.preload_map_scene(to_id)
+	if not SceneRouter.begin_map_switch(from_id, to_id, entry_dir):
+		return
+	await SceneTransition.fade_out_only(0.16)
 	var entry: Dictionary = _find_region_entry_by_id(to_id)
 	if entry.is_empty():
-		if is_instance_valid(_scene_router):
-			_scene_router.call("finish_map_switch", from_id, to_id, entry_dir)
+		SceneRouter.finish_map_switch(from_id, to_id, entry_dir)
 		SceneTransition.fade_in(0.18)
 		return
 	if not _loaded_regions.has(to_id):
@@ -1404,8 +1374,7 @@ func _switch_to_region(from_id: String, to_id: String, entry_dir: String) -> voi
 	_refresh_region_edge_visuals()
 	_snap_camera_to_player()
 	SceneTransition.fade_in(0.20)
-	if is_instance_valid(_scene_router):
-		_scene_router.call("finish_map_switch", from_id, to_id, entry_dir)
+	SceneRouter.finish_map_switch(from_id, to_id, entry_dir)
 
 
 func _resolve_current_region_id(ppos: Vector2) -> String:
@@ -1592,9 +1561,7 @@ func _load_region_entry(entry: Dictionary, visible_immediately: bool) -> void:
 	var id: String = str(entry["id"])
 	if _loaded_regions.has(id):
 		return
-	var scene: PackedScene = null
-	if is_instance_valid(_scene_router):
-		scene = _scene_router.call("preload_map_scene", id) as PackedScene
+	var scene: PackedScene = SceneRouter.preload_map_scene(id)
 	if scene == null:
 		scene = entry["scene"] as PackedScene
 	if scene == null:
@@ -1952,19 +1919,14 @@ func _try_cast_arc_skill() -> void:
 		return
 	var origin: Vector2 = _local_player.global_position
 	var dmg: int = int(round(float(_melee_damage()) * 1.18))
-	var hit_any: bool = false
 	AttackRangeFx.spawn_mage_hit_ring(combat_fx_root, origin, SKILL_ARC_RADIUS, 0.38)
 	_spawn_mage_mana_blast_fx(origin)
-	for n in get_tree().get_nodes_in_group("world_monster").duplicate():
-		if not is_instance_valid(n) or not n is Node2D:
-			continue
-		if not n is MonsterEntity:
-			continue
-		var m: MonsterEntity = n as MonsterEntity
-		if m.global_position.distance_to(origin) <= SKILL_ARC_RADIUS:
-			hit_any = true
-			m.take_damage(maxi(1, dmg))
-			_mark_player_damage_target(m)
+	var monsters: Array[MonsterEntity] = CombatRules.collect_monsters(get_tree().get_nodes_in_group("world_monster"))
+	var targets: Array[MonsterEntity] = CombatRules.circle_targets(origin, SKILL_ARC_RADIUS, monsters)
+	var hit_any: bool = not targets.is_empty()
+	for m in targets:
+		m.take_damage(maxi(1, dmg))
+		_mark_player_damage_target(m)
 	_skill_arc_cd = SKILL_ARC_COOLDOWN
 	GameAudio.ui_confirm()
 	UiTheme.camera_shake(main_camera, 4.8 if hit_any else 3.2, 0.12)
@@ -1981,25 +1943,16 @@ func _try_cast_lance_skill() -> void:
 	var origin: Vector2 = _local_player.global_position
 	var facing: float = _attack_facing_rad()
 	var dir: Vector2 = Vector2.from_angle(facing).normalized()
-	var center: Vector2 = origin + dir * (SKILL_LANCE_LENGTH * 0.5)
 	var dmg: int = int(round(float(_melee_damage()) * 1.52))
-	var hit_any: bool = false
 	_spawn_priest_holy_ray_fx(origin, facing)
 	AttackRangeFx.spawn_mage_hit_ring(combat_fx_root, origin + dir * 92.0, 52.0, 0.26)
 	AttackRangeFx.spawn_mage_hit_ring(combat_fx_root, origin + dir * 186.0, 60.0, 0.28)
-	for n in get_tree().get_nodes_in_group("world_monster").duplicate():
-		if not is_instance_valid(n) or not n is Node2D:
-			continue
-		if not n is MonsterEntity:
-			continue
-		var m: MonsterEntity = n as MonsterEntity
-		var rel: Vector2 = m.global_position - center
-		var proj: float = rel.dot(dir)
-		var side: float = absf(rel.dot(Vector2(-dir.y, dir.x)))
-		if absf(proj) <= SKILL_LANCE_LENGTH * 0.5 and side <= SKILL_LANCE_WIDTH:
-			hit_any = true
-			m.take_damage(maxi(1, dmg))
-			_mark_player_damage_target(m)
+	var monsters: Array[MonsterEntity] = CombatRules.collect_monsters(get_tree().get_nodes_in_group("world_monster"))
+	var targets: Array[MonsterEntity] = CombatRules.lance_targets(origin, dir, SKILL_LANCE_LENGTH, SKILL_LANCE_WIDTH, monsters)
+	var hit_any: bool = not targets.is_empty()
+	for m in targets:
+		m.take_damage(maxi(1, dmg))
+		_mark_player_damage_target(m)
 	_skill_lance_cd = SKILL_LANCE_COOLDOWN
 	GameAudio.ui_confirm()
 	UiTheme.camera_shake(main_camera, 5.6 if hit_any else 3.6, 0.14)
@@ -2368,167 +2321,29 @@ func _spawn_offline_player() -> void:
 
 
 func _spawn_npcs() -> void:
-	var shop_spawn: Vector2 = _find_zone_spawn_point("NpcSpawns", "ShopSpawn", Vector2(380, 220))
-	var patrol_peach := _patrol_rect_loop(shop_spawn, 85.0, 62.0)
-	_spawn_one_npc(
-		shop_spawn,
-		"店员小桃",
-		"欢迎光临～今天推荐的是草莓牛奶蛋糕哦！",
-		patrol_peach,
-		{
-			"key": "shop_peach",
-			"personality": "热情外向",
-			"portrait": _NPC_TEX_ORANGE_FEMALE,
-			"dialog_pool": PackedStringArray([
-				"欢迎欢迎！今天补给打折，记得看看背包。",
-				"你看起来很有潜力，要不要试试新武器？",
-				"冒险前先整备，才不会手忙脚乱哦。"
-			])
-		}
-	)
-	var traveler_spawn: Vector2 = _find_zone_spawn_point("NpcSpawns", "TravelerSpawn", Vector2(860, 300))
-	var patrol_miffy := PackedVector2Array([
-		traveler_spawn + Vector2(0.0, 0.0),
-		traveler_spawn + Vector2(150.0, 0.0),
-		traveler_spawn + Vector2(150.0, 120.0),
-		traveler_spawn + Vector2(-150.0, 120.0),
-		traveler_spawn + Vector2(-150.0, 0.0)
-	])
-	_spawn_one_npc(
-		traveler_spawn,
-		"旅人米菲",
-		"世界好大呀……你也来散步吗？",
-		patrol_miffy,
-		{
-			"key": "traveler_miffy",
-			"personality": "好奇探索",
-			"portrait": _NPC_TEX_REDHAIR_FEMALE,
-			"dialog_pool": PackedStringArray([
-				"我在找传说中的风铃谷，听说那边怪物很少。",
-				"地图边缘别乱冲，先确认补给再出发。",
-				"如果你遇到奇怪脚印，记得回来告诉我。"
-			])
-		}
-	)
-	var guide_spawn: Vector2 = _find_zone_spawn_point("NpcSpawns", "GuideSpawn", Vector2(520, 480))
-	var guide_npc: Node2D = _spawn_one_npc(
-		guide_spawn,
-		"向导露露",
-		"靠近 NPC 后点右下角「对话」或键盘 E。云端联机时头顶会显示各自身份昵称。",
-		PackedVector2Array([
-			guide_spawn + Vector2(-68.0, -18.0),
-			guide_spawn + Vector2(72.0, -20.0),
-			guide_spawn + Vector2(86.0, 58.0),
-			guide_spawn + Vector2(-38.0, 70.0)
-		]),
-		{
-			"key": "guide_lulu",
-			"personality": "耐心教学",
-			"portrait": _NPC_TEX_BLUE_MALE,
-			"dialog_pool": PackedStringArray([
-				"新手建议：先熟悉闪避，再练技能连招。",
-				"地图打开后可以查看当前区域生物数量。",
-				"远程职业开自动索敌会更稳，但手动瞄准上限更高。"
-			])
-		}
-	)
-	if is_instance_valid(guide_npc):
-		guide_npc.set("npc_key", "guide_lulu")
-	var sheriff_spawn: Vector2 = guide_spawn + Vector2(-210.0, -80.0)
-	_spawn_one_npc(
-		sheriff_spawn,
-		"治安官罗恩",
-		"最近野外怪物活动频繁，外出注意安全。",
-		_patrol_rect_loop(sheriff_spawn, 46.0, 34.0),
-		{
-			"key": "sheriff_ron",
-			"personality": "严谨负责",
-			"portrait": _NPC_TEX_SHERIFF_MALE,
-			"dialog_pool": PackedStringArray([
-				"治安公告：遇到成群怪物请优先拉开距离。",
-				"我会记录巡逻路线，你负责清理突发威胁。",
-				"夜晚能见度差，建议别单独深入野外。"
-			])
-		}
-	)
-	var student_spawn: Vector2 = traveler_spawn + Vector2(120.0, -110.0)
-	_spawn_one_npc(
-		student_spawn,
-		"学徒艾文",
-		"我在练习弓箭，你要不要一起试试？",
-		_patrol_rect_loop(student_spawn, 40.0, 28.0),
-		{
-			"key": "apprentice_evan",
-			"personality": "认真内向",
-			"portrait": _NPC_TEX_STUDENT_MALE,
-			"dialog_pool": PackedStringArray([
-				"老师说，稳定比花哨更重要。",
-				"我总会在紧张时射偏……你有诀窍吗？",
-				"等我练成了，也想去试炼场挑战。"
-			])
-		}
-	)
-	var hunter_spawn: Vector2 = shop_spawn + Vector2(190.0, -120.0)
-	_spawn_one_npc(
-		hunter_spawn,
-		"猎手布雷",
-		"风向不错，今天应该能追到好猎物。",
-		_patrol_rect_loop(hunter_spawn, 52.0, 24.0),
-		{
-			"key": "hunter_bray",
-			"personality": "冷静果断",
-			"portrait": _NPC_TEX_BROWN_MALE,
-			"dialog_pool": PackedStringArray([
-				"别急着冲，先看怪物走位再出手。",
-				"弓箭要留节奏，贪输出容易被反打。",
-				"你要是去南郊，顺便帮我留意大型足迹。"
-			])
-		}
-	)
-	var bard_spawn: Vector2 = guide_spawn + Vector2(220.0, 70.0)
-	_spawn_one_npc(
-		bard_spawn,
-		"吟游诗人赛琳",
-		"故事和战斗一样，都需要节奏。",
-		_patrol_rect_loop(bard_spawn, 34.0, 26.0),
-		{
-			"key": "bard_selene",
-			"personality": "浪漫开朗",
-			"portrait": _NPC_TEX_YELLOW_MALE,
-			"dialog_pool": PackedStringArray([
-				"听说你刚打出漂亮连击？这值得写进歌里。",
-				"每次归来都多一点成长，这就是冒险的意义。",
-				"当你迷茫时，先回广场听听风声。"
-			])
-		}
-	)
-	var scout_spawn: Vector2 = traveler_spawn + Vector2(-170.0, -90.0)
-	_spawn_one_npc(
-		scout_spawn,
-		"侦察员莱克",
-		"我刚从南边回来，那边路况还算安全。",
-		_patrol_rect_loop(scout_spawn, 36.0, 26.0),
-		{
-			"key": "scout_lake",
-			"personality": "谨慎机敏",
-			"portrait": _NPC_TEX_RED_MALE,
-			"dialog_pool": PackedStringArray([
-				"远处怪群移动很快，别被包夹。",
-				"你如果要赶路，优先清掉侧翼威胁。",
-				"我会继续侦察，晚点给你新情报。"
-			])
-		}
-	)
-
-
-func _patrol_rect_loop(center: Vector2, half_w: float, half_h: float) -> PackedVector2Array:
-	var c: Vector2 = center
-	return PackedVector2Array([
-		c + Vector2(-half_w, -half_h),
-		c + Vector2(half_w, -half_h),
-		c + Vector2(half_w, half_h),
-		c + Vector2(-half_w, half_h),
-	])
+	## 花名册在 Scripts/data/npc_roster.gd，这里只负责按表摆人。
+	var placed: Dictionary = {}
+	for entry_any in NpcRoster.entries():
+		var entry: Dictionary = entry_any
+		var anchor: String = str(entry.get("anchor", ""))
+		var at: Vector2
+		if anchor.is_empty():
+			var marker: Array = entry.get("marker", [])
+			at = _find_zone_spawn_point(str(marker[0]), str(marker[1]), marker[2])
+		else:
+			at = (placed.get(anchor, Vector2.ZERO) as Vector2) + (entry.get("offset", Vector2.ZERO) as Vector2)
+		placed[str(entry.get("id", ""))] = at
+		var offsets: PackedVector2Array = entry.get("patrol", PackedVector2Array())
+		var patrol := PackedVector2Array()
+		for off in offsets:
+			patrol.append(at + off)
+		_spawn_one_npc(
+			at,
+			str(entry.get("label", "")),
+			str(entry.get("message", "")),
+			patrol,
+			entry.get("profile", {})
+		)
 
 
 func _spawn_one_npc(
@@ -3072,6 +2887,8 @@ func _codex_body_text() -> String:
 
 func _process(delta: float) -> void:
 	_boundary_fog_phase += delta
+	## 怪物 AI 统一驱动（怪物脚本不再各自挂 _process）
+	MonsterDirector.tick_children(monsters_root, delta)
 	_attack_cd = maxf(0.0, _attack_cd - delta)
 	_skill_arc_cd = maxf(0.0, _skill_arc_cd - delta)
 	_skill_lance_cd = maxf(0.0, _skill_lance_cd - delta)
@@ -3590,20 +3407,9 @@ func _on_character_build_changed() -> void:
 	_refresh_combat_ui()
 
 
-func _nearest_monster(origin: Vector2, max_dist: float) -> Node2D:
-	var best: Node2D = null
-	var best_d2: float = max_dist * max_dist
-	for n in get_tree().get_nodes_in_group("world_monster").duplicate():
-		if not is_instance_valid(n) or not n is Node2D:
-			continue
-		if not n is MonsterEntity:
-			continue
-		var m: MonsterEntity = n as MonsterEntity
-		var d2: float = origin.distance_squared_to(m.global_position)
-		if d2 < best_d2:
-			best_d2 = d2
-			best = m
-	return best
+func _nearest_monster(origin: Vector2, max_dist: float) -> MonsterEntity:
+	var monsters: Array[MonsterEntity] = CombatRules.collect_monsters(get_tree().get_nodes_in_group("world_monster"))
+	return CombatRules.nearest(origin, max_dist, monsters)
 
 
 func _spawn_mage_aoe_fx(center: Vector2, radius: float) -> void:
@@ -3663,37 +3469,25 @@ func _spawn_priest_holy_ray_fx(origin: Vector2, angle: float) -> void:
 func _perform_priest_attack(origin: Vector2, facing: float, dmg_mul: float) -> bool:
 	_spawn_priest_holy_ray_fx(origin, facing)
 	var dmg: int = int(round(float(_melee_damage()) * dmg_mul * 0.75))
-	AttackRangeFx.spawn_mage_hit_ring(combat_fx_root, origin + Vector2.from_angle(facing) * 85.0, 48.0)
-	var hit_any := false
-	for n in get_tree().get_nodes_in_group("world_monster").duplicate():
-		if not is_instance_valid(n) or not n is Node2D:
-			continue
-		if not n is MonsterEntity:
-			continue
-		var m: MonsterEntity = n as MonsterEntity
-		var target_pos := origin + Vector2.from_angle(facing) * 85.0
-		if m.global_position.distance_to(target_pos) <= 48.0:
-			hit_any = true
-			m.take_damage(maxi(1, dmg))
-			_mark_player_damage_target(m)
-	return hit_any
+	var target_pos: Vector2 = origin + Vector2.from_angle(facing) * 85.0
+	AttackRangeFx.spawn_mage_hit_ring(combat_fx_root, target_pos, 48.0)
+	var monsters: Array[MonsterEntity] = CombatRules.collect_monsters(get_tree().get_nodes_in_group("world_monster"))
+	var targets: Array[MonsterEntity] = CombatRules.circle_targets(target_pos, 48.0, monsters)
+	for m in targets:
+		m.take_damage(maxi(1, dmg))
+		_mark_player_damage_target(m)
+	return not targets.is_empty()
 
 
 func _perform_warrior_melee(origin: Vector2, dmg_mul: float) -> bool:
 	AttackRangeFx.spawn_melee_ring(combat_fx_root, origin, MELEE_RANGE)
-	var hit_any := false
-	for n in get_tree().get_nodes_in_group("world_monster").duplicate():
-		if not is_instance_valid(n) or not n is Node2D:
-			continue
-		if not n is MonsterEntity:
-			continue
-		var m: MonsterEntity = n as MonsterEntity
-		if m.global_position.distance_to(origin) <= MELEE_RANGE:
-			hit_any = true
-			var dmg: int = int(round(float(_melee_damage()) * dmg_mul))
-			m.take_damage(maxi(1, dmg))
-			_mark_player_damage_target(m)
-	return hit_any
+	var dmg: int = int(round(float(_melee_damage()) * dmg_mul))
+	var monsters: Array[MonsterEntity] = CombatRules.collect_monsters(get_tree().get_nodes_in_group("world_monster"))
+	var targets: Array[MonsterEntity] = CombatRules.circle_targets(origin, MELEE_RANGE, monsters)
+	for m in targets:
+		m.take_damage(maxi(1, dmg))
+		_mark_player_damage_target(m)
+	return not targets.is_empty()
 
 
 func _perform_archer_attack(origin: Vector2, facing_rad: float, dmg_mul: float) -> bool:
@@ -3734,18 +3528,12 @@ func _perform_mage_aoe(origin: Vector2, facing_rad: float, dmg_mul: float) -> bo
 	_spawn_mage_aoe_fx(center, r)
 	AttackRangeFx.spawn_mage_hit_ring(combat_fx_root, center, r)
 	var dmg_each: int = int(round(float(_melee_damage()) * dmg_mul * 0.52))
-	var hit_any := false
-	for n in get_tree().get_nodes_in_group("world_monster").duplicate():
-		if not is_instance_valid(n) or not n is Node2D:
-			continue
-		if not n is MonsterEntity:
-			continue
-		var m: MonsterEntity = n as MonsterEntity
-		if m.global_position.distance_to(center) <= r:
-			hit_any = true
-			m.take_damage(maxi(1, dmg_each))
-			_mark_player_damage_target(m)
-	return hit_any
+	var monsters: Array[MonsterEntity] = CombatRules.collect_monsters(get_tree().get_nodes_in_group("world_monster"))
+	var targets: Array[MonsterEntity] = CombatRules.circle_targets(center, r, monsters)
+	for m in targets:
+		m.take_damage(maxi(1, dmg_each))
+		_mark_player_damage_target(m)
+	return not targets.is_empty()
 
 
 func _mark_player_damage_target(target: MonsterEntity) -> void:
@@ -4025,15 +3813,14 @@ func _spawn_neutral_creatures(count: int) -> void:
 	if not is_instance_valid(_neutral_root):
 		return
 	for _i in count:
-		var nc: Node2D = NEUTRAL_CREATURE_SCENE.instantiate() as Node2D
-		if not is_instance_valid(nc):
+		var nc: NeutralCreature = NEUTRAL_CREATURE_SCENE.instantiate() as NeutralCreature
+		if nc == null:
 			continue
 		_neutral_root.add_child(nc)
 		nc.global_position = _random_neutral_spawn_point()
-		if nc.has_method("set"):
-			nc.set("creature_id", "wild_rabbit")
-			nc.set("creature_name", "野兔")
-			nc.set("creature_level", 1 + randi() % 3)
+		nc.creature_id = "wild_rabbit"
+		nc.creature_name = "野兔"
+		nc.creature_level = 1 + randi() % 3
 
 
 func _ensure_neutral_population() -> void:
@@ -4073,114 +3860,17 @@ func _spawn_monster_batch(count: int) -> void:
 			continue
 		if not _is_spawn_position_clear(monsters_root, pos, MONSTER_SPAWN_SEPARATION):
 			continue
-		var mon_scene: PackedScene
-		var max_hp_override: int
-		var reward_override: int
-		var speed_override: float
-		var is_boss: bool = false
-		var roll: float = randf()
-		if roll < 0.08:
-			mon_scene = BRUTE_MONSTER_SCENE
-			max_hp_override = 260 + i * 20
-			reward_override = 64 + (i % 4) * 10
-			speed_override = 44.0
-			is_boss = true
-		elif roll < 0.14:
-			mon_scene = BRUTE_MONSTER_SCENE
-			max_hp_override = 76 + i * 9
-			reward_override = maxi(16, 22 + (i % 4) * 4)
-			speed_override = 40.0 + float(i % 3) * 5.0
-		elif roll < 0.20:
-			mon_scene = GOBLIN_MAGE_SCENE
-			max_hp_override = 48 + i * 7
-			reward_override = maxi(16, 24 + (i % 4) * 4)
-			speed_override = 58.0 + float(i % 3) * 6.0
-		elif roll < 0.28:
-			mon_scene = GOBLIN_ARCHER_SCENE
-			max_hp_override = 52 + i * 7
-			reward_override = maxi(14, 22 + (i % 4) * 4)
-			speed_override = 63.0 + float(i % 3) * 7.0
-		elif roll < 0.36:
-			mon_scene = GOBLIN_SCENE
-			max_hp_override = 56 + i * 8
-			reward_override = maxi(13, 20 + (i % 4) * 3)
-			speed_override = 62.0 + float(i % 3) * 6.0
-		elif roll < 0.44:
-			mon_scene = BAT_SCENE
-			max_hp_override = 34 + i * 5
-			reward_override = maxi(10, 15 + (i % 4) * 3)
-			speed_override = 70.0 + float(i % 3) * 9.0
-		elif roll < 0.52:
-			mon_scene = RAT_SCENE
-			max_hp_override = 30 + i * 5
-			reward_override = maxi(9, 13 + (i % 4) * 3)
-			speed_override = 62.0 + float(i % 3) * 8.0
-		elif roll < 0.60:
-			mon_scene = SLIME_RED_SCENE
-			max_hp_override = 42 + i * 6
-			reward_override = maxi(8, 12 + (i % 4) * 3)
-			speed_override = 56.0 + float(i % 3) * 7.0
-		elif roll < 0.68:
-			mon_scene = SLIME_BLUE_SCENE
-			max_hp_override = 40 + i * 6
-			reward_override = maxi(8, 12 + (i % 4) * 3)
-			speed_override = 60.0 + float(i % 3) * 8.0
-		elif roll < 0.76:
-			mon_scene = SLIME_BROWN_SCENE
-			max_hp_override = 46 + i * 7
-			reward_override = maxi(8, 12 + (i % 4) * 3)
-			speed_override = 50.0 + float(i % 3) * 6.0
-		elif roll < 0.84:
-			mon_scene = SLIME_GREEN_SCENE
-			max_hp_override = 38 + i * 6
-			reward_override = maxi(7, 11 + (i % 4) * 3)
-			speed_override = 54.0 + float(i % 3) * 6.0
-		elif roll < 0.90:
-			mon_scene = DEMON_MONSTER_SCENE
-			max_hp_override = 45 + i * 10
-			reward_override = maxi(10, 18 + (i % 4) * 5)
-			speed_override = 58.0 + float(i % 3) * 12.0
-		elif roll < 0.96:
-			mon_scene = SPITTER_MONSTER_SCENE
-			max_hp_override = 34 + i * 6
-			reward_override = maxi(9, 14 + (i % 4) * 3)
-			speed_override = 54.0 + float(i % 3) * 7.0
-		else:
-			mon_scene = MONSTER_SCENE
-			max_hp_override = 28 + i * 6
-			reward_override = maxi(5, 8 + (i % 4) * 3)
-			speed_override = 48.0 + float(i % 3) * 8.0
+		var def: Dictionary = MonsterDefs.world_spawn(randf(), i)
+		var mon_scene: PackedScene = def["scene"] as PackedScene
+		if mon_scene == null:
+			continue
 		var mon = mon_scene.instantiate()
-		mon.max_hp = max_hp_override
-		mon.reward_xp = reward_override
-		mon.move_speed = speed_override
-		var lvl: int = 1
-		if mon_scene == BRUTE_MONSTER_SCENE:
-			lvl = 10 + (i % 5)
-		elif mon_scene == GOBLIN_MAGE_SCENE:
-			lvl = 9 + (i % 4)
-		elif mon_scene == GOBLIN_ARCHER_SCENE:
-			lvl = 8 + (i % 4)
-		elif mon_scene == GOBLIN_SCENE:
-			lvl = 7 + (i % 4)
-		elif mon_scene == BAT_SCENE:
-			lvl = 6 + (i % 3)
-		elif mon_scene == RAT_SCENE:
-			lvl = 5 + (i % 3)
-		elif mon_scene == SLIME_RED_SCENE or mon_scene == SLIME_BLUE_SCENE:
-			lvl = 4 + (i % 3)
-		elif mon_scene == SLIME_BROWN_SCENE or mon_scene == SLIME_GREEN_SCENE:
-			lvl = 3 + (i % 3)
-		elif mon_scene == DEMON_MONSTER_SCENE:
-			lvl = 7 + (i % 4)
-		elif mon_scene == SPITTER_MONSTER_SCENE:
-			lvl = 6 + (i % 4)
-		else:
-			lvl = 3 + (i % 3)
-		mon.set("monster_level", lvl)
-		if is_boss:
-			mon.set("monster_display_name", "深渊统领")
-			mon.set("monster_level", maxi(18, lvl + 8))
+		mon.max_hp = int(def["max_hp"])
+		mon.reward_xp = int(def["reward"])
+		mon.move_speed = float(def["speed"])
+		mon.set("monster_level", int(def["level"]))
+		if bool(def["is_boss"]):
+			mon.set("monster_display_name", str(def["display_name"]))
 			mon.set_meta("is_boss", true)
 		mon.damaged.connect(_on_monster_damaged)
 		mon.died.connect(_on_monster_died)

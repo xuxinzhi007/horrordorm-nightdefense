@@ -264,7 +264,7 @@ func _start_death() -> void:
 	queue_free()
 
 
-func _process(delta: float) -> void:
+func tick(delta: float) -> void:
 	if _dying:
 		return
 	z_index = int(floor(global_position.y))

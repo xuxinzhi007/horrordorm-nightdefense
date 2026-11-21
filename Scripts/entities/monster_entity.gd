@@ -37,3 +37,9 @@ func take_damage(_amount: int) -> void:
 ## 让头顶血条可见若干秒。
 func reveal_hp_bar(_seconds: float = 2.4) -> void:
 	pass
+
+
+## 由场景的统一 MonsterDirector 每帧调用（怪物自己不再挂 _process）。
+## 子类把原来的 _process 改名成 tick 即可，逻辑不用改。
+func tick(_delta: float) -> void:
+	pass

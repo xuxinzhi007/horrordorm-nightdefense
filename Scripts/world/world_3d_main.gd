@@ -450,17 +450,11 @@ func _is_boss_stage() -> bool:
 
 
 func _monsters_in_range(max_dist: float) -> Array[MonsterEntity3D]:
-	var out: Array[MonsterEntity3D] = []
+	var empty: Array[MonsterEntity3D] = []
 	if not is_instance_valid(_monsters_root) or not is_instance_valid(_player):
-		return out
-	var max_sq: float = max_dist * max_dist
-	for n in _monsters_root.get_children():
-		if not n is MonsterEntity3D:
-			continue
-		var m: MonsterEntity3D = n as MonsterEntity3D
-		if m.global_position.distance_squared_to(_player.global_position) <= max_sq:
-			out.append(m)
-	return out
+		return empty
+	var monsters: Array[MonsterEntity3D] = CombatRules.collect_monsters_3d(_monsters_root.get_children())
+	return CombatRules.sphere_targets_3d(_player.global_position, max_dist, monsters)
 
 
 func _spawn_drop_pickup(item_id: String, item_name: String, amount: int, world_pos: Vector3) -> void:
@@ -642,16 +636,8 @@ func _spawn_one_monster(spawn: Marker3D) -> void:
 func _nearest_monster(max_dist: float) -> MonsterEntity3D:
 	if not is_instance_valid(_monsters_root) or not is_instance_valid(_player):
 		return null
-	var best: MonsterEntity3D = null
-	var best_dist_sq := max_dist * max_dist
-	for n in _monsters_root.get_children():
-		if not n is MonsterEntity3D:
-			continue
-		var d2: float = (n as MonsterEntity3D).global_position.distance_squared_to(_player.global_position)
-		if d2 <= best_dist_sq:
-			best = n as MonsterEntity3D
-			best_dist_sq = d2
-	return best
+	var monsters: Array[MonsterEntity3D] = CombatRules.collect_monsters_3d(_monsters_root.get_children())
+	return CombatRules.nearest_3d(_player.global_position, max_dist, monsters)
 
 
 func _try_primary_attack() -> void:
@@ -733,7 +719,7 @@ func _tick_monster_contact_damage() -> void:
 		if not n is MonsterEntity3D:
 			continue
 		var m: MonsterEntity3D = n as MonsterEntity3D
-		if m.global_position.distance_squared_to(_player.global_position) > 1.6 * 1.6:
+		if not CombatRules.contact_hit_3d(_player.global_position, m.global_position, 1.6):
 			continue
 		_player_hit_cd = monster_contact_damage_interval
 		var dmg: int = int(m.get("contact_damage"))
