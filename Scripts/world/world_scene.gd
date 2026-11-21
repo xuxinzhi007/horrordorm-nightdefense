@@ -18,8 +18,6 @@ const GOBLIN_ARCHER_SCENE := preload("res://Scenes/actors/monsters/GoblinArcher.
 const GOBLIN_MAGE_SCENE := preload("res://Scenes/actors/monsters/GoblinMage.tscn")
 const NEUTRAL_CREATURE_SCENE := preload("res://Scenes/actors/npc/NeutralCreature.tscn")
 const FLOATING_TEXT_SCENE := preload("res://Scenes/fx/FloatingWorldText.tscn")
-const LOOT_PICKUP_MATERIAL_SCENE := preload("res://Scenes/decor/drops/LootPickupMaterial.tscn")
-const LOOT_PICKUP_CURRENCY_SCENE := preload("res://Scenes/decor/drops/LootPickupCurrency.tscn")
 const GAMEPLAY_PAUSE_MENU_SCRIPT := preload("res://Scripts/ui/gameplay_pause_menu.gd")
 const UiTheme := preload("res://Scripts/meta/ui_theme.gd")
 const WorldSceneConfig := preload("res://Scripts/world/world_scene_config.gd")
@@ -29,13 +27,6 @@ const _DECO_ROCK: Texture2D = preload("res://Assets/decorations/rock.webp")
 const _DECO_FLOWER: Texture2D = preload("res://Assets/decorations/flowers.webp")
 const _DECO_GRASS_PIT: Texture2D = preload("res://Assets/decorations/grass_pit.webp")
 const _DECO_GRASS: Texture2D = preload("res://Assets/decorations/grass.webp")
-const _TOPBAR_ICON_SIZE := 32
-const _ICON_BACK_PATH := "res://Assets/ui/icons/topbar_back.svg"
-const _ICON_EXIT_PATH := "res://Assets/ui/icons/topbar_exit.svg"
-const _ICON_GROWTH_PATH := "res://Assets/ui/icons/topbar_growth.svg"
-const _ICON_BACKPACK_PATH := "res://Assets/ui/backpack.webp"
-const _ICON_SHOP_PATH := "res://Assets/ui/icons/topbar_shop.svg"
-const _ICON_MAP_PATH := "res://Assets/ui/icons/topbar_map.svg"
 
 const MELEE_RANGE: float = 78.0
 const BASE_MELEE_DAMAGE: int = 12
@@ -153,15 +144,14 @@ var _tex_rock: Texture2D
 var _tex_flower: Texture2D
 var _tex_grass_pit: Texture2D
 var _tex_grass: Texture2D
-## 水塘/草坑等大件：互相保持间距，减少叠成一团；与 _spawn_deco_sprites(..., min_separation) 共用
-var _deco_separation_anchors: Array[Vector2] = []
+var _population: WorldPopulation
+var _hud: WorldHud
 var _survivor_portal_prompt: bool = false
 var _survivor_portal_area: Area2D = null
 var _default_offline_hint: String = ""
 var _portal_mobile_bubble_shown: bool = false
 var _combat_hp_bar: ProgressBar = null
 var _map_region_label: Label = null
-var _missing_ui_icon_warned: Dictionary = {}
 var _combat_hp_fill_style: StyleBoxFlat = null
 var _damage_number_pool: Array[Node2D] = []
 var _damage_pool_cursor: int = 0
@@ -303,7 +293,7 @@ func _ready() -> void:
 	if is_instance_valid(map_btn):
 		map_btn.visible = true
 		map_btn.pressed.connect(_on_map_btn_pressed)
-		_style_header_action_btn(map_btn)
+		_hud_ui().style_header_action_btn(map_btn)
 	_setup_codex_button()
 	if is_instance_valid(time_weather):
 		time_weather.bind_hud_clock(hud_clock_label)
@@ -1014,57 +1004,23 @@ func _tick_region_streaming() -> void:
 
 
 func _find_region_entry_by_id(id: String) -> Dictionary:
-	for entry in _region_entries:
-		if str(entry.get("id", "")) == id:
-			return entry
-	return {}
+	return WorldRegionGraph.entry_by_id(_region_entries, id)
 
 
 func _current_region_loaded_node() -> Node2D:
-	var row_any: Variant = _loaded_regions.get(_current_region_id, {})
-	if row_any is Dictionary:
-		return (row_any as Dictionary).get("node") as Node2D
-	return null
+	return WorldRegionGraph.loaded_node(_loaded_regions, _current_region_id)
 
 
 func _current_region_camera_frame_size() -> Vector2:
-	var zone: Node2D = _current_region_loaded_node()
-	if is_instance_valid(zone):
-		var meta: Node = zone.get_node_or_null("MapMeta")
-		if is_instance_valid(meta):
-			var meta_size: Variant = meta.get("camera_frame_size")
-			if meta_size is Vector2 and (meta_size as Vector2).x > 1.0 and (meta_size as Vector2).y > 1.0:
-				return meta_size as Vector2
-	var fallback: Vector2 = REGION_MAP_SIZES.get(_current_region_id, Vector2.ZERO)
-	return fallback
+	return WorldRegionGraph.camera_frame_size(_loaded_regions, _current_region_id)
 
 
 func _current_region_play_rect() -> Rect2:
-	if USE_SINGLE_WORLD_MODE and _current_region_id != "world_main":
-		var zone: Node2D = _current_region_loaded_node()
-		var frame_size: Vector2 = _current_region_camera_frame_size()
-		if is_instance_valid(zone) and frame_size.x > 1.0 and frame_size.y > 1.0:
-			return Rect2(zone.global_position - frame_size * 0.5, frame_size)
-	var zone: Node2D = _current_region_loaded_node()
-	if is_instance_valid(zone):
-		var cs: CollisionShape2D = zone.get_node_or_null("CollisionShape2D") as CollisionShape2D
-		if is_instance_valid(cs) and cs.shape is RectangleShape2D:
-			var sz: Vector2 = (cs.shape as RectangleShape2D).size
-			var p0: Vector2 = cs.to_global(-sz * 0.5)
-			var p1: Vector2 = cs.to_global(sz * 0.5)
-			var top_left := Vector2(minf(p0.x, p1.x), minf(p0.y, p1.y))
-			var bottom_right := Vector2(maxf(p0.x, p1.x), maxf(p0.y, p1.y))
-			return Rect2(top_left, bottom_right - top_left)
-	return Rect2()
+	return WorldRegionGraph.play_rect(_loaded_regions, _current_region_id, USE_SINGLE_WORLD_MODE)
 
 
 func _current_region_has_spawn_root(root_name: String) -> bool:
-	if _current_region_id == "world_main":
-		return false
-	var zone: Node2D = _current_region_loaded_node()
-	if not is_instance_valid(zone):
-		return false
-	return is_instance_valid(zone.get_node_or_null(root_name))
+	return WorldRegionGraph.has_spawn_root(_loaded_regions, _current_region_id, root_name)
 
 
 func _clear_runtime_children(root: Node) -> void:
@@ -1131,40 +1087,11 @@ func _bind_region_map_contract(region_id: String, zone_node: Node2D) -> void:
 
 
 func _build_region_blend_flags(id: String) -> Dictionary:
-	var out := {"left": false, "right": false, "top": false, "bottom": false}
-	var src: Dictionary = _find_region_entry_by_id(id)
-	if src.is_empty():
-		return out
-	var center: Vector2 = src.get("position", Vector2.ZERO)
-	var ns: Variant = REGION_NEIGHBORS.get(id, [])
-	if not (ns is Array):
-		return out
-	for nid_any in ns as Array:
-		var nid: String = str(nid_any)
-		var dst: Dictionary = _find_region_entry_by_id(nid)
-		if dst.is_empty():
-			continue
-		var dc: Vector2 = dst.get("position", Vector2.ZERO) - center
-		if absf(dc.x) >= absf(dc.y):
-			if dc.x > 0.0:
-				out["right"] = true
-			else:
-				out["left"] = true
-		else:
-			if dc.y > 0.0:
-				out["bottom"] = true
-			else:
-				out["top"] = true
-	return out
+	return WorldRegionGraph.blend_flags(_region_entries, id)
 
 
 func _region_rect_by_id(id: String) -> Rect2:
-	var entry: Dictionary = _find_region_entry_by_id(id)
-	if entry.is_empty():
-		return Rect2()
-	var center: Vector2 = entry.get("position", Vector2.ZERO)
-	var size: Vector2 = REGION_MAP_SIZES.get(id, Vector2(320.0, 220.0))
-	return Rect2(center - size * 0.5, size)
+	return WorldRegionGraph.rect_by_id(_region_entries, id)
 
 
 func _edge_direction_near(ppos: Vector2, rr: Rect2, margin: float) -> String:
@@ -1206,50 +1133,11 @@ func _opposite_dir(dir: String) -> String:
 
 
 func _region_spawn_global(region_id: String, spawn_name: String) -> Vector2:
-	if not _loaded_regions.has(region_id):
-		return Vector2.INF
-	var row_any: Variant = _loaded_regions.get(region_id, {})
-	if not (row_any is Dictionary):
-		return Vector2.INF
-	var row: Dictionary = row_any as Dictionary
-	var zone: Node2D = row.get("node") as Node2D
-	if not is_instance_valid(zone):
-		return Vector2.INF
-	var marker: Marker2D = zone.get_node_or_null("EntrySpawns/%s" % spawn_name) as Marker2D
-	if marker == null:
-		return Vector2.INF
-	return marker.global_position
+	return WorldRegionGraph.spawn_global(_loaded_regions, region_id, spawn_name)
 
 
 func _neighbor_region_in_direction(id: String, dir: String) -> String:
-	var src_entry: Dictionary = _find_region_entry_by_id(id)
-	if src_entry.is_empty():
-		return ""
-	var src_center: Vector2 = src_entry.get("position", Vector2.ZERO)
-	var ns: Variant = REGION_NEIGHBORS.get(id, [])
-	if not (ns is Array):
-		return ""
-	var best_id: String = ""
-	var best_score: float = -INF
-	for nid_any in ns as Array:
-		var nid: String = str(nid_any)
-		var dst_entry: Dictionary = _find_region_entry_by_id(nid)
-		if dst_entry.is_empty():
-			continue
-		var delta: Vector2 = dst_entry.get("position", Vector2.ZERO) - src_center
-		var score: float = -INF
-		if dir == "left":
-			score = -delta.x if delta.x < 0.0 else -INF
-		elif dir == "right":
-			score = delta.x if delta.x > 0.0 else -INF
-		elif dir == "top":
-			score = -delta.y if delta.y < 0.0 else -INF
-		elif dir == "bottom":
-			score = delta.y if delta.y > 0.0 else -INF
-		if score > best_score:
-			best_score = score
-			best_id = nid
-	return best_id
+	return WorldRegionGraph.neighbor_in_direction(_region_entries, id, dir)
 
 
 func _neighbor_region_from_gate(id: String, exit_dir: String) -> String:
@@ -1378,32 +1266,7 @@ func _switch_to_region(from_id: String, to_id: String, entry_dir: String) -> voi
 
 
 func _resolve_current_region_id(ppos: Vector2) -> String:
-	if REGION_STRICT_SINGLE_ACTIVE:
-		if not _current_region_id.is_empty():
-			var current_rect: Rect2 = _region_rect_by_id(_current_region_id)
-			if current_rect.size.x > 0.0 and current_rect.has_point(ppos):
-				return _current_region_id
-		for entry in _region_entries:
-			var id: String = str(entry.get("id", ""))
-			var rr: Rect2 = _region_rect_by_id(id)
-			if rr.size.x > 0.0 and rr.has_point(ppos):
-				return id
-		var nearest_strict: Dictionary = _nearest_region_entry(ppos)
-		var nearest_id: String = str(nearest_strict.get("id", ""))
-		if not nearest_id.is_empty():
-			return nearest_id
-		return _current_region_id if not _current_region_id.is_empty() else "plaza"
-	if not _current_region_id.is_empty():
-		var keep_rect: Rect2 = _region_rect_by_id(_current_region_id)
-		if keep_rect.size.x > 0.0 and keep_rect.has_point(ppos):
-			return _current_region_id
-	for entry in _region_entries:
-		var id: String = str(entry.get("id", ""))
-		var rr: Rect2 = _region_rect_by_id(id)
-		if rr.size.x > 0.0 and rr.has_point(ppos):
-			return id
-	var nearest: Dictionary = _nearest_region_entry(ppos)
-	return str(nearest.get("id", ""))
+	return WorldRegionGraph.resolve_current_id(_region_entries, _current_region_id, ppos, REGION_STRICT_SINGLE_ACTIVE)
 
 
 func get_world_map_bounds() -> Rect2:
@@ -1544,15 +1407,7 @@ func _world_map_role_text(id: String) -> String:
 
 
 func _nearest_region_entry(ppos: Vector2) -> Dictionary:
-	var nearest: Dictionary = {}
-	var best: float = INF
-	for entry in _region_entries:
-		var center: Vector2 = entry["position"]
-		var d2: float = center.distance_squared_to(ppos)
-		if d2 < best:
-			best = d2
-			nearest = entry
-	return nearest
+	return WorldRegionGraph.nearest_entry(_region_entries, ppos)
 
 
 func _load_region_entry(entry: Dictionary, visible_immediately: bool) -> void:
@@ -1662,32 +1517,9 @@ func _refresh_current_region_label(force_title: String = "") -> void:
 func _setup_combat_hp_bar() -> void:
 	if not is_instance_valid(top_bar) or is_instance_valid(_combat_hp_bar):
 		return
-	_combat_hp_bar = ProgressBar.new()
-	_combat_hp_bar.name = "CombatHpBar"
-	_combat_hp_bar.show_percentage = false
-	_combat_hp_bar.min_value = 0.0
-	_combat_hp_bar.max_value = 100.0
-	_combat_hp_bar.value = 100.0
-	_combat_hp_bar.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_combat_hp_bar.z_index = 1
-	var bg := StyleBoxFlat.new()
-	bg.bg_color = Color(0.14, 0.10, 0.20, 0.88)
-	bg.corner_radius_top_left = 8
-	bg.corner_radius_top_right = 8
-	bg.corner_radius_bottom_left = 8
-	bg.corner_radius_bottom_right = 8
-	bg.set_border_width_all(1)
-	bg.border_color = Color(0.42, 0.30, 0.56, 0.8)
-	var fill := StyleBoxFlat.new()
-	fill.bg_color = Color(0.97, 0.35, 0.45, 0.95)
-	fill.corner_radius_top_left = 7
-	fill.corner_radius_top_right = 7
-	fill.corner_radius_bottom_left = 7
-	fill.corner_radius_bottom_right = 7
-	_combat_hp_bar.add_theme_stylebox_override("background", bg)
-	_combat_hp_bar.add_theme_stylebox_override("fill", fill)
-	_combat_hp_fill_style = fill
-	top_bar.add_child(_combat_hp_bar)
+	_hud_ui().build_combat_hp_bar()
+	_combat_hp_bar = _hud_ui().combat_hp_bar
+	_combat_hp_fill_style = _hud_ui().combat_hp_fill_style
 
 
 func _setup_damage_number_pool() -> void:
@@ -1711,84 +1543,19 @@ func _setup_damage_number_pool() -> void:
 func _setup_combo_hud() -> void:
 	if not is_instance_valid(ui_root) or is_instance_valid(_combo_hud):
 		return
-	var hud := PanelContainer.new()
-	hud.name = "ComboHud"
-	hud.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	hud.add_theme_stylebox_override("panel", UiTheme.modern_glass_card(16, 0.93))
-	ui_root.add_child(hud)
-	_combo_hud = hud
-	var vb := VBoxContainer.new()
-	vb.add_theme_constant_override("separation", 4)
-	hud.add_child(vb)
-	var grade := Label.new()
-	grade.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	grade.text = "等级 B"
-	grade.add_theme_font_size_override("font_size", 20)
-	grade.add_theme_color_override("font_color", Color8(148, 210, 255))
-	vb.add_child(grade)
-	_combo_grade_label = grade
-	var combo := Label.new()
-	combo.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	combo.text = "COMBO x0"
-	combo.add_theme_font_size_override("font_size", 28)
-	combo.add_theme_color_override("font_color", Color8(240, 248, 255))
-	vb.add_child(combo)
-	_combo_count_label = combo
-	var total := Label.new()
-	total.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	total.text = "击败总数 0"
-	total.add_theme_font_size_override("font_size", 14)
-	total.add_theme_color_override("font_color", Color8(190, 210, 230))
-	vb.add_child(total)
-	_combo_total_label = total
-	var bar := ProgressBar.new()
-	bar.show_percentage = false
-	bar.custom_minimum_size = Vector2(0.0, 10.0)
-	bar.min_value = 0.0
-	bar.max_value = 100.0
-	bar.value = 0.0
-	var bg := StyleBoxFlat.new()
-	bg.bg_color = Color(0.12, 0.14, 0.25, 0.9)
-	bg.corner_radius_top_left = 6
-	bg.corner_radius_top_right = 6
-	bg.corner_radius_bottom_left = 6
-	bg.corner_radius_bottom_right = 6
-	var fill := StyleBoxFlat.new()
-	fill.bg_color = Color8(105, 213, 255)
-	fill.corner_radius_top_left = 6
-	fill.corner_radius_top_right = 6
-	fill.corner_radius_bottom_left = 6
-	fill.corner_radius_bottom_right = 6
-	bar.add_theme_stylebox_override("background", bg)
-	bar.add_theme_stylebox_override("fill", fill)
-	vb.add_child(bar)
-	_combo_bar = bar
-	var break_label := Label.new()
-	break_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	break_label.text = "连击中断"
-	break_label.visible = false
-	break_label.modulate.a = 0.0
-	break_label.add_theme_font_size_override("font_size", 15)
-	break_label.add_theme_color_override("font_color", Color8(255, 140, 140))
-	vb.add_child(break_label)
-	_combo_break_label = break_label
+	_hud_ui().build_combo_hud()
+	_combo_hud = _hud_ui().combo_hud
+	_combo_grade_label = _hud_ui().combo_grade_label
+	_combo_count_label = _hud_ui().combo_count_label
+	_combo_total_label = _hud_ui().combo_total_label
+	_combo_bar = _hud_ui().combo_bar
+	_combo_break_label = _hud_ui().combo_break_label
 	_layout_combo_hud()
 	_refresh_combo_hud(true)
 
 
 func _layout_combo_hud() -> void:
-	if not is_instance_valid(_combo_hud):
-		return
-	var vp: Vector2 = get_viewport().get_visible_rect().size
-	var w: float = clampf(vp.x * 0.2, 220.0, 330.0)
-	var h: float = clampf(vp.y * 0.16, 112.0, 170.0)
-	var pad: float = clampf(vp.x * 0.014, 10.0, 24.0)
-	var top_y: float = maxf(10.0, top_bar.offset_bottom + 12.0)
-	## 固定放在左上（TopBar 下方），避开右上小地图/时钟区域。
-	_combo_hud.offset_left = pad
-	_combo_hud.offset_right = pad + w
-	_combo_hud.offset_top = top_y
-	_combo_hud.offset_bottom = top_y + h
+	_hud_ui().layout_combo_hud()
 
 
 func _combo_grade_for_count(count: int) -> String:
@@ -1822,10 +1589,11 @@ func _refresh_combo_hud(skip_anim: bool = false) -> void:
 		return
 	var grade: String = _combo_grade_for_count(_kill_combo_count)
 	var col: Color = _combo_grade_color(grade)
-	_combo_grade_label.text = "等级 %s" % grade
+	## 紧凑版 HUD：等级只显示字母，击败总数并到右侧徽标
+	_combo_grade_label.text = grade
 	_combo_grade_label.add_theme_color_override("font_color", col)
-	_combo_count_label.text = "COMBO x%d" % _kill_combo_count
-	_combo_total_label.text = "击败总数 %d" % _kill_total_count
+	_combo_count_label.text = "x%d" % _kill_combo_count
+	_combo_total_label.text = "击败 %d" % _kill_total_count
 	var ratio: float = 0.0
 	if _kill_combo_count > 0:
 		ratio = clampf(_kill_combo_timer / KILL_COMBO_WINDOW, 0.0, 1.0)
@@ -1959,22 +1727,75 @@ func _try_cast_lance_skill() -> void:
 	_spawn_floating_feedback(origin + Vector2(0.0, -58.0), "贯穿之矛", Color8(190, 180, 255), 20, 44.0)
 
 
+## 世界 HUD 模块的惰性构造：顶栏布局/主题/连击面板/弹窗都在 WorldHud 里。
+func _hud_ui() -> WorldHud:
+	if _hud == null:
+		_hud = WorldHud.new()
+		_hud.host = self
+		_hud.ui_root = ui_root
+		_hud.is_cloud = func() -> bool: return _wn.is_cloud()
+		_hud.top_bar = top_bar
+		_hud.back_btn = back_btn
+		_hud.exit_game_btn = exit_game_btn
+		_hud.growth_btn = growth_btn
+		_hud.backpack_btn = backpack_btn
+		_hud.shop_btn = shop_btn
+		_hud.map_btn = map_btn
+		_hud.codex_btn = _codex_btn
+		_hud.nickname_label = nickname_label
+		_hud.online_label = online_label
+		_hud.hint_label = hint_label
+		_hud.combat_label = combat_label
+		_hud.hud_clock_label = hud_clock_label
+		_hud.radar_minimap = radar_minimap
+		_hud.avoid_rects = func() -> Array: return _hud_avoid_rects()
+	return _hud
+
+
+## 左上角可能压住连击面板的浮层（聊天入口按钮）：返回它们的全局矩形
+func _hud_avoid_rects() -> Array:
+	var out: Array = []
+	if is_instance_valid(world_chat):
+		var chat_btn: Control = world_chat.get_node_or_null("Overlay/ChatToggleBtn") as Control
+		if is_instance_valid(chat_btn) and chat_btn.visible:
+			out.append(chat_btn.get_global_rect())
+	return out
+
+
+## 区域标签由 WorldHud 创建，这里把引用接回场景字段并刷新文案
+func _map_region_label_set() -> void:
+	_map_region_label = _hud_ui().region_label
+	_refresh_current_region_label()
+
+
+## 世界「摆东西」模块的惰性构造：装饰/掉落相关逻辑都在 WorldPopulation 里。
+func _pop() -> WorldPopulation:
+	if _population == null:
+		_population = WorldPopulation.new()
+		_population.decorations_root = decorations_root
+		_population.loot_drops_root = loot_drops_root
+		_population.get_player = func() -> Node2D: return _local_player
+		_population.get_regions = func() -> Dictionary: return _loaded_regions
+		_population.is_cloud = func() -> bool: return _wn.is_cloud()
+	return _population
+
+
 func _spawn_world_fluff() -> void:
 	if not is_instance_valid(decorations_root):
 		return
-	_deco_separation_anchors.clear()
+	_pop().clear_separation_anchors()
 	for c in decorations_root.get_children():
 		if c.is_in_group("world_deco_auto"):
 			c.queue_free()
 	# 与「无限大地面」分条前的数量/范围一致，保证出生点周围可见
 	## 水塘：y-sort（底部边缘基准）+ 碰撞体（玩家不能走进去）
-	_spawn_deco_sprites(_tex_pond,      6,  9,  Vector2(0.16, 0.2),  Vector2(0.24, 0.3),  0, 0.0,  0.0,  false, 280.0, false, 0.42)
+	_pop().spawn_deco(_tex_pond,      6,  9,  Vector2(0.16, 0.2),  Vector2(0.24, 0.3),  0, 0.0,  0.0,  false, 280.0, false, 0.42)
 	## 草坑/坑洞：地面凹陷，不排序，永远在角色脚底下
-	_spawn_deco_sprites(_tex_grass_pit, 6,  9,  Vector2(0.2,  0.25), Vector2(0.3,  0.34), 2, 0.0,  0.0,  false, 240.0, true,  0.0)
+	_pop().spawn_deco(_tex_grass_pit, 6,  9,  Vector2(0.2,  0.25), Vector2(0.3,  0.34), 2, 0.0,  0.0,  false, 240.0, true,  0.0)
 	## 立体装饰：y-sort 与角色产生前后关系
-	_spawn_deco_sprites(_tex_rock,      28, 42, Vector2(0.1,  0.13), Vector2(0.18, 0.2),  1, -8.0, 6.0,  true,  0.0,   false, 0.0)
-	_spawn_deco_sprites(_tex_flower,    28, 42, Vector2(0.14, 0.18), Vector2(0.22, 0.26), 1, -8.0, 6.0,  true,  0.0,   false, 0.0)
-	_spawn_deco_sprites(_tex_grass,     40, 58, Vector2(0.1,  0.14), Vector2(0.18, 0.22), 1, -6.0, 6.0,  true,  0.0,   false, 0.0)
+	_pop().spawn_deco(_tex_rock,      28, 42, Vector2(0.1,  0.13), Vector2(0.18, 0.2),  1, -8.0, 6.0,  true,  0.0,   false, 0.0)
+	_pop().spawn_deco(_tex_flower,    28, 42, Vector2(0.14, 0.18), Vector2(0.22, 0.26), 1, -8.0, 6.0,  true,  0.0,   false, 0.0)
+	_pop().spawn_deco(_tex_grass,     40, 58, Vector2(0.1,  0.14), Vector2(0.18, 0.22), 1, -6.0, 6.0,  true,  0.0,   false, 0.0)
 	_apply_decoration_depth()
 
 
@@ -1992,272 +1813,10 @@ func _apply_decoration_depth() -> void:
 			s.z_index = int(floor(s.global_position.y)) + s.z_index
 
 
-func _load_texture_safe(path: String) -> Texture2D:
-	if not ResourceLoader.exists(path):
-		_warn_missing_ui_icon_once(path)
-		return null
-	var res: Resource = ResourceLoader.load(path)
-	var tex: Texture2D = res as Texture2D
-	if tex == null:
-		_warn_missing_ui_icon_once(path)
-	return tex
 
 
-func _scaled_ui_icon(src: Texture2D, target_px: int) -> Texture2D:
-	if src == null:
-		return null
-	var img: Image = src.get_image()
-	if img == null or img.is_empty():
-		return src
-	var out: Image = img.duplicate()
-	out.resize(target_px, target_px, Image.INTERPOLATE_NEAREST)
-	return ImageTexture.create_from_image(out)
 
 
-func _warn_missing_ui_icon_once(path: String) -> void:
-	if _missing_ui_icon_warned.get(path, false):
-		return
-	_missing_ui_icon_warned[path] = true
-	push_warning("TopBar icon missing: %s" % path)
-
-
-func _apply_header_icon_button(btn: Button, icon_path: String, fallback_text: String) -> void:
-	if not is_instance_valid(btn):
-		return
-	var tex: Texture2D = _scaled_ui_icon(_load_texture_safe(icon_path), _TOPBAR_ICON_SIZE)
-	btn.expand_icon = true
-	btn.icon_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	btn.alignment = HORIZONTAL_ALIGNMENT_CENTER
-	btn.tooltip_text = fallback_text
-	if tex != null:
-		btn.icon = tex
-		btn.text = ""
-	else:
-		btn.icon = null
-		btn.text = fallback_text
-
-
-func _spawn_deco_sprites(
-	texture: Texture2D,
-	min_count: int,
-	max_count: int,
-	scale_min: Vector2,
-	scale_max: Vector2,
-	z: int,
-	offset_y_min: float,
-	offset_y_max: float,
-	stratify: bool = false,
-	min_separation: float = 0.0,
-	floor_level: bool = false,
-	collision_radius_frac: float = 0.0
-) -> void:
-	if texture == null or not is_instance_valid(decorations_root):
-		return
-	var n: int = randi_range(min_count, max_count)
-	for _i in n:
-		var pos: Vector2
-		if min_separation > 0.0:
-			pos = _pick_deco_pos_separated(min_separation, stratify)
-		elif stratify:
-			## 小件散布：最多尝试 30 次，跳过固定禁区
-			var ok := false
-			for _t in 30:
-				pos = _random_world_pos_stratified()
-				if not _is_deco_pos_near_fixed(pos):
-					ok = true
-					break
-			if not ok:
-				pos = _random_world_pos()
-		else:
-			pos = _random_world_pos()
-		var s := Sprite2D.new()
-		s.texture = texture
-		s.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
-		s.centered = true
-		s.z_as_relative = false
-		s.position = pos
-		s.scale = Vector2(
-			randf_range(scale_min.x, scale_max.x),
-			randf_range(scale_min.y, scale_max.y)
-		)
-		s.offset = Vector2(0.0, randf_range(offset_y_min, offset_y_max))
-		if floor_level:
-			## 地面凹陷类（草坑/坑洞）：固定 z，永远在角色底层，视觉像地面纹理
-			s.z_index = z
-		else:
-			## 立体装饰 / 水体（石头/花/草/水塘）：以底部边缘 y 做深度排序
-			## 底部 = pos.y + 纹理半高 * scale_y；玩家走到底部以南才会在前面
-			var bottom_y := pos.y + texture.get_height() * s.scale.y * 0.5
-			s.z_index = int(floor(bottom_y)) + z
-		s.add_to_group("world_deco_auto")
-		decorations_root.add_child(s)
-		## 水塘需要碰撞体，玩家无法直接走进水里
-		if collision_radius_frac > 0.0:
-			var body := StaticBody2D.new()
-			body.collision_layer = 1
-			body.collision_mask = 0
-			body.z_index = -999
-			body.position = pos
-			var cshape := CollisionShape2D.new()
-			var circle := CircleShape2D.new()
-			circle.radius = texture.get_width() * s.scale.x * collision_radius_frac
-			cshape.shape = circle
-			body.add_child(cshape)
-			decorations_root.add_child(body)
-
-
-## 世界固定建筑/传送门的禁区列表：(中心坐标, 排除半径)
-const _DECO_FIXED_EXCLUSIONS: Array = [
-	## NPC 房屋（含视觉占地）
-	[Vector2(1119.0, 404.0), 160.0],
-	## Tree1
-	[Vector2(420.0,  185.0),  80.0],
-	## Tree2
-	[Vector2(900.0,  320.0),  80.0],
-	## 传送门
-	[Vector2(728.0,  308.0), 110.0],
-	## 玩家出生点
-	[Vector2(420.0,  520.0), 200.0],
-]
-
-
-func _is_deco_pos_near_fixed(pos: Vector2) -> bool:
-	for e in _DECO_FIXED_EXCLUSIONS:
-		if pos.distance_to(e[0] as Vector2) < (e[1] as float):
-			return true
-	return false
-
-
-func _deco_excluded_center() -> Vector2:
-	if is_instance_valid(_local_player):
-		return _local_player.global_position
-	return WORLD_OFFLINE_SPAWN
-
-
-func _pick_deco_pos_separated(sep: float, stratify: bool) -> Vector2:
-	var excl := _deco_excluded_center()
-	var pos: Vector2
-	for _t in 55:
-		if stratify:
-			pos = _random_world_pos_stratified()
-		else:
-			pos = _random_world_pos()
-		if pos.distance_to(excl) < DECO_SPAWN_EXCLUDE_RADIUS:
-			continue
-		if _is_deco_pos_near_fixed(pos):
-			continue
-		var ok: bool = true
-		for a: Vector2 in _deco_separation_anchors:
-			if pos.distance_to(a) < sep:
-				ok = false
-				break
-		if ok:
-			_deco_separation_anchors.append(pos)
-			return pos
-	## 兜底：仍不靠近出生点
-	for _t2 in 20:
-		pos = _random_world_pos()
-		if pos.distance_to(excl) >= DECO_SPAWN_EXCLUDE_RADIUS * 0.5 and not _is_deco_pos_near_fixed(pos):
-			_deco_separation_anchors.append(pos)
-			return pos
-	_deco_separation_anchors.append(_random_world_pos())
-	return _deco_separation_anchors[_deco_separation_anchors.size() - 1]
-
-
-func _random_world_pos() -> Vector2:
-	var zone_pos: Vector2 = _random_loaded_region_pos()
-	if zone_pos.x != INF and zone_pos.y != INF:
-		return zone_pos
-	var r := WORLD_SPAWN_RECT
-	return Vector2(
-		randf_range(r.position.x, r.position.x + r.size.x),
-		randf_range(r.position.y, r.position.y + r.size.y)
-	)
-
-
-func _random_world_pos_stratified() -> Vector2:
-	var zone_pos: Vector2 = _random_loaded_region_pos()
-	if zone_pos.x != INF and zone_pos.y != INF:
-		return zone_pos
-	var r := WORLD_SPAWN_RECT
-	var cw: float = r.size.x / float(DECO_STRATIFY_COLS)
-	var ch: float = r.size.y / float(DECO_STRATIFY_ROWS)
-	var cx: int = randi() % DECO_STRATIFY_COLS
-	var cy: int = randi() % DECO_STRATIFY_ROWS
-	return Vector2(
-		r.position.x + (float(cx) + randf()) * cw,
-		r.position.y + (float(cy) + randf()) * ch
-	)
-
-
-func _random_loaded_region_pos() -> Vector2:
-	if _loaded_regions.is_empty():
-		return Vector2(INF, INF)
-	var candidates: Array[Vector2] = []
-	for key in _loaded_regions.keys():
-		var row: Dictionary = _loaded_regions[key] as Dictionary
-		var node: Node2D = row.get("node") as Node2D
-		if not is_instance_valid(node):
-			continue
-		var cs: CollisionShape2D = node.get_node_or_null("CollisionShape2D") as CollisionShape2D
-		if not is_instance_valid(cs):
-			continue
-		if not (cs.shape is RectangleShape2D):
-			continue
-		var rect_shape: RectangleShape2D = cs.shape as RectangleShape2D
-		var half: Vector2 = rect_shape.size * 0.5
-		var local: Vector2 = cs.position + Vector2(randf_range(-half.x, half.x), randf_range(-half.y, half.y))
-		candidates.append(node.to_global(local))
-	if candidates.is_empty():
-		return Vector2(INF, INF)
-	return candidates[randi() % candidates.size()]
-
-
-func _spawn_loot_drops(at: Vector2, reward_xp: int) -> void:
-	if _wn.is_cloud():
-		return
-	var gel_n: int = 1 + randi() % 2
-	for _i in gel_n:
-		var inst: Node2D = LOOT_PICKUP_MATERIAL_SCENE.instantiate() as Node2D
-		loot_drops_root.add_child(inst)
-		inst.global_position = at + Vector2(randf_range(-28.0, 28.0), randf_range(-20.0, 14.0))
-		inst.set("item_id", "slime_gel")
-		inst.set("display_name", "凝胶")
-		inst.set("amount", 1)
-		inst.set("bonus_xp", 0)
-	if randf() < 0.35:
-		var resin_inst: Node2D = LOOT_PICKUP_MATERIAL_SCENE.instantiate() as Node2D
-		loot_drops_root.add_child(resin_inst)
-		resin_inst.global_position = at + Vector2(randf_range(-22.0, 22.0), randf_range(-18.0, 12.0))
-		resin_inst.set("item_id", "forest_resin")
-		resin_inst.set("display_name", "树脂")
-		resin_inst.set("amount", 1)
-		resin_inst.set("bonus_xp", 0)
-	if randf() < 0.18:
-		var bone_inst: Node2D = LOOT_PICKUP_MATERIAL_SCENE.instantiate() as Node2D
-		loot_drops_root.add_child(bone_inst)
-		bone_inst.global_position = at + Vector2(randf_range(-18.0, 18.0), randf_range(-20.0, 8.0))
-		bone_inst.set("item_id", "ancient_bone")
-		bone_inst.set("display_name", "骨片")
-		bone_inst.set("amount", 1)
-		bone_inst.set("bonus_xp", 0)
-	if randf() < 0.42:
-		var coin_inst: Node2D = LOOT_PICKUP_CURRENCY_SCENE.instantiate() as Node2D
-		loot_drops_root.add_child(coin_inst)
-		coin_inst.global_position = at + Vector2(randf_range(-24.0, 24.0), randf_range(-22.0, 10.0))
-		coin_inst.set("item_id", "coin")
-		coin_inst.set("display_name", "金币")
-		coin_inst.set("amount", 1 + randi() % 4)
-		coin_inst.set("bonus_xp", 0)
-	if randf() < 0.5:
-		var xp_inst: Node2D = LOOT_PICKUP_MATERIAL_SCENE.instantiate() as Node2D
-		loot_drops_root.add_child(xp_inst)
-		xp_inst.global_position = at + Vector2(randf_range(-18.0, 18.0), randf_range(-32.0, -8.0))
-		xp_inst.set("item_id", "")
-		xp_inst.set("display_name", "")
-		xp_inst.set("amount", 0)
-		var bonus: int = clampi(2 + int(floor(float(reward_xp) / 10.0)), 2, 12)
-		xp_inst.set("bonus_xp", bonus)
 
 
 func _saved_username() -> String:
@@ -2490,51 +2049,9 @@ func try_interact_survivor_portal() -> bool:
 
 
 func _apply_theme_to_ui() -> void:
-	## 顶栏面板 — 深色半透明 + 底部圆角
-	top_bar.add_theme_stylebox_override("panel", UiTheme.modern_hud_bar_bottom_round())
-
-	var theme_obj := Theme.new()
-	theme_obj.set_stylebox("normal",  "Button", UiTheme.modern_primary_button_normal(20))
-	theme_obj.set_stylebox("hover",   "Button", UiTheme.modern_primary_button_hover(20))
-	theme_obj.set_stylebox("pressed", "Button", UiTheme.modern_primary_button_pressed(20))
-	theme_obj.set_color("font_color", "Button", UiTheme.Colors.TEXT_LIGHT)
-	theme_obj.set_color("font_color", "Label",  UiTheme.Colors.TEXT_MAIN)
-	top_bar.theme = theme_obj
-
-	nickname_label.add_theme_font_size_override("font_size", 20)
-	nickname_label.add_theme_color_override("font_color", UiTheme.Colors.TEXT_MAIN)
-
-	online_label.add_theme_font_size_override("font_size", 18)
-	online_label.add_theme_color_override("font_color", UiTheme.Colors.XP_GREEN)
-
-	hint_label.add_theme_font_size_override("font_size", 13)
-	hint_label.add_theme_color_override("font_color", UiTheme.Colors.TEXT_MUTED)
-	if not is_instance_valid(_map_region_label):
-		var region_label := Label.new()
-		region_label.name = "RegionLabel"
-		region_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-		region_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-		region_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		region_label.add_theme_font_size_override("font_size", 14)
-		region_label.add_theme_color_override("font_color", Color8(255, 235, 170))
-		region_label.add_theme_color_override("font_outline_color", Color(0.08, 0.06, 0.14, 0.86))
-		region_label.add_theme_constant_override("outline_size", 2)
-		top_bar.add_child(region_label)
-		_map_region_label = region_label
-	_refresh_current_region_label()
-
-	_style_header_action_btn(growth_btn)
-	_style_header_action_btn(backpack_btn)
-	_style_header_action_btn(shop_btn)
-	_style_header_action_btn(map_btn)
-	_style_header_action_btn(back_btn)
-	_style_header_action_btn(exit_game_btn)
-	_apply_header_icon_button(back_btn, _ICON_BACK_PATH, "返回大厅")
-	_apply_header_icon_button(exit_game_btn, _ICON_EXIT_PATH, "退出游戏")
-	_apply_header_icon_button(growth_btn, _ICON_GROWTH_PATH, "成长")
-	_apply_header_icon_button(backpack_btn, _ICON_BACKPACK_PATH, "背包")
-	_apply_header_icon_button(shop_btn, _ICON_SHOP_PATH, "商店")
-	_apply_header_icon_button(map_btn, _ICON_MAP_PATH, "地图")
+	## 顶栏样式 / 图标 / 主题都在 WorldHud 里，这里只补与玩法状态相关的文案。
+	_hud_ui().style_top_bar()
+	_map_region_label_set()
 	if _wn.is_cloud():
 		hint_label.text = "云端房间「%s」 · 与好友使用同名房间进入" % _wn.cloud_room
 	else:
@@ -2555,166 +2072,12 @@ func _refresh_objective_hint() -> void:
 	hint_label.text = _default_offline_hint
 
 
-func _style_header_action_btn(b: Button) -> void:
-	if not is_instance_valid(b):
-		return
-	var d := 14
-	b.add_theme_color_override("font_color", UiTheme.Colors.TEXT_LIGHT)
-	b.add_theme_color_override("font_outline_color", Color(0.0, 0.0, 0.1, 0.6))
-	b.add_theme_constant_override("outline_size", 2)
-	b.add_theme_stylebox_override("normal",  _compact_pill_button_style(Color(0.32, 0.18, 0.52, 0.82), d))
-	b.add_theme_stylebox_override("hover",   _compact_pill_button_style(Color(0.50, 0.30, 0.72, 0.92), d))
-	b.add_theme_stylebox_override("pressed", _compact_pill_button_style(Color(0.20, 0.10, 0.36, 0.90), d))
 
 
-func _compact_pill_button_style(bg: Color, r: int) -> StyleBoxFlat:
-	var s := StyleBoxFlat.new()
-	s.bg_color = bg
-	s.corner_radius_top_left = r
-	s.corner_radius_top_right = r
-	s.corner_radius_bottom_left = r
-	s.corner_radius_bottom_right = r
-	s.content_margin_left = 6
-	s.content_margin_top = 6
-	s.content_margin_right = 6
-	s.content_margin_bottom = 6
-	return s
 
 
 func _layout_world_top_bar() -> void:
-	var vp: Vector2 = get_viewport().get_visible_rect().size
-	var W: float = vp.x
-	if W < 8.0:
-		return
-	var bar_h: float = clampf(52.0 + W * 0.011, 50.0, 78.0)
-	top_bar.offset_bottom = bar_h
-	var pad: float = clampf(8.0 + W * 0.008, 6.0, 22.0)
-	var g: float = maxf(4.0, W * 0.004)
-	var btn_h: float = clampf(bar_h - 16.0, 38.0, 60.0)
-	var y0: float = (bar_h - btn_h) * 0.5
-	var btn_w: float = clampf(114.0 * minf(W / 1280.0, 1.0), 82.0, 140.0)
-	var tool_w: float = clampf(46.0 + W * 0.010, 44.0, 66.0)
-	var compact := W < 1080.0
-	var ultra_compact := W < 820.0
-	if is_instance_valid(exit_game_btn):
-		exit_game_btn.visible = W >= 860.0 or not _wn.is_cloud()
-	if is_instance_valid(online_label):
-		online_label.visible = W >= 760.0
-	if is_instance_valid(nickname_label):
-		nickname_label.visible = W >= 900.0
-	if is_instance_valid(hint_label):
-		hint_label.visible = W >= 1160.0 and not ultra_compact
-	if is_instance_valid(_map_region_label):
-		_map_region_label.visible = W >= 1040.0
-	var x: float = pad
-	if back_btn.visible:
-		_world_bar_place(back_btn, x, y0, btn_w, btn_h)
-		x = back_btn.offset_right + g
-	if exit_game_btn.visible:
-		_world_bar_place(exit_game_btn, x, y0, btn_w, btn_h)
-		x = exit_game_btn.offset_right + g
-	var bag_w: float = tool_w
-	if growth_btn.visible:
-		_world_bar_place(growth_btn, x, y0, bag_w, btn_h)
-		x = growth_btn.offset_right + g
-	if backpack_btn.visible:
-		_world_bar_place(backpack_btn, x, y0, bag_w, btn_h)
-		x = backpack_btn.offset_right + g
-	if shop_btn.visible:
-		_world_bar_place(shop_btn, x, y0, bag_w, btn_h)
-		x = shop_btn.offset_right + g
-	if map_btn.visible:
-		_world_bar_place(map_btn, x, y0, bag_w, btn_h)
-		x = map_btn.offset_right + g
-	if is_instance_valid(_codex_btn):
-		_codex_btn.visible = not _wn.is_cloud()
-		if _codex_btn.visible:
-			_world_bar_place(_codex_btn, x, y0, bag_w, btn_h)
-			x = _codex_btn.offset_right + g
-	var nick_w: float = clampf(88.0 + W * 0.045, 70.0, 180.0)
-	nickname_label.offset_top = y0 + 2.0
-	nickname_label.offset_bottom = bar_h - (y0 + 2.0)
-	nickname_label.offset_right = W - pad
-	nickname_label.offset_left = nickname_label.offset_right - nick_w
-	var mid_end: float = nickname_label.offset_left - g
-	var combat_w: float = clampf(W * 0.11, 92.0, 180.0)
-	combat_label.offset_left = x
-	combat_label.offset_right = x + combat_w
-	combat_label.offset_top = y0 + 2.0
-	combat_label.offset_bottom = bar_h - (y0 + 2.0)
-	if is_instance_valid(_combat_hp_bar):
-		_combat_hp_bar.offset_left = combat_label.offset_left
-		_combat_hp_bar.offset_right = combat_label.offset_right
-		_combat_hp_bar.offset_top = combat_label.offset_bottom - 10.0
-		_combat_hp_bar.offset_bottom = combat_label.offset_bottom - 2.0
-	x = combat_label.offset_right + g
-	var on_w: float = clampf(W * 0.085, 72.0, 132.0)
-	online_label.offset_left = x
-	online_label.offset_right = x + on_w
-	online_label.offset_top = y0 + 2.0
-	online_label.offset_bottom = bar_h - (y0 + 2.0)
-	x = online_label.offset_right + g
-	if is_instance_valid(_map_region_label):
-		var region_w: float = clampf(W * 0.10, 92.0, 160.0)
-		_map_region_label.offset_left = x
-		_map_region_label.offset_right = x + region_w
-		_map_region_label.offset_top = y0 + 2.0
-		_map_region_label.offset_bottom = bar_h - (y0 + 2.0)
-		x = _map_region_label.offset_right + g
-	hint_label.offset_left = x
-	hint_label.offset_right = maxf(x + 48.0, mid_end)
-	hint_label.offset_top = y0 + 4.0
-	hint_label.offset_bottom = bar_h - (y0 + 4.0)
-	hint_label.visible = hint_label.visible and hint_label.offset_right - hint_label.offset_left >= 56.0
-	var fs: float = UiTheme.responsive_ui_font_scale(vp)
-	combat_label.add_theme_font_size_override("font_size", int(17 * fs))
-	online_label.add_theme_font_size_override("font_size", int(16 * fs))
-	if is_instance_valid(_map_region_label):
-		_map_region_label.add_theme_font_size_override("font_size", int(14 * fs))
-	hint_label.add_theme_font_size_override("font_size", int(12 * fs))
-	nickname_label.add_theme_font_size_override("font_size", int((17 if compact else 18) * fs))
-	back_btn.add_theme_font_size_override("font_size", int(16 * fs))
-	exit_game_btn.add_theme_font_size_override("font_size", int(16 * fs))
-	growth_btn.add_theme_font_size_override("font_size", int(14 * fs))
-	backpack_btn.add_theme_font_size_override("font_size", int(14 * fs))
-	shop_btn.add_theme_font_size_override("font_size", int(14 * fs))
-	map_btn.add_theme_font_size_override("font_size", int(14 * fs))
-	if is_instance_valid(_codex_btn):
-		_codex_btn.add_theme_font_size_override("font_size", int(14 * fs))
-	_layout_world_corner_widgets(vp, bar_h, pad)
-	_layout_combo_hud()
-
-
-func _world_bar_place(c: Control, x: float, y: float, w: float, h: float) -> void:
-	c.offset_left = x
-	c.offset_top = y
-	c.offset_right = x + w
-	c.offset_bottom = y + h
-
-
-func _layout_world_corner_widgets(vp: Vector2, bar_h: float, pad: float) -> void:
-	var fs: float = UiTheme.responsive_ui_font_scale(vp)
-	var right_pad: float = clampf(pad + 4.0, 12.0, 28.0)
-	var stack_gap: float = clampf(vp.x * 0.005, 8.0, 16.0)
-	var radar_size: float = clampf(minf(vp.x, vp.y) * 0.18, 104.0, 168.0)
-	if vp.x < 560.0:
-		radar_size = clampf(minf(vp.x, vp.y) * 0.22, 96.0, 128.0)
-	var clock_h: float = clampf(24.0 + fs * 6.0, 24.0, 34.0)
-	var clock_w: float = maxf(radar_size, clampf(vp.x * 0.18, 172.0, 280.0))
-	var stack_top: float = bar_h + stack_gap
-	if is_instance_valid(hud_clock_label):
-		hud_clock_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
-		hud_clock_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-		hud_clock_label.offset_left = -right_pad - clock_w
-		hud_clock_label.offset_right = -right_pad
-		hud_clock_label.offset_top = stack_top
-		hud_clock_label.offset_bottom = stack_top + clock_h
-		hud_clock_label.add_theme_font_size_override("font_size", int(13 * fs))
-	if is_instance_valid(radar_minimap):
-		radar_minimap.offset_left = -right_pad - radar_size
-		radar_minimap.offset_right = -right_pad
-		radar_minimap.offset_top = stack_top + clock_h + stack_gap
-		radar_minimap.offset_bottom = radar_minimap.offset_top + radar_size
+	_hud_ui().layout_top_bar(get_viewport().get_visible_rect().size)
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -2803,7 +2166,8 @@ func _setup_codex_button() -> void:
 	_codex_btn.mouse_filter = Control.MOUSE_FILTER_STOP
 	_codex_btn.pressed.connect(_on_codex_pressed)
 	top_bar.add_child(_codex_btn)
-	_style_header_action_btn(_codex_btn)
+	_hud_ui().codex_btn = _codex_btn
+	_hud_ui().style_header_action_btn(_codex_btn)
 
 
 func _on_codex_pressed() -> void:
@@ -2976,58 +2340,10 @@ func _handle_world_defeat() -> void:
 func _show_world_defeat_panel() -> void:
 	if is_instance_valid(_world_defeat_layer):
 		return
-	_world_defeat_layer = CanvasLayer.new()
-	_world_defeat_layer.layer = 110
-	add_child(_world_defeat_layer)
-	var dim := ColorRect.new()
-	dim.set_anchors_preset(Control.PRESET_FULL_RECT)
-	dim.color = Color(0.035, 0.043, 0.051, 0.74)
-	dim.mouse_filter = Control.MOUSE_FILTER_STOP
-	_world_defeat_layer.add_child(dim)
-	var panel := PanelContainer.new()
-	var viewport_width := get_viewport_rect().size.x
-	panel.custom_minimum_size = Vector2(clampf(viewport_width * 0.86, 320.0, 460.0), 0.0)
-	panel.set_anchors_and_offsets_preset(Control.PRESET_CENTER, Control.PRESET_MODE_MINSIZE)
-	panel.add_theme_stylebox_override("panel", UiTheme.defeat_modal_card())
-	_world_defeat_layer.add_child(panel)
-	var vb := VBoxContainer.new()
-	vb.add_theme_constant_override("separation", 16)
-	panel.add_child(vb)
-	var title := Label.new()
-	title.text = "你倒下了"
-	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	title.add_theme_font_size_override("font_size", 26)
-	title.add_theme_color_override("font_color", Color8(244, 240, 232, 255))
-	vb.add_child(title)
-	var desc := Label.new()
-	desc.text = "本次探索已中断，选择接下来的行动。"
-	desc.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	desc.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	desc.add_theme_font_size_override("font_size", 16)
-	desc.add_theme_color_override("font_color", Color8(170, 179, 186, 255))
-	vb.add_child(desc)
-	var hb := HBoxContainer.new()
-	hb.add_theme_constant_override("separation", 10)
-	hb.alignment = BoxContainer.ALIGNMENT_CENTER
-	vb.add_child(hb)
-	var recover_btn := Button.new()
-	recover_btn.text = "原地恢复"
-	recover_btn.custom_minimum_size = Vector2(136.0, 44.0)
-	recover_btn.focus_mode = Control.FOCUS_NONE
-	recover_btn.add_theme_stylebox_override("normal", UiTheme.defeat_primary_button())
-	recover_btn.add_theme_stylebox_override("hover", UiTheme.defeat_primary_button(8))
-	recover_btn.add_theme_color_override("font_color", Color8(244, 248, 246, 255))
-	recover_btn.pressed.connect(_recover_from_world_defeat, CONNECT_ONE_SHOT)
-	hb.add_child(recover_btn)
-	var hall_btn := Button.new()
-	hall_btn.text = "返回大厅"
-	hall_btn.custom_minimum_size = Vector2(136.0, 44.0)
-	hall_btn.focus_mode = Control.FOCUS_NONE
-	hall_btn.add_theme_stylebox_override("normal", UiTheme.defeat_secondary_button())
-	hall_btn.add_theme_stylebox_override("hover", UiTheme.defeat_secondary_button(8))
-	hall_btn.add_theme_color_override("font_color", Color8(225, 230, 233, 255))
-	hall_btn.pressed.connect(_return_to_hall_from_world_defeat, CONNECT_ONE_SHOT)
-	hb.add_child(hall_btn)
+	_world_defeat_layer = _hud_ui().show_defeat_panel(
+		Callable(self, "_recover_from_world_defeat"),
+		Callable(self, "_return_to_hall_from_world_defeat")
+	)
 
 
 func _recover_from_world_defeat() -> void:
@@ -3721,7 +3037,7 @@ func _on_monster_died(reward_xp: int, at_global: Vector2) -> void:
 	QuestManager.record_monster_kill("world_monster", 1)
 	if not _wn.is_cloud():
 		GameAudio.xp_tick()
-		_spawn_loot_drops(at_global, reward_xp)
+		_pop().spawn_loot_drops(at_global, reward_xp)
 		_spawn_floating_feedback(at_global, "+%d 经验" % reward_xp, UiTheme.Colors.XP_GREEN, 22, 58.0)
 		_monster_respawn_cd = minf(_monster_respawn_cd, 1.2)
 		## 怪物击杀时额外震动强调
@@ -3891,10 +3207,10 @@ func _random_monster_spawn_point() -> Vector2:
 	if zone_monster_points.is_empty():
 		var r: Rect2 = WORLD_SPAWN_RECT
 		for _i in 28:
-			var pos_fallback := _random_world_pos()
+			var pos_fallback := _pop().random_world_pos()
 			if r.has_point(pos_fallback) and pos_fallback.distance_to(p) >= MONSTER_SPAWN_MIN_DIST:
 				return pos_fallback
-		return _random_world_pos()
+		return _pop().random_world_pos()
 	for _i in 24:
 		var base: Vector2 = zone_monster_points[randi() % zone_monster_points.size()]
 		var pos_zone: Vector2 = base + Vector2(randf_range(-42.0, 42.0), randf_range(-42.0, 42.0))
@@ -3906,7 +3222,7 @@ func _random_monster_spawn_point() -> Vector2:
 func _random_neutral_spawn_point() -> Vector2:
 	var r: Rect2 = WORLD_SPAWN_RECT
 	if not is_instance_valid(_local_player):
-		return _random_world_pos()
+		return _pop().random_world_pos()
 	var p: Vector2 = _local_player.global_position
 	var zone_neutral_points: Array[Vector2] = _collect_zone_spawn_points("NeutralSpawns")
 	if not zone_neutral_points.is_empty():
@@ -3916,12 +3232,12 @@ func _random_neutral_spawn_point() -> Vector2:
 			if r.has_point(pos_zone) and pos_zone.distance_to(p) >= NEUTRAL_SPAWN_MIN_DIST_FROM_PLAYER:
 				return pos_zone
 	for _i in 48:
-		var pos := _random_world_pos()
+		var pos := _pop().random_world_pos()
 		if not r.has_point(pos):
 			continue
 		if pos.distance_to(p) >= NEUTRAL_SPAWN_MIN_DIST_FROM_PLAYER:
 			return pos
-	return _random_world_pos()
+	return _pop().random_world_pos()
 
 
 func _collect_zone_spawn_points(root_name: String, monster_only_zone: bool = false) -> Array[Vector2]:
@@ -4049,104 +3365,7 @@ func _on_back_clicked() -> void:
 
 ## 通用确认弹窗：confirm_callback 在用户点「确定」后执行。
 func _show_exit_confirm(title: String, body: String, confirm_callback: Callable, cancel_callback: Callable = Callable()) -> void:
-	GameAudio.ui_click()
-	var cl := CanvasLayer.new()
-	cl.layer = 80
-	add_child(cl)
-
-	var dim := ColorRect.new()
-	dim.set_anchors_preset(Control.PRESET_FULL_RECT)
-	dim.color = Color(0.0, 0.0, 0.0, 0.52)
-	dim.mouse_filter = Control.MOUSE_FILTER_STOP
-	cl.add_child(dim)
-
-	var panel := PanelContainer.new()
-	panel.set_anchors_preset(Control.PRESET_CENTER)
-	var ps := StyleBoxFlat.new()
-	ps.bg_color = Color(0.13, 0.09, 0.20, 0.97)
-	ps.corner_radius_top_left = 20
-	ps.corner_radius_top_right = 20
-	ps.corner_radius_bottom_left = 20
-	ps.corner_radius_bottom_right = 20
-	ps.border_color = Color(0.50, 0.30, 0.72, 0.85)
-	ps.set_border_width_all(2)
-	ps.content_margin_left = 32
-	ps.content_margin_right = 32
-	ps.content_margin_top = 28
-	ps.content_margin_bottom = 28
-	panel.add_theme_stylebox_override("panel", ps)
-	panel.custom_minimum_size = Vector2(320, 0)
-	cl.add_child(panel)
-
-	var vbox := VBoxContainer.new()
-	vbox.add_theme_constant_override("separation", 18)
-	panel.add_child(vbox)
-
-	var title_lbl := Label.new()
-	title_lbl.text = title
-	title_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	title_lbl.add_theme_font_size_override("font_size", 20)
-	title_lbl.add_theme_color_override("font_color", Color(1.0, 1.0, 1.0, 0.96))
-	vbox.add_child(title_lbl)
-
-	var body_lbl := Label.new()
-	body_lbl.text = body
-	body_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	body_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	body_lbl.add_theme_font_size_override("font_size", 15)
-	body_lbl.add_theme_color_override("font_color", Color(0.85, 0.80, 0.90, 0.90))
-	vbox.add_child(body_lbl)
-
-	var hbox := HBoxContainer.new()
-	hbox.add_theme_constant_override("separation", 16)
-	hbox.alignment = BoxContainer.ALIGNMENT_CENTER
-	vbox.add_child(hbox)
-
-	var cancel_btn := Button.new()
-	cancel_btn.text = "取消"
-	cancel_btn.custom_minimum_size = Vector2(110, 44)
-	cancel_btn.focus_mode = Control.FOCUS_NONE
-	var cs := StyleBoxFlat.new()
-	cs.bg_color = Color(0.28, 0.22, 0.38, 0.90)
-	cs.corner_radius_top_left = 14
-	cs.corner_radius_top_right = 14
-	cs.corner_radius_bottom_left = 14
-	cs.corner_radius_bottom_right = 14
-	cancel_btn.add_theme_stylebox_override("normal", cs)
-	cancel_btn.add_theme_stylebox_override("hover", cs)
-	cancel_btn.add_theme_stylebox_override("pressed", cs)
-	cancel_btn.add_theme_color_override("font_color", Color.WHITE)
-	cancel_btn.add_theme_font_size_override("font_size", 16)
-	hbox.add_child(cancel_btn)
-
-	var ok_btn := Button.new()
-	ok_btn.text = "确定"
-	ok_btn.custom_minimum_size = Vector2(110, 44)
-	ok_btn.focus_mode = Control.FOCUS_NONE
-	var os := StyleBoxFlat.new()
-	os.bg_color = Color(0.72, 0.22, 0.30, 0.95)
-	os.corner_radius_top_left = 14
-	os.corner_radius_top_right = 14
-	os.corner_radius_bottom_left = 14
-	os.corner_radius_bottom_right = 14
-	ok_btn.add_theme_stylebox_override("normal", os)
-	ok_btn.add_theme_stylebox_override("hover", os)
-	ok_btn.add_theme_stylebox_override("pressed", os)
-	ok_btn.add_theme_color_override("font_color", Color.WHITE)
-	ok_btn.add_theme_font_size_override("font_size", 16)
-	hbox.add_child(ok_btn)
-
-	cancel_btn.pressed.connect(func() -> void:
-		GameAudio.ui_click()
-		cl.queue_free()
-		if cancel_callback.is_valid():
-			cancel_callback.call()
-	)
-	ok_btn.pressed.connect(func() -> void:
-		GameAudio.ui_confirm()
-		cl.queue_free()
-		confirm_callback.call()
-	)
+	_hud_ui().show_exit_confirm(title, body, confirm_callback, cancel_callback)
 
 
 func _connect_cloud_signals() -> void:
