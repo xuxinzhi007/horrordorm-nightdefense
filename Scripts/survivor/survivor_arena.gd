@@ -61,7 +61,7 @@ var _hud_combat: Label
 var _leave_btn: Button
 var _growth_overlay: Control
 
-var _local_player: CharacterBody2D
+var _local_player: PlayerEntity
 var _attack_cd: float = 0.0
 var _skill_arc_cd: float = 0.0
 var _skill_lance_cd: float = 0.0
@@ -85,7 +85,6 @@ const DAMAGE_NUMBER_POOL_SIZE := 20
 var _max_single_hit: int = 0
 var _total_damage_dealt: int = 0
 var _hud_refresh_cd: float = 0.0
-var _pc_mouse_attack_queued: bool = false
 var _camera_shake_tween: Tween = null
 var _pc_pause_menu: CanvasLayer = null
 
@@ -114,11 +113,34 @@ func _ready() -> void:
 
 
 func _unhandled_input(event: InputEvent) -> void:
+	## 事件驱动：只在这里读输入，_process 只负责时间推进、相机与规则结算。
+	if not _can_local_attack():
+		return
+	if event.is_action_pressed("attack"):
+		_try_primary_attack()
+		get_viewport().set_input_as_handled()
+		return
+	if event.is_action_pressed("skill_surge"):
+		_try_surge()
+		get_viewport().set_input_as_handled()
+		return
 	if event is InputEventMouseButton:
 		var mb: InputEventMouseButton = event as InputEventMouseButton
-		var is_mobile: bool = OS.has_feature("mobile")
-		if not is_mobile and mb.button_index == MOUSE_BUTTON_LEFT and mb.pressed:
-			_pc_mouse_attack_queued = true
+		if not OS.has_feature("mobile") and mb.button_index == MOUSE_BUTTON_LEFT and mb.pressed:
+			_try_primary_attack()
+			get_viewport().set_input_as_handled()
+		return
+	if event is InputEventKey:
+		var key_ev: InputEventKey = event as InputEventKey
+		if not key_ev.pressed:
+			return
+		var kc: int = key_ev.physical_keycode if key_ev.physical_keycode != 0 else key_ev.keycode
+		if kc == KEY_Q:
+			_try_cast_arc_skill()
+			get_viewport().set_input_as_handled()
+		elif kc == KEY_R:
+			_try_cast_lance_skill()
+			get_viewport().set_input_as_handled()
 
 
 func _setup_pc_pause_menu() -> void:
@@ -228,13 +250,13 @@ func _try_cast_arc_skill() -> void:
 	for n in _monsters.get_children():
 		if not is_instance_valid(n) or not n is Node2D:
 			continue
-		if not n.has_method("take_damage"):
+		if not n is MonsterEntity:
 			continue
-		var m: Node2D = n as Node2D
+		var m: MonsterEntity = n as MonsterEntity
 		if m.global_position.distance_to(origin) <= SKILL_ARC_RADIUS:
 			hit_any = true
-			n.take_damage(maxi(1, dmg))
-			_mark_player_damage_target(n)
+			m.take_damage(maxi(1, dmg))
+			_mark_player_damage_target(m)
 	_skill_arc_cd = SKILL_ARC_COOLDOWN
 	GameAudio.ui_confirm()
 	_camera_shake(4.8 if hit_any else 3.2)
@@ -260,16 +282,16 @@ func _try_cast_lance_skill() -> void:
 	for n in _monsters.get_children():
 		if not is_instance_valid(n) or not n is Node2D:
 			continue
-		if not n.has_method("take_damage"):
+		if not n is MonsterEntity:
 			continue
-		var m: Node2D = n as Node2D
+		var m: MonsterEntity = n as MonsterEntity
 		var rel: Vector2 = m.global_position - center
 		var proj: float = rel.dot(dir)
 		var side: float = absf(rel.dot(Vector2(-dir.y, dir.x)))
 		if absf(proj) <= SKILL_LANCE_LENGTH * 0.5 and side <= SKILL_LANCE_WIDTH:
 			hit_any = true
-			n.take_damage(maxi(1, dmg))
-			_mark_player_damage_target(n)
+			m.take_damage(maxi(1, dmg))
+			_mark_player_damage_target(m)
 	_skill_lance_cd = SKILL_LANCE_COOLDOWN
 	GameAudio.ui_confirm()
 	_camera_shake(5.8 if hit_any else 3.6)
@@ -313,8 +335,7 @@ func _on_mobile_dodge_pressed() -> void:
 	if not is_instance_valid(_local_player):
 		return
 	var dir: Vector2 = _local_player.mobile_input_dir
-	if _local_player.has_method("request_dodge"):
-		_local_player.call("request_dodge", dir)
+	_local_player.request_dodge(dir)
 
 
 func _on_mobile_skill1_pressed() -> void:
@@ -347,7 +368,7 @@ func _style_cta_btn(b: Button, bg: Color) -> void:
 
 
 func _spawn_player() -> void:
-	var p: CharacterBody2D = PLAYER_SCENE.instantiate() as CharacterBody2D
+	var p: PlayerEntity = PLAYER_SCENE.instantiate() as PlayerEntity
 	p.global_position = Vector2.ZERO
 	_players.add_child(p)
 	_local_player = p
@@ -378,10 +399,9 @@ func _physics_process(delta: float) -> void:
 	if is_instance_valid(mobile) and mobile.has_method("set_extra_skill_cooldowns"):
 		var dodge_cd: float = 0.0
 		var dodge_total: float = 0.78
-		if is_instance_valid(_local_player) and _local_player.has_method("get_dodge_cooldown_remaining"):
-			dodge_cd = float(_local_player.call("get_dodge_cooldown_remaining"))
-		if is_instance_valid(_local_player) and _local_player.has_method("get_dodge_cooldown_total"):
-			dodge_total = maxf(0.01, float(_local_player.call("get_dodge_cooldown_total")))
+		if is_instance_valid(_local_player):
+			dodge_cd = _local_player.get_dodge_cooldown_remaining()
+			dodge_total = maxf(0.01, _local_player.get_dodge_cooldown_total())
 		mobile.call("set_extra_skill_cooldowns", _skill_arc_cd, _skill_lance_cd, dodge_cd, dodge_total)
 	## 批量递减每只怪的独立伤害 CD（与大世界保持一致）
 	for k in _monster_hit_cd.keys():
@@ -415,7 +435,7 @@ func _physics_process(delta: float) -> void:
 		return
 	if is_instance_valid(_local_player) and is_instance_valid(_camera):
 		var smooth: float = 12.0
-		if _local_player.has_method("is_dodging") and bool(_local_player.call("is_dodging")):
+		if _local_player.is_dodging():
 			smooth = 20.0
 		var t: float = clampf(smooth * delta, 0.0, 1.0)
 		var target: Vector2 = _local_player.global_position
@@ -423,16 +443,6 @@ func _physics_process(delta: float) -> void:
 		_camera.offset = _camera.offset.lerp(Vector2.ZERO, clampf(13.0 * delta, 0.0, 1.0))
 		if _camera.global_position.distance_squared_to(target) > 140.0 * 140.0:
 			_camera.global_position = target
-	var click_attack: bool = _pc_mouse_attack_queued
-	_pc_mouse_attack_queued = false
-	if _can_local_attack() and (Input.is_action_just_pressed("attack") or click_attack):
-		_try_primary_attack()
-	if _can_local_attack() and Input.is_action_just_pressed("skill_surge"):
-		_try_surge()
-	if _can_local_attack() and Input.is_key_pressed(KEY_Q):
-		_try_cast_arc_skill()
-	if _can_local_attack() and Input.is_key_pressed(KEY_R):
-		_try_cast_lance_skill()
 	_apply_monster_contact_damage()
 	if _trial_defeat_handled:
 		return
@@ -499,8 +509,8 @@ func _spawn_one_monster() -> void:
 	_monsters.add_child(mon)
 	if mon is Node2D:
 		(mon as Node2D).global_position = pos
-	if mon.has_method("set_aggro_target"):
-		mon.set_aggro_target(_local_player)
+	if mon is MonsterEntity:
+		(mon as MonsterEntity).set_aggro_target(_local_player)
 
 
 func _random_spawn_on_ring() -> Vector2:
@@ -529,14 +539,9 @@ func _refresh_hud() -> void:
 func _sync_player_level_caption() -> void:
 	if not is_instance_valid(_local_player):
 		return
-	if _local_player.has_method("set_level_exp_progress"):
-		_local_player.set_level_exp_progress(_combat_level, _combat_xp, _combat_xp_next)
-	elif _local_player.has_method("set_level_exp_caption"):
-		_local_player.set_level_exp_caption("Lv.%d  %d/%d EXP" % [_combat_level, _combat_xp, _combat_xp_next])
-	if _local_player.has_method("set_level_exp_visible"):
-		_local_player.set_level_exp_visible(true)
-	if _local_player.has_method("set_overhead_hp"):
-		_local_player.call("set_overhead_hp", CharacterBuild.get_player_hp(), CharacterBuild.get_max_hp(), true)
+	_local_player.set_level_exp_progress(_combat_level, _combat_xp, _combat_xp_next)
+	_local_player.set_level_exp_visible(true)
+	_local_player.set_overhead_hp(CharacterBuild.get_player_hp(), CharacterBuild.get_max_hp(), true)
 
 
 func _on_leave_pressed() -> void:
@@ -562,33 +567,31 @@ func _apply_monster_contact_damage() -> void:
 	var dmg_base: int = maxi(1, 5 + _wave)
 	var hit_any := false
 	for m in _monsters.get_children():
-		if not m is Node2D:
+		if not m is MonsterEntity:
 			continue
-		if not m.has_method("can_damage_player_on_contact"):
+		var mon: MonsterEntity = m as MonsterEntity
+		if not mon.can_damage_player_on_contact():
 			continue
-		if not (m as Object).call("can_damage_player_on_contact"):
-			continue
-		var m2d: Node2D = m as Node2D
-		var delta_pos: Vector2 = m2d.global_position - ppos
+		var delta_pos: Vector2 = mon.global_position - ppos
 		if absf(delta_pos.x) > MONSTER_CONTACT_RANGE or absf(delta_pos.y) > MONSTER_CONTACT_RANGE:
 			continue
 		if delta_pos.length_squared() > MONSTER_CONTACT_RANGE_SQ:
 			continue
-		var mid: int = m.get_instance_id()
-		var is_charging: bool = m.has_method("is_charge_attacking") and bool((m as Object).call("is_charge_attacking"))
+		var mid: int = mon.get_instance_id()
+		var is_charging: bool = mon.is_charge_attacking()
 		if not is_charging:
 			## 非冲刺：玩家撞上去 → 推开怪物，不扣血
 			var push_key: int = mid + 10000000
 			if _monster_hit_cd.get(push_key, 0.0) <= 0.0:
-				var push_dir: Vector2 = m2d.global_position - ppos
+				var push_dir: Vector2 = mon.global_position - ppos
 				if push_dir.length_squared() > 0.01:
-					m2d.global_position += push_dir.normalized() * 22.0
+					mon.global_position += push_dir.normalized() * 22.0
 				_monster_hit_cd[push_key] = 0.12
 			continue
 		## 冲刺攻击命中
 		if _monster_hit_cd.get(mid, 0.0) > 0.0:
 			continue
-		var dodging_now: bool = _local_player.has_method("is_dodging") and bool(_local_player.call("is_dodging"))
+		var dodging_now: bool = _local_player.is_dodging()
 		if dodging_now:
 			if _try_trigger_perfect_dodge(ppos):
 				_monster_hit_cd[mid] = 0.14
@@ -602,13 +605,11 @@ func _apply_monster_contact_damage() -> void:
 			"-%d" % dmg,
 			Color8(255, 92, 108), 28
 		)
-		if m.has_method("play_attack_anim"):
-			m.call("play_attack_anim", ppos - m2d.global_position)
+		mon.play_attack_anim(ppos - mon.global_position)
 	if hit_any:
 		_flash_damage_overlay()
 		_camera_shake(4.5)
-		if _local_player.has_method("play_hurt_animation"):
-			_local_player.call("play_hurt_animation")
+		_local_player.play_hurt_animation()
 
 
 func _on_monster_special_attack(attacker_id: int, damage: int, at_global: Vector2, radius: float, kind: String) -> void:
@@ -655,7 +656,7 @@ func _apply_monster_special_damage(damage: int, at_global: Vector2, radius: floa
 		hit_ok = ppos.distance_squared_to(at_global) <= (radius * radius)
 	if not hit_ok:
 		return
-	if _local_player.has_method("is_dodging") and bool(_local_player.call("is_dodging")):
+	if _local_player.is_dodging():
 		_try_trigger_perfect_dodge(ppos)
 		return
 	var dmg: int = maxi(1, damage + int(floor(float(_wave) * 0.35)))
@@ -670,8 +671,7 @@ func _apply_monster_special_damage(damage: int, at_global: Vector2, radius: floa
 	AttackRangeFx.spawn_mage_hit_ring(_combat_fx, at_global, maxf(28.0, radius))
 	_flash_damage_overlay()
 	_camera_shake(5.4 if kind == "slam" else 4.0)
-	if _local_player.has_method("play_hurt_animation"):
-		_local_player.call("play_hurt_animation")
+	_local_player.play_hurt_animation()
 
 
 func _spawn_monster_projectile(from_pos: Vector2, to_pos: Vector2, color: Color, size_px: float, travel_sec: float, on_impact: Callable) -> void:
@@ -803,9 +803,7 @@ func _spawn_inline_damage_number(world_pos: Vector2, text: String, col: Color, s
 func _try_trigger_perfect_dodge(feedback_pos: Vector2) -> bool:
 	if not is_instance_valid(_local_player):
 		return false
-	if not _local_player.has_method("try_trigger_perfect_dodge"):
-		return false
-	if not bool(_local_player.call("try_trigger_perfect_dodge")):
+	if not _local_player.try_trigger_perfect_dodge():
 		return false
 	_spawn_inline_damage_number(
 		feedback_pos + Vector2(randf_range(-10.0, 10.0), -46.0),
@@ -924,9 +922,7 @@ func _confirm_leave_trial(result_code: int) -> void:
 	CharacterBuild.set_runtime_combat_progress(_combat_level, _combat_xp)
 	if result_code == RESULT_VICTORY:
 		_grant_trial_rewards()
-		var qm: Node = get_node_or_null("/root/QuestManager")
-		if qm != null and qm.has_method("record_trial_cleared"):
-			qm.call("record_trial_cleared")
+		QuestManager.record_trial_cleared()
 	PlayerInventory.mark_preserve_once()
 	CharacterBuild.full_heal_player()
 	GameAudio.ui_confirm()
@@ -1071,7 +1067,7 @@ func _can_local_attack() -> bool:
 		return false
 	if _local_player.is_in_dialog:
 		return false
-	if _local_player.has_method("is_dodging") and bool(_local_player.call("is_dodging")):
+	if _local_player.is_dodging():
 		return false
 	if MoeDialogBus.is_dialog_open():
 		return false
@@ -1128,8 +1124,8 @@ func _try_primary_attack() -> void:
 		var fx_facing: float = _melee_visual_facing_rad(origin, facing)
 		_spawn_melee_attack_fx(origin, fx_facing, hit_any)
 	## 玩家攻击动画（与大世界保持一致）
-	if is_instance_valid(_local_player) and _local_player.has_method("play_attack_animation"):
-		_local_player.call("play_attack_animation", Vector2.from_angle(facing))
+	if is_instance_valid(_local_player):
+		_local_player.play_attack_animation(Vector2.from_angle(facing))
 	_attack_cd = CharacterBuild.effective_primary_cooldown()
 
 
@@ -1151,9 +1147,9 @@ func _nearest_monster(origin: Vector2, max_dist: float) -> Node2D:
 	for n in _monsters.get_children():
 		if not is_instance_valid(n) or not n is Node2D:
 			continue
-		if not n.has_method("take_damage"):
+		if not n is MonsterEntity:
 			continue
-		var m: Node2D = n as Node2D
+		var m: MonsterEntity = n as MonsterEntity
 		var d2: float = origin.distance_squared_to(m.global_position)
 		if d2 < best_d2:
 			best_d2 = d2
@@ -1200,14 +1196,14 @@ func _perform_warrior_melee(origin: Vector2, dmg_mul: float) -> bool:
 	for n in _monsters.get_children():
 		if not is_instance_valid(n) or not n is Node2D:
 			continue
-		if not n.has_method("take_damage"):
+		if not n is MonsterEntity:
 			continue
-		var m: Node2D = n as Node2D
+		var m: MonsterEntity = n as MonsterEntity
 		if m.global_position.distance_to(origin) <= MELEE_RANGE:
 			hit_any = true
 			var dmg: int = int(round(float(_melee_damage()) * dmg_mul))
-			n.take_damage(maxi(1, dmg))
-			_mark_player_damage_target(n)
+			m.take_damage(maxi(1, dmg))
+			_mark_player_damage_target(m)
 	return hit_any
 
 
@@ -1253,13 +1249,13 @@ func _perform_mage_aoe(origin: Vector2, facing_rad: float, dmg_mul: float) -> bo
 	for n in _monsters.get_children():
 		if not is_instance_valid(n) or not n is Node2D:
 			continue
-		if not n.has_method("take_damage"):
+		if not n is MonsterEntity:
 			continue
-		var m: Node2D = n as Node2D
+		var m: MonsterEntity = n as MonsterEntity
 		if m.global_position.distance_to(center) <= r:
 			hit_any = true
-			n.take_damage(maxi(1, dmg_each))
-			_mark_player_damage_target(n)
+			m.take_damage(maxi(1, dmg_each))
+			_mark_player_damage_target(m)
 	return hit_any
 
 
@@ -1302,16 +1298,16 @@ func _perform_priest_attack(origin: Vector2, facing: float, dmg_mul: float) -> b
 	for n in _monsters.get_children():
 		if not is_instance_valid(n) or not n is Node2D:
 			continue
-		if not n.has_method("take_damage"):
+		if not n is MonsterEntity:
 			continue
-		var m: Node2D = n as Node2D
+		var m: MonsterEntity = n as MonsterEntity
 		if m.global_position.distance_to(target_pos) <= 48.0:
 			hit_any = true
-			n.take_damage(maxi(1, dmg))
-			_mark_player_damage_target(n)
+			m.take_damage(maxi(1, dmg))
+			_mark_player_damage_target(m)
 	return hit_any
 
 
-func _mark_player_damage_target(target: Object) -> void:
-	if target != null and target.has_method("reveal_hp_bar"):
-		target.call("reveal_hp_bar", 2.4)
+func _mark_player_damage_target(target: MonsterEntity) -> void:
+	if is_instance_valid(target):
+		target.reveal_hp_bar(2.4)

@@ -29,7 +29,7 @@ const GAMEPLAY_PAUSE_MENU_SCRIPT := preload("res://Scripts/ui/gameplay_pause_men
 
 @onready var _enter_2d_btn: Button = $UILayer/TopBar/HBox/Enter2DBtn
 @onready var _back_hall_btn: Button = $UILayer/TopBar/HBox/BackHallBtn
-@onready var _player: Node3D = $Playfield/Player3D
+@onready var _player: PlayerEntity3D = $Playfield/Player3D as PlayerEntity3D
 @onready var _camera: Camera3D = $Playfield/MainCamera3D
 @onready var _monsters_root: Node3D = $Playfield/Monsters
 @onready var _spawn_a: Marker3D = $Playfield/SpawnPoints/SpawnA
@@ -78,7 +78,6 @@ var _settle_panel: PanelContainer = null
 var _settle_label: Label = null
 var _floating_text_root: Node3D = null
 var _crosshair_label: Label = null
-var _pc_mouse_attack_queued: bool = false
 var _pc_pause_menu: CanvasLayer = null
 
 
@@ -133,7 +132,6 @@ func _process(delta: float) -> void:
 	elif is_instance_valid(_status_label):
 		_status_label.modulate.a = 1.0
 	if not _run_completed:
-		_check_keyboard_combat()
 		_tick_monster_contact_damage()
 		_try_respawn_monster()
 	_refresh_button_states()
@@ -147,6 +145,31 @@ func _process(delta: float) -> void:
 func _input(event: InputEvent) -> void:
 	if _mobile_controls_enabled:
 		return
+	if event.is_action_pressed("attack"):
+		if not _run_completed:
+			_try_primary_attack()
+		return
+	if event is InputEventKey:
+		var key_ev: InputEventKey = event as InputEventKey
+		if not key_ev.pressed:
+			return
+		var kc: int = key_ev.physical_keycode if key_ev.physical_keycode != 0 else key_ev.keycode
+		if kc == KEY_K:
+			if not _run_completed:
+				_try_cast_heavy_skill()
+			return
+		if kc == KEY_SHIFT:
+			if not _run_completed and is_instance_valid(_player):
+				_player.request_mobile_dodge()
+			return
+	if InputMap.has_action("dodge_roll") and event.is_action_pressed("dodge_roll"):
+		if not _run_completed and is_instance_valid(_player):
+			_player.request_mobile_dodge()
+		return
+	if InputMap.has_action("dodge") and event.is_action_pressed("dodge"):
+		if not _run_completed and is_instance_valid(_player):
+			_player.request_mobile_dodge()
+		return
 	if event is InputEventMouseMotion and _pc_look_enabled:
 		var mm: InputEventMouseMotion = event as InputEventMouseMotion
 		_camera_yaw -= mm.relative.x * look_sensitivity
@@ -157,8 +180,8 @@ func _input(event: InputEvent) -> void:
 		)
 	elif event is InputEventMouseButton and _pc_look_enabled:
 		var mb: InputEventMouseButton = event as InputEventMouseButton
-		if mb.button_index == MOUSE_BUTTON_LEFT and mb.pressed:
-			_pc_mouse_attack_queued = true
+		if mb.button_index == MOUSE_BUTTON_LEFT and mb.pressed and not _run_completed:
+			_try_primary_attack()
 
 
 func _setup_mobile_pad() -> void:
@@ -240,15 +263,6 @@ func _on_pause_menu_exit_game_requested() -> void:
 
 func _is_pc_mouse_mode() -> bool:
 	return not _mobile_controls_enabled
-
-
-func _consume_pc_mouse_attack() -> bool:
-	if not _is_pc_mouse_mode():
-		_pc_mouse_attack_queued = false
-		return false
-	var fire: bool = _pc_mouse_attack_queued
-	_pc_mouse_attack_queued = false
-	return fire
 
 
 func _sync_first_person_visual() -> void:
@@ -435,15 +449,15 @@ func _is_boss_stage() -> bool:
 	return _stage_index > 0 and _stage_index % 3 == 0
 
 
-func _monsters_in_range(max_dist: float) -> Array[Node3D]:
-	var out: Array[Node3D] = []
+func _monsters_in_range(max_dist: float) -> Array[MonsterEntity3D]:
+	var out: Array[MonsterEntity3D] = []
 	if not is_instance_valid(_monsters_root) or not is_instance_valid(_player):
 		return out
 	var max_sq: float = max_dist * max_dist
 	for n in _monsters_root.get_children():
-		if not (n is Node3D):
+		if not n is MonsterEntity3D:
 			continue
-		var m: Node3D = n as Node3D
+		var m: MonsterEntity3D = n as MonsterEntity3D
 		if m.global_position.distance_squared_to(_player.global_position) <= max_sq:
 			out.append(m)
 	return out
@@ -455,10 +469,11 @@ func _spawn_drop_pickup(item_id: String, item_name: String, amount: int, world_p
 	var inst := WORLD_PICKUP_SCENE.instantiate()
 	if not (inst is Area3D):
 		return
-	var pickup: Area3D = inst as Area3D
+	var pickup: LootEntity3D = inst as LootEntity3D
+	if pickup == null:
+		return
 	pickup.global_position = world_pos + Vector3(0.0, 0.35, 0.0)
-	if pickup.has_method("configure_pickup"):
-		pickup.call("configure_pickup", item_id, item_name, maxi(1, amount))
+	pickup.configure_pickup(item_id, item_name, maxi(1, amount))
 	if pickup.has_signal("picked"):
 		pickup.connect("picked", Callable(self, "_on_pickup_collected"))
 	add_child(pickup)
@@ -475,13 +490,13 @@ func _on_pickup_collected(item_id: String, display_name: String, amount: int) ->
 
 
 func _update_mobile_player_input() -> void:
-	if is_instance_valid(_player) and _player.has_method("set_mobile_input"):
-		_player.call("set_mobile_input", _mobile_dir.normalized())
+	if is_instance_valid(_player):
+		_player.set_mobile_input(_mobile_dir.normalized())
 
 
 func _sync_player_view_yaw() -> void:
-	if is_instance_valid(_player) and _player.has_method("set_camera_yaw"):
-		_player.call("set_camera_yaw", _camera_yaw)
+	if is_instance_valid(_player):
+		_player.set_camera_yaw(_camera_yaw)
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -543,8 +558,8 @@ func _clear_mobile_drag() -> void:
 
 
 func _on_mobile_jump_pressed() -> void:
-	if is_instance_valid(_player) and _player.has_method("request_mobile_jump"):
-		_player.call("request_mobile_jump")
+	if is_instance_valid(_player):
+		_player.request_mobile_jump()
 
 
 func _on_mobile_attack_pressed() -> void:
@@ -552,8 +567,8 @@ func _on_mobile_attack_pressed() -> void:
 
 
 func _on_mobile_dodge_pressed() -> void:
-	if is_instance_valid(_player) and _player.has_method("request_mobile_dodge"):
-		_player.call("request_mobile_dodge")
+	if is_instance_valid(_player):
+		_player.request_mobile_dodge()
 
 
 func _on_mobile_skill_pressed() -> void:
@@ -592,20 +607,6 @@ func _bind_combat_buttons() -> void:
 		_skill_btn.pressed.connect(_on_mobile_skill_pressed)
 
 
-func _check_keyboard_combat() -> void:
-	if _consume_pc_mouse_attack() or Input.is_action_just_pressed("attack"):
-		_try_primary_attack()
-	if Input.is_key_pressed(KEY_K):
-		_try_cast_heavy_skill()
-	var dodge_pressed: bool = Input.is_key_pressed(KEY_SHIFT)
-	if InputMap.has_action("dodge_roll") and Input.is_action_just_pressed("dodge_roll"):
-		dodge_pressed = true
-	elif InputMap.has_action("dodge") and Input.is_action_just_pressed("dodge"):
-		dodge_pressed = true
-	if dodge_pressed and is_instance_valid(_player) and _player.has_method("request_mobile_dodge"):
-		_player.call("request_mobile_dodge")
-
-
 func _spawn_opening_monsters() -> void:
 	var spawns: Array[Marker3D] = [_spawn_a, _spawn_b, _spawn_c]
 	for s in spawns:
@@ -615,10 +616,9 @@ func _spawn_opening_monsters() -> void:
 func _spawn_one_monster(spawn: Marker3D) -> void:
 	if not is_instance_valid(_monsters_root) or not is_instance_valid(spawn):
 		return
-	var m := SLIME_3D_SCENE.instantiate()
-	if not (m is Node3D):
+	var n3d: MonsterEntity3D = SLIME_3D_SCENE.instantiate() as MonsterEntity3D
+	if n3d == null:
 		return
-	var n3d := m as Node3D
 	n3d.global_position = spawn.global_position
 	var boss_wave: bool = _is_boss_stage()
 	var hp_scaled: int = 26 + _stage_index * 8 + _combat_level * 5 + randi() % 12
@@ -629,29 +629,27 @@ func _spawn_one_monster(spawn: Marker3D) -> void:
 		speed_scaled += 0.5
 		touch_scaled += 6
 		n3d.scale = Vector3(1.55, 1.55, 1.55)
-	if n3d.has_method("set"):
-		n3d.set("max_hp", hp_scaled)
-		n3d.set("move_speed", speed_scaled)
-		n3d.set("contact_damage", touch_scaled)
-		n3d.set_meta("is_boss", boss_wave)
+	n3d.max_hp = hp_scaled
+	n3d.move_speed = speed_scaled
+	n3d.contact_damage = touch_scaled
+	n3d.set_meta("is_boss", boss_wave)
 	_monsters_root.add_child(n3d)
-	if n3d.has_method("set_target"):
-		n3d.call("set_target", _player)
+	n3d.set_target(_player)
 	if n3d.has_signal("defeated"):
 		n3d.connect("defeated", Callable(self, "_on_monster_defeated"))
 
 
-func _nearest_monster(max_dist: float) -> Node3D:
+func _nearest_monster(max_dist: float) -> MonsterEntity3D:
 	if not is_instance_valid(_monsters_root) or not is_instance_valid(_player):
 		return null
-	var best: Node3D
+	var best: MonsterEntity3D = null
 	var best_dist_sq := max_dist * max_dist
 	for n in _monsters_root.get_children():
-		if not (n is Node3D):
+		if not n is MonsterEntity3D:
 			continue
-		var d2: float = (n as Node3D).global_position.distance_squared_to(_player.global_position)
+		var d2: float = (n as MonsterEntity3D).global_position.distance_squared_to(_player.global_position)
 		if d2 <= best_dist_sq:
-			best = n as Node3D
+			best = n as MonsterEntity3D
 			best_dist_sq = d2
 	return best
 
@@ -661,9 +659,9 @@ func _try_primary_attack() -> void:
 		return
 	_attack_cd = attack_cooldown
 	var damage_now: int = melee_damage + _combat_level * 2
-	var m: Node3D = _nearest_monster(melee_range)
-	if is_instance_valid(m) and m.has_method("take_damage"):
-		m.call("take_damage", damage_now)
+	var m: MonsterEntity3D = _nearest_monster(melee_range)
+	if is_instance_valid(m):
+		m.take_damage(damage_now)
 		_spawn_damage_number_3d(m.global_position, "-%d" % damage_now, Color(1.0, 0.43, 0.35, 1.0))
 		_refresh_status("命中 -%d" % damage_now, true)
 		GameAudio.melee_hit()
@@ -679,26 +677,24 @@ func _try_cast_heavy_skill() -> void:
 	var class_id: int = CharacterBuild.get_combat_class()
 	var damage_now: int = skill_damage + _combat_level * 3 + _stage_index
 	if class_id == CharacterBuild.CLASS_ARCHER:
-		var targets: Array[Node3D] = _monsters_in_range(skill_range * 1.3)
+		var targets: Array[MonsterEntity3D] = _monsters_in_range(skill_range * 1.3)
 		var hit_count: int = mini(3, targets.size())
 		for i in hit_count:
-			var t: Node3D = targets[i]
-			if is_instance_valid(t) and t.has_method("take_damage"):
-				var dmg_archer: int = maxi(1, int(round(float(damage_now) * 0.78)))
-				t.call("take_damage", dmg_archer)
-				_spawn_damage_number_3d(t.global_position, "-%d" % dmg_archer, Color(1.0, 0.56, 0.30, 1.0), 0.9, 0.38, 24)
+			var t: MonsterEntity3D = targets[i]
+			var dmg_archer: int = maxi(1, int(round(float(damage_now) * 0.78)))
+			t.take_damage(dmg_archer)
+			_spawn_damage_number_3d(t.global_position, "-%d" % dmg_archer, Color(1.0, 0.56, 0.30, 1.0), 0.9, 0.38, 24)
 		if hit_count > 0:
 			_refresh_status("弓手连射 命中 %d" % hit_count, true)
 			GameAudio.ui_confirm()
 		else:
 			_refresh_status("弓手连射未命中")
 	elif class_id == CharacterBuild.CLASS_MAGE:
-		var targets_aoe: Array[Node3D] = _monsters_in_range(skill_range * 1.1)
+		var targets_aoe: Array[MonsterEntity3D] = _monsters_in_range(skill_range * 1.1)
 		for t in targets_aoe:
-			if is_instance_valid(t) and t.has_method("take_damage"):
-				var dmg_mage: int = maxi(1, int(round(float(damage_now) * 0.92)))
-				t.call("take_damage", dmg_mage)
-				_spawn_damage_number_3d(t.global_position, "-%d" % dmg_mage, Color(0.45, 0.95, 1.0, 1.0), 1.0, 0.46, 24)
+			var dmg_mage: int = maxi(1, int(round(float(damage_now) * 0.92)))
+			t.take_damage(dmg_mage)
+			_spawn_damage_number_3d(t.global_position, "-%d" % dmg_mage, Color(0.45, 0.95, 1.0, 1.0), 1.0, 0.46, 24)
 		if not targets_aoe.is_empty():
 			_refresh_status("法师爆发 命中 %d" % targets_aoe.size(), true)
 			GameAudio.ui_confirm()
@@ -706,19 +702,19 @@ func _try_cast_heavy_skill() -> void:
 			_refresh_status("法师爆发未命中")
 	elif class_id == CharacterBuild.CLASS_PRIEST:
 		var heal_gain: int = CharacterBuild.heal_priest_with_multiplier(_combat_level, 1.2)
-		var m_priest: Node3D = _nearest_monster(skill_range)
-		if is_instance_valid(m_priest) and m_priest.has_method("take_damage"):
+		var m_priest: MonsterEntity3D = _nearest_monster(skill_range)
+		if is_instance_valid(m_priest):
 			var dmg_priest: int = maxi(1, int(round(float(damage_now) * 0.65)))
-			m_priest.call("take_damage", dmg_priest)
+			m_priest.take_damage(dmg_priest)
 			_spawn_damage_number_3d(m_priest.global_position, "-%d" % dmg_priest, Color(0.95, 0.82, 1.0, 1.0), 0.88, 0.4, 24)
 		if is_instance_valid(_player):
 			_spawn_damage_number_3d(_player.global_position, "+%d" % maxi(0, heal_gain), Color(0.46, 1.0, 0.58, 1.0), 0.92, 0.48, 24)
 		_refresh_status("祈祷恢复 +%d" % maxi(0, heal_gain), true)
 		GameAudio.heal_chime()
 	else:
-		var m: Node3D = _nearest_monster(skill_range)
-		if is_instance_valid(m) and m.has_method("take_damage"):
-			m.call("take_damage", damage_now)
+		var m: MonsterEntity3D = _nearest_monster(skill_range)
+		if is_instance_valid(m):
+			m.take_damage(damage_now)
 			_spawn_damage_number_3d(m.global_position, "-%d" % damage_now, Color(1.0, 0.66, 0.36, 1.0), 0.95, 0.42, 26)
 			_refresh_status("战士重击 -%d" % damage_now, true)
 			GameAudio.ui_confirm()
@@ -731,18 +727,16 @@ func _tick_monster_contact_damage() -> void:
 		return
 	if _player_hit_cd > 0.0:
 		return
-	if _player.has_method("is_dodging") and bool(_player.call("is_dodging")):
+	if _player.is_dodging():
 		return
 	for n in _monsters_root.get_children():
-		if not (n is Node3D):
+		if not n is MonsterEntity3D:
 			continue
-		var m: Node3D = n as Node3D
+		var m: MonsterEntity3D = n as MonsterEntity3D
 		if m.global_position.distance_squared_to(_player.global_position) > 1.6 * 1.6:
 			continue
 		_player_hit_cd = monster_contact_damage_interval
-		var dmg: int = 6
-		if m.has_method("get"):
-			dmg = int(m.get("contact_damage"))
+		var dmg: int = int(m.get("contact_damage"))
 		CharacterBuild.damage_player(maxi(1, dmg))
 		if is_instance_valid(_player):
 			_spawn_damage_number_3d(_player.global_position, "-%d" % dmg, Color(1.0, 0.26, 0.26, 1.0), 0.86, 0.4, 24)
@@ -854,8 +848,7 @@ func _check_player_down() -> void:
 	CharacterBuild.full_heal_player()
 	if is_instance_valid(_player):
 		_player.global_position = Vector3.ZERO + Vector3(0.0, 1.0, 0.0)
-		if _player.has_method("set_mobile_input"):
-			_player.call("set_mobile_input", Vector2.ZERO)
+		_player.set_mobile_input(Vector2.ZERO)
 	_refresh_status("你被击倒了，已复位（HP %d）" % hp_max, true)
 	_stage_kills = maxi(0, _stage_kills - 2)
 
@@ -882,7 +875,7 @@ func _refresh_button_states() -> void:
 		_skill_btn.text = "技 %.1f" % (ceil(_skill_cd * 10.0) / 10.0) if _skill_cd > 0.01 else "技能"
 	if is_instance_valid(_dodge_btn):
 		var cd: float = 0.0
-		if is_instance_valid(_player) and _player.has_method("get_dodge_cooldown_remaining"):
-			cd = float(_player.call("get_dodge_cooldown_remaining"))
+		if is_instance_valid(_player):
+			cd = _player.get_dodge_cooldown_remaining()
 		_dodge_btn.disabled = cd > 0.01
 		_dodge_btn.text = "闪 %.1f" % (ceil(cd * 10.0) / 10.0) if cd > 0.01 else "闪避"

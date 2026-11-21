@@ -1,4 +1,5 @@
 extends CharacterBody3D
+class_name PlayerEntity3D
 
 @export var move_speed: float = 6.5
 @export var acceleration: float = 18.0

@@ -1,4 +1,5 @@
 extends Area2D
+class_name LootEntity
 
 ## 地面拾取物：史莱姆凝胶、小经验珠等。
 
@@ -126,16 +127,14 @@ func _on_body_entered(body: Node) -> void:
 	if not body.is_in_group("player"):
 		return
 	if bonus_xp > 0:
-		var w: Node = get_tree().get_first_node_in_group("world_xp_sink")
-		if w != null and w.has_method("apply_bonus_xp"):
-			w.call("apply_bonus_xp", bonus_xp)
+		var w: WorldSceneRoot = get_tree().get_first_node_in_group("world_xp_sink") as WorldSceneRoot
+		if w != null:
+			w.apply_bonus_xp(bonus_xp)
 	if not item_id.strip_edges().is_empty() and amount > 0:
 		var nm: String = display_name.strip_edges()
 		if nm.is_empty():
 			nm = item_id
 		PlayerInventory.add_item(item_id, nm, amount)
-		var qm: Node = get_node_or_null("/root/QuestManager")
-		if qm != null and qm.has_method("record_item_pickup"):
-			qm.call("record_item_pickup", item_id, amount)
+		QuestManager.record_item_pickup(item_id, amount)
 	GameAudio.xp_tick()
 	queue_free()

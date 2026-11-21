@@ -1,4 +1,5 @@
 extends CharacterBody3D
+class_name MonsterEntity3D
 
 signal defeated(monster: Node)
 

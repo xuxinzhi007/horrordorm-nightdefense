@@ -1,4 +1,4 @@
-extends Node2D
+extends MonsterEntity
 
 ## 小恶魔型怪物：追玩家、血条、待机动画 / 受击闪 / 死亡形变 / 恶魔翅膀效果
 

@@ -1,4 +1,5 @@
 extends Area3D
+class_name LootEntity3D
 
 signal picked(item_id: String, display_name: String, amount: int)
 

@@ -1,4 +1,4 @@
-extends Node2D
+extends MonsterEntity
 
 ## 史莱姆型小怪：追玩家、血条、待机动画 / 受击闪 / 死亡形变。
 

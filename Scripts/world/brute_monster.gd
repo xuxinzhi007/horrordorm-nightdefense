@@ -1,4 +1,4 @@
-extends Node2D
+extends MonsterEntity
 
 ## 重装猛击怪：慢速高血，近距离蓄力后触发范围重击。
 

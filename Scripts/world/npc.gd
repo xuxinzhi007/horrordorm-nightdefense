@@ -1,4 +1,5 @@
 extends Node2D
+class_name NpcEntity
 
 ## 简单可交互 NPC：进入 Area2D 范围后玩家可按交互键或手机「E」对话。
 ## 默认按“作息”在世界点位间活动，没时间系统时回退到固定路点巡逻。
@@ -193,14 +194,17 @@ func _advance_patrol(n: int) -> void:
 
 func _on_body_entered(body: Node2D) -> void:
 	if body.is_in_group("player"):
-		body.add_nearby_npc(self)
-		if body.has_method("is_local_controllable") and bool(body.call("is_local_controllable")):
+		var p: PlayerEntity = body as PlayerEntity
+		if p == null:
+			return
+		p.add_nearby_npc(self)
+		if p.is_local_controllable():
 			var now_ms: int = Time.get_ticks_msec()
 			if now_ms >= _next_enter_hint_ms:
 				_next_enter_hint_ms = now_ms + 900
-				var ws: Node = get_tree().get_first_node_in_group("world_scene")
-				if ws != null and ws.has_method("show_interact_enter_bubble"):
-					ws.call("show_interact_enter_bubble", global_position + Vector2(0.0, -62.0), "可对话")
+				var ws: WorldSceneRoot = get_tree().get_first_node_in_group("world_scene") as WorldSceneRoot
+				if ws != null:
+					ws.show_interact_enter_bubble(global_position + Vector2(0.0, -62.0), "可对话")
 
 
 func _on_body_exited(body: Node2D) -> void:
@@ -221,19 +225,17 @@ func try_interact() -> void:
 		content = str(dialog_pool[i])
 	if not npc_personality.strip_edges().is_empty():
 		speaker = "%s（%s）" % [npc_display_name, npc_personality]
-	var qm: Node = get_node_or_null("/root/QuestManager")
-	if qm != null and qm.has_method("interact_npc"):
-		var key: String = npc_key.strip_edges()
-		if key.is_empty():
-			key = npc_display_name
-		var result: Variant = qm.call("interact_npc", key, npc_display_name, dialog_message)
-		if result is Dictionary:
-			var d: Dictionary = result
-			speaker = str(d.get("speaker", speaker))
-			content = str(d.get("message", content))
-	var ws: Node = get_tree().get_first_node_in_group("world_scene")
-	if ws != null and ws.has_method("show_npc_dialog_bubble"):
-		ws.call("show_npc_dialog_bubble", self, speaker, content)
+	var key: String = npc_key.strip_edges()
+	if key.is_empty():
+		key = npc_display_name
+	var result: Variant = QuestManager.interact_npc(key, npc_display_name, dialog_message)
+	if result is Dictionary:
+		var d: Dictionary = result
+		speaker = str(d.get("speaker", speaker))
+		content = str(d.get("message", content))
+	var ws: WorldSceneRoot = get_tree().get_first_node_in_group("world_scene") as WorldSceneRoot
+	if ws != null:
+		ws.show_npc_dialog_bubble(self, speaker, content)
 		_next_bubble_interact_ms = now_ms + 550
 		return
 	MoeDialogBus.show_dialog(speaker, content)

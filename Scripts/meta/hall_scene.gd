@@ -247,30 +247,27 @@ func _refresh_story_progress_ui() -> void:
 	var world_title := "进入世界"
 	var world_desc := "单机探索、战斗与采集的主入口。"
 	var enter_label := "开始主线"
-	var qm: Node = _quest_manager()
-	if qm != null and qm.has_method("get_hall_progress_text"):
-		var hall_progress: String = str(qm.call("get_hall_progress_text")).strip_edges()
-		if not hall_progress.is_empty():
-			progress_text = hall_progress
-	if qm != null and qm.has_method("get_state"):
-		var state: int = int(qm.call("get_state"))
-		match state:
-			1:
-				badge_text = "主线进行中"
-				world_desc = "继续当前单机主线，优先推进教学与探索。"
-				enter_label = "继续主线"
-			2:
-				badge_text = "任务回收中"
-				world_desc = "回到世界提交任务，并领取阶段性奖励。"
-				enter_label = "提交任务"
-			3:
-				badge_text = "试炼已解锁"
-				world_desc = "可进入试炼前置区域，准备更高难度挑战。"
-				enter_label = "进入试炼"
-			4:
-				badge_text = "自由探索"
-				world_desc = "主线完成后，可自由回到世界继续收集与养成。"
-				enter_label = "继续探索"
+	var hall_progress: String = QuestManager.get_hall_progress_text().strip_edges()
+	if not hall_progress.is_empty():
+		progress_text = hall_progress
+	var state: int = QuestManager.get_state()
+	match state:
+		1:
+			badge_text = "主线进行中"
+			world_desc = "继续当前单机主线，优先推进教学与探索。"
+			enter_label = "继续主线"
+		2:
+			badge_text = "任务回收中"
+			world_desc = "回到世界提交任务，并领取阶段性奖励。"
+			enter_label = "提交任务"
+		3:
+			badge_text = "试炼已解锁"
+			world_desc = "可进入试炼前置区域，准备更高难度挑战。"
+			enter_label = "进入试炼"
+		4:
+			badge_text = "自由探索"
+			world_desc = "主线完成后，可自由回到世界继续收集与养成。"
+			enter_label = "继续探索"
 
 	if is_instance_valid(hero_badge_label):
 		hero_badge_label.text = badge_text
@@ -293,10 +290,7 @@ func _refresh_story_progress_ui() -> void:
 
 
 func _consume_loop_completion_notice() -> void:
-	var qm: Node = _quest_manager()
-	if qm == null or not qm.has_method("consume_hall_completion_notice"):
-		return
-	if not bool(qm.call("consume_hall_completion_notice")):
+	if not QuestManager.consume_hall_completion_notice():
 		return
 	_show_hall_bubble(
 		"阶段完成",

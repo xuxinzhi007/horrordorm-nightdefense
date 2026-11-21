@@ -1,4 +1,5 @@
 extends CharacterBody2D
+class_name PlayerEntity
 
 const _FALLBACK_CHARACTER_PATH := "res://Assets/characters/swordsman.webp"
 const _NAME_TO_HP_GAP := 3.0
@@ -526,19 +527,20 @@ func _process(_delta: float) -> void:
 		return
 	_update_interact_hint(true)
 	if Input.is_action_just_pressed("interact"):
-		var ws: Node = get_tree().get_first_node_in_group("world_scene")
-		if ws != null and ws.has_method("try_interact_world_edge") and bool(ws.call("try_interact_world_edge")):
-			return
-		if ws != null and ws.has_method("try_interact_survivor_portal") and bool(ws.call("try_interact_survivor_portal")):
-			return
+		var ws: WorldSceneRoot = get_tree().get_first_node_in_group("world_scene") as WorldSceneRoot
+		if ws != null:
+			if ws.try_interact_world_edge():
+				return
+			if ws.try_interact_survivor_portal():
+				return
 		_try_interact_with_npc()
 
 
 func try_interact_nearby() -> void:
 	if _is_remote_player():
 		return
-	var ws: Node = get_tree().get_first_node_in_group("world_scene")
-	if ws != null and ws.has_method("try_interact_world_edge") and bool(ws.call("try_interact_world_edge")):
+	var ws: WorldSceneRoot = get_tree().get_first_node_in_group("world_scene") as WorldSceneRoot
+	if ws != null and ws.try_interact_world_edge():
 		return
 	_try_interact_with_npc()
 
@@ -554,8 +556,8 @@ func _try_interact_with_npc() -> void:
 	for npc in nearby_npcs:
 		if (global_position - (npc as Node2D).global_position).length() < (global_position - nearest_npc.global_position).length():
 			nearest_npc = npc
-	if nearest_npc and nearest_npc.has_method("try_interact"):
-		nearest_npc.try_interact()
+	if nearest_npc is NpcEntity:
+		(nearest_npc as NpcEntity).try_interact()
 
 
 var _anim_tween: Tween = null

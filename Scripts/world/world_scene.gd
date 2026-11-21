@@ -1,4 +1,5 @@
 ﻿extends Node2D
+class_name WorldSceneRoot
 
 const NPC_SCENE := preload("res://Scenes/actors/npc/NPC.tscn")
 const PLAYER_SCENE := preload("res://Scenes/actors/player/Player.tscn")
@@ -131,7 +132,7 @@ const REGION_MAP_COLORS := WorldSceneConfig.REGION_MAP_COLORS
 @onready var radar_minimap: Control = $UI/RadarMinimap
 @onready var ui_root: CanvasLayer = $UI
 
-var _local_player: CharacterBody2D
+var _local_player: PlayerEntity
 var _local_player_name: String = "萌酱"
 var _attack_cd: float = 0.0
 var _skill_arc_cd: float = 0.0
@@ -177,7 +178,6 @@ var _boundary_fog_nodes: Array[CanvasItem] = []
 var _region_edge_nodes: Array[CanvasItem] = []
 var _boundary_fog_phase: float = 0.0
 var _online_label_refresh_cd: float = 0.0
-var _pc_mouse_attack_queued: bool = false
 var _last_online_count: int = -1
 var _pc_pause_menu: CanvasLayer = null
 var _world_defeat_handled: bool = false
@@ -1308,8 +1308,7 @@ func _push_player_back_inside_region(exit_dir: String, pad: float = 18.0) -> voi
 	_map_switch_prompt_anchor = pos
 	if _local_player is CharacterBody2D:
 		(_local_player as CharacterBody2D).velocity = Vector2.ZERO
-	if _local_player.has_method("set_mobile_input"):
-		_local_player.call("set_mobile_input", Vector2.ZERO)
+	_local_player.set_mobile_input(Vector2.ZERO)
 
 
 func _enforce_current_region_play_bounds() -> void:
@@ -1330,8 +1329,7 @@ func _enforce_current_region_play_bounds() -> void:
 	_local_player.global_position = clamped
 	if _local_player is CharacterBody2D:
 		(_local_player as CharacterBody2D).velocity = Vector2.ZERO
-	if _local_player.has_method("set_mobile_input"):
-		_local_player.call("set_mobile_input", Vector2.ZERO)
+	_local_player.set_mobile_input(Vector2.ZERO)
 
 
 func _on_region_gate_entered(exit_dir: String, body: Node2D, region_id: String) -> void:
@@ -1960,13 +1958,13 @@ func _try_cast_arc_skill() -> void:
 	for n in get_tree().get_nodes_in_group("world_monster").duplicate():
 		if not is_instance_valid(n) or not n is Node2D:
 			continue
-		if not n.has_method("take_damage"):
+		if not n is MonsterEntity:
 			continue
-		var m: Node2D = n as Node2D
+		var m: MonsterEntity = n as MonsterEntity
 		if m.global_position.distance_to(origin) <= SKILL_ARC_RADIUS:
 			hit_any = true
-			n.take_damage(maxi(1, dmg))
-			_mark_player_damage_target(n)
+			m.take_damage(maxi(1, dmg))
+			_mark_player_damage_target(m)
 	_skill_arc_cd = SKILL_ARC_COOLDOWN
 	GameAudio.ui_confirm()
 	UiTheme.camera_shake(main_camera, 4.8 if hit_any else 3.2, 0.12)
@@ -1992,16 +1990,16 @@ func _try_cast_lance_skill() -> void:
 	for n in get_tree().get_nodes_in_group("world_monster").duplicate():
 		if not is_instance_valid(n) or not n is Node2D:
 			continue
-		if not n.has_method("take_damage"):
+		if not n is MonsterEntity:
 			continue
-		var m: Node2D = n as Node2D
+		var m: MonsterEntity = n as MonsterEntity
 		var rel: Vector2 = m.global_position - center
 		var proj: float = rel.dot(dir)
 		var side: float = absf(rel.dot(Vector2(-dir.y, dir.x)))
 		if absf(proj) <= SKILL_LANCE_LENGTH * 0.5 and side <= SKILL_LANCE_WIDTH:
 			hit_any = true
-			n.take_damage(maxi(1, dmg))
-			_mark_player_damage_target(n)
+			m.take_damage(maxi(1, dmg))
+			_mark_player_damage_target(m)
 	_skill_lance_cd = SKILL_LANCE_COOLDOWN
 	GameAudio.ui_confirm()
 	UiTheme.camera_shake(main_camera, 5.6 if hit_any else 3.6, 0.14)
@@ -2351,7 +2349,7 @@ func _on_cloud_chat_received(sender_id: String, sender_name: String, message: St
 
 
 func _spawn_offline_player() -> void:
-	var p: CharacterBody2D = PLAYER_SCENE.instantiate() as CharacterBody2D
+	var p: PlayerEntity = PLAYER_SCENE.instantiate() as PlayerEntity
 	p.global_position = WORLD_OFFLINE_SPAWN
 	players_root.add_child(p)
 	p.reset_physics_interpolation()
@@ -2592,18 +2590,13 @@ func set_survivor_portal_prompt(active: bool, portal_area: Area2D) -> void:
 		return
 	_survivor_portal_prompt = active
 	_survivor_portal_area = portal_area if active else null
-	if is_instance_valid(_local_player) and _local_player.has_method("set_interact_hint_active"):
-		_local_player.call("set_interact_hint_active", active)
+	if is_instance_valid(_local_player):
+		_local_player.set_interact_hint_active(active)
 	if not is_instance_valid(hint_label):
 		return
 	if active:
-		var qm: Node = get_node_or_null("/root/QuestManager")
-		var trial_unlocked: bool = true
-		var loop_completed: bool = false
-		if qm != null and qm.has_method("is_trial_unlocked"):
-			trial_unlocked = bool(qm.call("is_trial_unlocked"))
-		if qm != null and qm.has_method("is_loop_completed"):
-			loop_completed = bool(qm.call("is_loop_completed"))
+		var trial_unlocked: bool = QuestManager.is_trial_unlocked()
+		var loop_completed: bool = QuestManager.is_loop_completed()
 		if is_instance_valid(portal_area):
 			show_interact_enter_bubble(
 				portal_area.global_position + Vector2(0.0, -52.0),
@@ -2647,8 +2640,7 @@ func show_interact_enter_bubble(at_global: Vector2, text: String = "可交互") 
 func try_interact_survivor_portal() -> bool:
 	if _wn.is_cloud() or not _survivor_portal_prompt:
 		return false
-	var qm: Node = get_node_or_null("/root/QuestManager")
-	if qm != null and qm.has_method("is_trial_unlocked") and not bool(qm.call("is_trial_unlocked")):
+	if not QuestManager.is_trial_unlocked():
 		if is_instance_valid(_survivor_portal_area):
 			_spawn_floating_feedback(
 				_survivor_portal_area.global_position + Vector2(0.0, -48.0),
@@ -2660,10 +2652,9 @@ func try_interact_survivor_portal() -> bool:
 		GameAudio.ui_click()
 		if is_instance_valid(hint_label):
 			var locked_hint: String = "主线：先完成向导露露的任务，再来进入试炼"
-			if qm.has_method("get_objective_hint"):
-				var objective_hint: String = str(qm.call("get_objective_hint")).strip_edges()
-				if not objective_hint.is_empty():
-					locked_hint = objective_hint
+			var objective_hint: String = QuestManager.get_objective_hint().strip_edges()
+			if not objective_hint.is_empty():
+				locked_hint = objective_hint
 			hint_label.text = locked_hint
 		return true
 	if not _SURVIVOR_PORTAL_SCRIPT.can_enter_trial():
@@ -2742,12 +2733,10 @@ func _refresh_objective_hint() -> void:
 		return
 	if _survivor_portal_prompt:
 		return
-	var qm: Node = get_node_or_null("/root/QuestManager")
-	if qm != null and qm.has_method("get_objective_hint"):
-		var hint: String = str(qm.call("get_objective_hint")).strip_edges()
-		if not hint.is_empty():
-			hint_label.text = hint
-			return
+	var hint: String = QuestManager.get_objective_hint().strip_edges()
+	if not hint.is_empty():
+		hint_label.text = hint
+		return
 	hint_label.text = _default_offline_hint
 
 
@@ -2914,15 +2903,36 @@ func _layout_world_corner_widgets(vp: Vector2, bar_h: float, pad: float) -> void
 
 
 func _unhandled_input(event: InputEvent) -> void:
+	## 所有离散输入在这里处理。_process 不再轮询按键或鼠标。
 	if event.is_action_pressed("toggle_world_map"):
-		if is_instance_valid(map_overlay) and map_overlay.has_method("toggle_map"):
+		if is_instance_valid(map_overlay):
 			map_overlay.toggle_map()
 		get_viewport().set_input_as_handled()
-	elif event is InputEventMouseButton:
+		return
+	if _wn.is_cloud() or not _can_local_attack():
+		## 云端只做展示；对话 / 地图 / 倒地期间不接受战斗输入。
+		return
+	if event.is_action_pressed("attack"):
+		_try_primary_attack()
+		get_viewport().set_input_as_handled()
+		return
+	if event.is_action_pressed("skill_surge"):
+		_on_skill_surge_requested()
+		get_viewport().set_input_as_handled()
+		return
+	if event is InputEventMouseButton:
 		var mb: InputEventMouseButton = event as InputEventMouseButton
-		var is_mobile: bool = OS.has_feature("mobile")
-		if not is_mobile and mb.button_index == MOUSE_BUTTON_LEFT and mb.pressed:
-			_pc_mouse_attack_queued = true
+		if not OS.has_feature("mobile") and mb.button_index == MOUSE_BUTTON_LEFT and mb.pressed:
+			_try_primary_attack()
+			get_viewport().set_input_as_handled()
+		return
+	if event is InputEventKey and (event as InputEventKey).pressed:
+		## 长按重复由系统键重复（echo）事件驱动，冷却仍由各技能自身把关。
+		var key_event: InputEventKey = event as InputEventKey
+		if key_event.keycode == KEY_Q or key_event.physical_keycode == KEY_Q:
+			_try_cast_arc_skill()
+		elif key_event.keycode == KEY_R or key_event.physical_keycode == KEY_R:
+			_try_cast_lance_skill()
 
 
 func _setup_pc_pause_menu() -> void:
@@ -3075,10 +3085,9 @@ func _process(delta: float) -> void:
 	if is_instance_valid(mobile_controls) and mobile_controls.has_method("set_extra_skill_cooldowns"):
 		var dodge_cd: float = 0.0
 		var dodge_total: float = 0.78
-		if is_instance_valid(_local_player) and _local_player.has_method("get_dodge_cooldown_remaining"):
-			dodge_cd = float(_local_player.call("get_dodge_cooldown_remaining"))
-		if is_instance_valid(_local_player) and _local_player.has_method("get_dodge_cooldown_total"):
-			dodge_total = maxf(0.01, float(_local_player.call("get_dodge_cooldown_total")))
+		if is_instance_valid(_local_player):
+			dodge_cd = _local_player.get_dodge_cooldown_remaining()
+			dodge_total = maxf(0.01, _local_player.get_dodge_cooldown_total())
 		mobile_controls.call("set_extra_skill_cooldowns", _skill_arc_cd, _skill_lance_cd, dodge_cd, dodge_total)
 	_tick_kill_combo(delta)
 	## 批量递减每只怪的独立伤害 CD
@@ -3100,7 +3109,7 @@ func _process(delta: float) -> void:
 			(_local_player as CharacterBody2D).velocity = Vector2.ZERO
 	if is_instance_valid(_local_player) and is_instance_valid(main_camera):
 		var smooth: float = follow_smooth
-		if _local_player.has_method("is_dodging") and bool(_local_player.call("is_dodging")):
+		if _local_player.is_dodging():
 			## 连续闪避时提高追踪速度，避免镜头滞后导致角色偏离中心。
 			smooth = maxf(smooth, 20.0)
 		var t: float = clampf(smooth * delta, 0.0, 1.0)
@@ -3115,17 +3124,13 @@ func _process(delta: float) -> void:
 		_update_boundary_fog_anim()
 		return
 	_tick_manual_world_trigger_poll(delta)
-	if not _wn.is_cloud() and _can_local_attack():
-		var click_attack: bool = _pc_mouse_attack_queued
-		_pc_mouse_attack_queued = false
-		if Input.is_action_just_pressed("attack") or click_attack:
-			_try_primary_attack()
-		if Input.is_action_just_pressed("skill_surge"):
-			_on_skill_surge_requested()
-		if Input.is_key_pressed(KEY_Q):
-			_try_cast_arc_skill()
-		if Input.is_key_pressed(KEY_R):
-			_try_cast_lance_skill()
+	_tick_world_rules()
+	_update_boundary_fog_anim()
+
+
+## 世界规则推进：刷怪、生态冲突、接触伤害、倒地判定。
+## 每项都由自己的冷却计时器节流；这里不读取任何输入状态。
+func _tick_world_rules() -> void:
 	if not _wn.is_cloud() and _monster_respawn_cd <= 0.01:
 		_ensure_monster_population()
 		_monster_respawn_cd = MONSTER_RESPAWN_INTERVAL
@@ -3139,7 +3144,6 @@ func _process(delta: float) -> void:
 		_check_monster_contact_damage()
 		if not _world_defeat_handled and CharacterBuild.get_player_hp() <= 0:
 			_handle_world_defeat()
-	_update_boundary_fog_anim()
 
 
 func _handle_world_defeat() -> void:
@@ -3148,8 +3152,7 @@ func _handle_world_defeat() -> void:
 	_world_defeat_handled = true
 	if is_instance_valid(_local_player):
 		_local_player.set_mobile_input(Vector2.ZERO)
-		if _local_player.has_method("start_dialog"):
-			_local_player.call("start_dialog")
+		_local_player.start_dialog()
 	_show_world_defeat_panel()
 
 
@@ -3213,8 +3216,8 @@ func _show_world_defeat_panel() -> void:
 func _recover_from_world_defeat() -> void:
 	CharacterBuild.full_heal_player()
 	_world_defeat_handled = false
-	if is_instance_valid(_local_player) and _local_player.has_method("end_dialog"):
-		_local_player.call("end_dialog")
+	if is_instance_valid(_local_player):
+		_local_player.end_dialog()
 	if is_instance_valid(_world_defeat_layer):
 		_world_defeat_layer.queue_free()
 	_world_defeat_layer = null
@@ -3244,20 +3247,19 @@ func _check_monster_contact_damage() -> void:
 	var dmg_base: int = maxi(1, MONSTER_CONTACT_DAMAGE_BASE + _combat_level)
 	var hit_any := false
 	for m in monsters_root.get_children():
-		if not m is Node2D:
+		if not m is MonsterEntity:
 			continue
-		if not m.has_method("can_damage_player_on_contact"):
+		var mon: MonsterEntity = m as MonsterEntity
+		if not mon.can_damage_player_on_contact():
 			continue
-		if not (m as Object).call("can_damage_player_on_contact"):
-			continue
-		var m2d: Node2D = m as Node2D
+		var m2d: Node2D = mon
 		var delta_pos: Vector2 = m2d.global_position - ppos
 		if absf(delta_pos.x) > MONSTER_CONTACT_RANGE or absf(delta_pos.y) > MONSTER_CONTACT_RANGE:
 			continue
 		if delta_pos.length_squared() > MONSTER_CONTACT_RANGE_SQ:
 			continue
-		var mid: int = m.get_instance_id()
-		var is_charging: bool = m.has_method("is_charge_attacking") and bool((m as Object).call("is_charge_attacking"))
+		var mid: int = mon.get_instance_id()
+		var is_charging: bool = mon.is_charge_attacking()
 		if not is_charging:
 			## 非冲刺：玩家撞上去 → 把怪物推开，不扣血
 			## 用独立 push CD 避免每帧都推（ID 偏移区分 push 与 damage CD）
@@ -3271,7 +3273,7 @@ func _check_monster_contact_damage() -> void:
 		## ── 怪物主动冲刺：判定伤害 ──
 		if _monster_hit_cd.get(mid, 0.0) > 0.0:
 			continue
-		var dodging_now: bool = _local_player.has_method("is_dodging") and bool(_local_player.call("is_dodging"))
+		var dodging_now: bool = _local_player.is_dodging()
 		if dodging_now:
 			if _try_trigger_perfect_dodge(ppos):
 				_monster_hit_cd[mid] = 0.14
@@ -3287,13 +3289,11 @@ func _check_monster_contact_damage() -> void:
 			UiTheme.Colors.HP_RED, 28
 		)
 		var dir_to_player: Vector2 = ppos - m2d.global_position
-		if m.has_method("play_attack_anim"):
-			m.call("play_attack_anim", dir_to_player)
+		mon.play_attack_anim(dir_to_player)
 	if hit_any:
 		_flash_damage_overlay()
 		UiTheme.camera_shake(main_camera, 5.0, 0.16)
-		if _local_player.has_method("play_hurt_animation"):
-			_local_player.call("play_hurt_animation")
+		_local_player.play_hurt_animation()
 		_shake_combat_label()
 
 
@@ -3341,7 +3341,7 @@ func _apply_monster_special_damage(damage: int, at_global: Vector2, radius: floa
 		hit_ok = ppos.distance_squared_to(at_global) <= (radius * radius)
 	if not hit_ok:
 		return
-	if _local_player.has_method("is_dodging") and bool(_local_player.call("is_dodging")):
+	if _local_player.is_dodging():
 		_try_trigger_perfect_dodge(ppos)
 		return
 	var dmg: int = maxi(1, damage)
@@ -3362,8 +3362,7 @@ func _apply_monster_special_damage(damage: int, at_global: Vector2, radius: floa
 		GameAudio.ui_confirm()
 		UiTheme.camera_shake(main_camera, 4.2, 0.14)
 	_flash_damage_overlay()
-	if _local_player.has_method("play_hurt_animation"):
-		_local_player.call("play_hurt_animation")
+	_local_player.play_hurt_animation()
 	_shake_combat_label()
 
 
@@ -3533,7 +3532,7 @@ func _can_local_attack() -> bool:
 		return false
 	if _local_player.is_in_dialog:
 		return false
-	if _local_player.has_method("is_dodging") and bool(_local_player.call("is_dodging")):
+	if _local_player.is_dodging():
 		return false
 	if MoeDialogBus.is_dialog_open():
 		return false
@@ -3597,9 +3596,9 @@ func _nearest_monster(origin: Vector2, max_dist: float) -> Node2D:
 	for n in get_tree().get_nodes_in_group("world_monster").duplicate():
 		if not is_instance_valid(n) or not n is Node2D:
 			continue
-		if not n.has_method("take_damage"):
+		if not n is MonsterEntity:
 			continue
-		var m: Node2D = n as Node2D
+		var m: MonsterEntity = n as MonsterEntity
 		var d2: float = origin.distance_squared_to(m.global_position)
 		if d2 < best_d2:
 			best_d2 = d2
@@ -3669,14 +3668,14 @@ func _perform_priest_attack(origin: Vector2, facing: float, dmg_mul: float) -> b
 	for n in get_tree().get_nodes_in_group("world_monster").duplicate():
 		if not is_instance_valid(n) or not n is Node2D:
 			continue
-		if not n.has_method("take_damage"):
+		if not n is MonsterEntity:
 			continue
-		var m: Node2D = n as Node2D
+		var m: MonsterEntity = n as MonsterEntity
 		var target_pos := origin + Vector2.from_angle(facing) * 85.0
 		if m.global_position.distance_to(target_pos) <= 48.0:
 			hit_any = true
-			n.take_damage(maxi(1, dmg))
-			_mark_player_damage_target(n)
+			m.take_damage(maxi(1, dmg))
+			_mark_player_damage_target(m)
 	return hit_any
 
 
@@ -3686,14 +3685,14 @@ func _perform_warrior_melee(origin: Vector2, dmg_mul: float) -> bool:
 	for n in get_tree().get_nodes_in_group("world_monster").duplicate():
 		if not is_instance_valid(n) or not n is Node2D:
 			continue
-		if not n.has_method("take_damage"):
+		if not n is MonsterEntity:
 			continue
-		var m: Node2D = n as Node2D
+		var m: MonsterEntity = n as MonsterEntity
 		if m.global_position.distance_to(origin) <= MELEE_RANGE:
 			hit_any = true
 			var dmg: int = int(round(float(_melee_damage()) * dmg_mul))
-			n.take_damage(maxi(1, dmg))
-			_mark_player_damage_target(n)
+			m.take_damage(maxi(1, dmg))
+			_mark_player_damage_target(m)
 	return hit_any
 
 
@@ -3739,27 +3738,25 @@ func _perform_mage_aoe(origin: Vector2, facing_rad: float, dmg_mul: float) -> bo
 	for n in get_tree().get_nodes_in_group("world_monster").duplicate():
 		if not is_instance_valid(n) or not n is Node2D:
 			continue
-		if not n.has_method("take_damage"):
+		if not n is MonsterEntity:
 			continue
-		var m: Node2D = n as Node2D
+		var m: MonsterEntity = n as MonsterEntity
 		if m.global_position.distance_to(center) <= r:
 			hit_any = true
-			n.take_damage(maxi(1, dmg_each))
-			_mark_player_damage_target(n)
+			m.take_damage(maxi(1, dmg_each))
+			_mark_player_damage_target(m)
 	return hit_any
 
 
-func _mark_player_damage_target(target: Object) -> void:
-	if target != null and target.has_method("reveal_hp_bar"):
-		target.call("reveal_hp_bar", 2.4)
+func _mark_player_damage_target(target: MonsterEntity) -> void:
+	if is_instance_valid(target):
+		target.reveal_hp_bar(2.4)
 
 
 func _try_trigger_perfect_dodge(feedback_pos: Vector2) -> bool:
 	if not is_instance_valid(_local_player):
 		return false
-	if not _local_player.has_method("try_trigger_perfect_dodge"):
-		return false
-	if not bool(_local_player.call("try_trigger_perfect_dodge")):
+	if not _local_player.try_trigger_perfect_dodge():
 		return false
 	_spawn_inline_damage_number(
 		feedback_pos + Vector2(randf_range(-10.0, 10.0), -46.0),
@@ -3818,8 +3815,8 @@ func _try_primary_attack() -> void:
 			hit_any = _perform_warrior_melee(origin, dmg_mul)
 
 	## 攻击动画：立即触发，无论是否命中
-	if is_instance_valid(_local_player) and _local_player.has_method("play_attack_animation"):
-		_local_player.call("play_attack_animation", Vector2.from_angle(facing))
+	if is_instance_valid(_local_player):
+		_local_player.play_attack_animation(Vector2.from_angle(facing))
 
 	if cls == CharacterBuild.CLASS_PRIEST:
 		GameAudio.heal_chime()
@@ -3851,8 +3848,7 @@ func _on_mobile_dodge_pressed() -> void:
 	if not is_instance_valid(_local_player):
 		return
 	var dir: Vector2 = _local_player.mobile_input_dir
-	if _local_player.has_method("request_dodge"):
-		_local_player.call("request_dodge", dir)
+	_local_player.request_dodge(dir)
 
 
 func _grant_xp(amount: int) -> void:
@@ -3884,10 +3880,9 @@ func _refresh_combat_ui() -> void:
 		combat_label.visible = false
 		if is_instance_valid(_combat_hp_bar):
 			_combat_hp_bar.visible = false
-		if is_instance_valid(_local_player) and _local_player.has_method("set_level_exp_visible"):
+		if is_instance_valid(_local_player):
 			_local_player.set_level_exp_visible(false)
-		if is_instance_valid(_local_player) and _local_player.has_method("set_overhead_hp"):
-			_local_player.call("set_overhead_hp", 0, 1, false)
+			_local_player.set_overhead_hp(0, 1, false)
 		return
 	CharacterBuild.set_runtime_combat_progress(_combat_level, _combat_xp)
 	combat_label.visible = true
@@ -3901,14 +3896,10 @@ func _refresh_combat_ui() -> void:
 		var ratio := float(hp_now) / float(hp_max)
 		if is_instance_valid(_combat_hp_fill_style):
 			_combat_hp_fill_style.bg_color = Color(0.97, 0.35, 0.45, 0.95).lerp(Color(0.35, 0.89, 0.50, 0.95), ratio)
-	if is_instance_valid(_local_player) and _local_player.has_method("set_level_exp_progress"):
+	if is_instance_valid(_local_player):
 		_local_player.set_level_exp_progress(_combat_level, _combat_xp, _combat_xp_next)
-	elif is_instance_valid(_local_player) and _local_player.has_method("set_level_exp_caption"):
-		_local_player.set_level_exp_caption("Lv.%d  %d/%d EXP" % [_combat_level, _combat_xp, _combat_xp_next])
-	if is_instance_valid(_local_player) and _local_player.has_method("set_level_exp_visible"):
 		_local_player.set_level_exp_visible(true)
-	if is_instance_valid(_local_player) and _local_player.has_method("set_overhead_hp"):
-		_local_player.call("set_overhead_hp", hp_now, hp_max, true)
+		_local_player.set_overhead_hp(hp_now, hp_max, true)
 
 
 func _spawn_floating_feedback(world_pos: Vector2, text: String, color: Color, font_size: int = 22, rise_px: float = 56.0) -> void:
@@ -3939,9 +3930,7 @@ func _on_monster_died(reward_xp: int, at_global: Vector2) -> void:
 	GameAudio.monster_death()
 	_grant_xp(reward_xp)
 	_register_kill_combo_feedback(at_global)
-	var qm: Node = get_node_or_null("/root/QuestManager")
-	if qm != null and qm.has_method("record_monster_kill"):
-		qm.call("record_monster_kill", "world_monster", 1)
+	QuestManager.record_monster_kill("world_monster", 1)
 	if not _wn.is_cloud():
 		GameAudio.xp_tick()
 		_spawn_loot_drops(at_global, reward_xp)
@@ -3987,19 +3976,13 @@ func show_npc_dialog_bubble(npc_node: Node2D, speaker: String, message: String) 
 
 
 func _connect_quest_signals() -> void:
-	var qm: Node = get_node_or_null("/root/QuestManager")
-	if qm == null:
-		return
-	if not qm.is_connected("quest_feedback", Callable(self, "_on_quest_feedback")):
-		qm.connect("quest_feedback", Callable(self, "_on_quest_feedback"))
+	if not QuestManager.is_connected("quest_feedback", Callable(self, "_on_quest_feedback")):
+		QuestManager.connect("quest_feedback", Callable(self, "_on_quest_feedback"))
 
 
 func _disconnect_quest_signals() -> void:
-	var qm: Node = get_node_or_null("/root/QuestManager")
-	if qm == null:
-		return
-	if qm.is_connected("quest_feedback", Callable(self, "_on_quest_feedback")):
-		qm.disconnect("quest_feedback", Callable(self, "_on_quest_feedback"))
+	if QuestManager.is_connected("quest_feedback", Callable(self, "_on_quest_feedback")):
+		QuestManager.disconnect("quest_feedback", Callable(self, "_on_quest_feedback"))
 
 
 func _on_quest_feedback(message: String, level: int) -> void:
@@ -4206,14 +4189,14 @@ func _spawn_monster_batch(count: int) -> void:
 		monsters_root.add_child(mon)
 		if mon is Node2D:
 			(mon as Node2D).global_position = pos
-		if mon.has_method("set_aggro_target"):
-			mon.set_aggro_target(_local_player)
+		if mon is MonsterEntity:
+			(mon as MonsterEntity).set_aggro_target(_local_player)
 
 
 func _random_monster_spawn_point() -> Vector2:
 	if not is_instance_valid(_local_player):
 		return Vector2.INF
-	var p := _local_player.global_position
+	var p: Vector2 = _local_player.global_position
 	var zone_monster_points: Array[Vector2] = _collect_zone_spawn_points("MonsterSpawns", true)
 	if zone_monster_points.is_empty():
 		var r: Rect2 = WORLD_SPAWN_RECT
@@ -4341,12 +4324,12 @@ func _tick_ecology_conflicts() -> void:
 			target = monster_candidates[randi() % monster_candidates.size()]
 	if not is_instance_valid(target):
 		return
-	if target.has_method("take_damage"):
+	if target is MonsterEntity:
 		var dmg: int = 2 + randi() % 7
-		target.call("take_damage", dmg)
-		if target.has_method("reveal_hp_bar"):
-			target.call("reveal_hp_bar", 1.5)
-		_spawn_floating_feedback(target.global_position + Vector2(0.0, -26.0), "-%d 生态争斗" % dmg, Color8(255, 176, 122), 14, 30.0)
+		var target_entity: MonsterEntity = target as MonsterEntity
+		target_entity.take_damage(dmg)
+		target_entity.reveal_hp_bar(1.5)
+		_spawn_floating_feedback(target_entity.global_position + Vector2(0.0, -26.0), "-%d 生态争斗" % dmg, Color8(255, 176, 122), 14, 30.0)
 	if is_instance_valid(_local_player) and attacker.has_meta("is_boss") and randf() < 0.38:
 		var aim: Vector2 = _local_player.global_position + Vector2(randf_range(-32.0, 32.0), randf_range(-20.0, 20.0))
 		_on_monster_special_attack(attacker.get_instance_id(), 16, aim, 30.0, "spit")
@@ -4535,7 +4518,7 @@ func _spawn_player_node(key: String, at: Vector2, as_remote_visual: bool, displa
 		if not display_name.is_empty():
 			ex.set_display_name(display_name)
 		return
-	var p: CharacterBody2D = PLAYER_SCENE.instantiate() as CharacterBody2D
+	var p: PlayerEntity = PLAYER_SCENE.instantiate() as PlayerEntity
 	p.name = key
 	p.global_position = at
 	players_root.add_child(p, true)

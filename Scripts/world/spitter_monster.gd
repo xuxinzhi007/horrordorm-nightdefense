@@ -1,4 +1,4 @@
-extends Node2D
+extends MonsterEntity
 
 ## 远程喷吐怪：保持中距离、定时发射远程攻击，不靠接触伤害。
 
